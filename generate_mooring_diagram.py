@@ -17,9 +17,9 @@ from PIL import Image
 
 # === EDITABLE PARAMETERS ===
 SCALE_FACTOR = 0.006    # Increased by 20% (0.005 * 1.2)
-SPACING_PX = 150        # Spacing between images in pixels
-CLOSE_SPACING_PX = 10   # Reduced spacing for elements within 5m
-REPEAT_SPACING_PX = -20   # Very small spacing for repeat elements (1/3 of close spacing)
+SPACING_PX = 300        # Spacing between images in pixels
+CLOSE_SPACING_PX = 50   # Reduced spacing for elements within 5m
+REPEAT_SPACING_PX = 5   # Very small spacing for repeat elements (1/3 of close spacing)
 CLOSE_THRESHOLD_M = 5   # Threshold in meters for close spacing
 # ===========================
 
@@ -28,6 +28,8 @@ PAGE_WIDTH = 8.27    # A4 width in inches
 PAGE_HEIGHT = 11.69  # A4 height in inches
 IMAGE_DPI = 3.0      # Much lower DPI to account for matplotlib scaling
 MARGIN_TOP = 2.0     # Top margin in inches
+Y_LIMIT_TOP = 10.5     # Upper y-axis limit
+Y_LIMIT_BOTTOM = -1  # Lower y-axis limit
 
 
 def load_image_metadata():
@@ -147,8 +149,8 @@ def calculate_layout(elements, image_metadata):
     return layout
 
 
-def draw_mooring_line(ax, layout):
-    """Draw the continuous mooring line behind all images"""
+def draw_mooring_line(ax, layout, is_anchor_column=False):
+    """Draw the continuous mooring line behind all images with appropriate extensions"""
     if not layout['elements']:
         return
     
@@ -158,9 +160,19 @@ def draw_mooring_line(ax, layout):
     
     center_x = layout['center_x']
     
-    # Draw thin black line with 2pt width, behind images (zorder=0)
-    ax.plot([center_x, center_x], [bottom_y, top_y], 
-            'k-', linewidth=.5, zorder=0)
+    # Extension distance
+    extension = 0.3
+    extended_top = top_y + extension
+    
+    if is_anchor_column:
+        # Right column (anchor): extend above but stop at anchor bottom
+        ax.plot([center_x, center_x], [bottom_y, extended_top], 
+                'k-', linewidth=.5, zorder=0)
+    else:
+        # Left column (continued): extend both above and below
+        extended_bottom = bottom_y - extension
+        ax.plot([center_x, center_x], [extended_bottom, extended_top], 
+                'k-', linewidth=.5, zorder=0)
 
 
 def add_element_labels(ax, layout):
@@ -179,7 +191,14 @@ def add_element_labels(ax, layout):
         if len(group_items) == 1:
             # Single element - label at its center
             item = group_items[0]
-            label_text = item['element']['label']
+            element = item['element']
+            label_text = element['label']
+            
+            # Add serial number line if serial is not 'n/a'
+            serial = element.get('serial', 'n/a')
+            if serial and serial.lower() != 'n/a':
+                label_text += "  _______"
+            
             label_x = item['x'] + 0.5  # 0.5 inches to the right
             label_y = item['y']
         else:
@@ -188,7 +207,14 @@ def add_element_labels(ax, layout):
             max_y = max(item['y'] + item['height_inches']/2 for item in group_items)
             middle_y = (min_y + max_y) / 2
             
-            label_text = group_items[0]['element']['label']
+            element = group_items[0]['element']
+            label_text = element['label']
+            
+            # Add serial number line if serial is not 'n/a'
+            serial = element.get('serial', 'n/a')
+            if serial and serial.lower() != 'n/a':
+                label_text += "  _______"
+            
             label_x = group_items[0]['x'] + 0.5  # 0.5 inches to the right
             label_y = middle_y
         
@@ -282,7 +308,7 @@ def add_metadata_box(ax, config):
     title_y = box_top - 0.2
     
     # Add bold title
-    ax.text(title_x, title_y, mooring_name, 
+    ax.text(title_x, title_y, mooring_name.replace('_', '-'), 
             fontsize=12, fontweight='bold', color='black',
             verticalalignment='top', zorder=20)
     
@@ -339,6 +365,314 @@ def add_metadata_box(ax, config):
         ax.plot([table_left + xoff, box_right], [y_line + yoff, y_line + yoff], 
                 'k-', linewidth=0.5, zorder=15)
 
+def calculate_group_height(group, image_metadata):
+    """Calculate the total height needed for a group of elements including spacing"""
+    if not group:
+        return 0
+    
+    total_height = 0
+    
+    for i, item in enumerate(group):
+        element = item['element']
+        img_file = element['image']
+        
+        if img_file in image_metadata:
+            height_px = image_metadata[img_file]['height']
+            height_inches = (height_px * SCALE_FACTOR) / IMAGE_DPI
+            total_height += height_inches
+            
+            # Add spacing between elements (except for first element)
+            if i > 0:
+                prev_element = group[i-1]['element']
+                depth_diff = abs(element['depth'] - prev_element['depth'])
+                
+                # Determine spacing based on depth difference and repeats
+                current_orig_id = element.get('original_element_id')
+                prev_orig_id = prev_element.get('original_element_id')
+                same_repeat_group = (current_orig_id is not None and current_orig_id == prev_orig_id)
+                
+                if same_repeat_group:
+                    spacing_px = REPEAT_SPACING_PX
+                elif depth_diff <= CLOSE_THRESHOLD_M:
+                    spacing_px = CLOSE_SPACING_PX
+                else:
+                    spacing_px = SPACING_PX
+                
+                spacing_inches = (spacing_px * SCALE_FACTOR) / IMAGE_DPI
+                total_height += spacing_inches
+                print(f"      Spacing between {prev_element['label']} and {element['label']}: {spacing_px}px = {spacing_inches:.3f}\"")
+    
+    # Also add spacing between groups (when this function is called for individual elements from different groups)
+    if len(group) == 1:
+        # Add normal spacing for single elements (will be between groups)
+        spacing_inches = (SPACING_PX * SCALE_FACTOR) / IMAGE_DPI
+        total_height += spacing_inches
+        print(f"      Inter-group spacing for {group[0]['element']['label']}: {SPACING_PX}px = {spacing_inches:.3f}\"")
+    
+    return total_height
+
+
+def split_elements_into_pages(layout_elements, image_metadata):
+    """Split elements into multiple pages based on actual height calculations"""
+    # Sort elements by depth (deepest first - anchor at bottom)
+    sorted_elements = sorted(layout_elements, key=lambda x: x['element']['depth'])
+    
+    # Group elements by their original element ID to keep repeat groups together
+    element_groups = []
+    current_group = []
+    prev_orig_id = None
+    
+    for item in sorted_elements:
+        orig_id = item['element'].get('original_element_id')
+        
+        if prev_orig_id is not None and orig_id != prev_orig_id:
+            # Start new group
+            element_groups.append(current_group)
+            current_group = [item]
+        else:
+            current_group.append(item)
+        
+        prev_orig_id = orig_id
+    
+    # Add the last group
+    if current_group:
+        element_groups.append(current_group)
+    
+    print(f"Found {len(element_groups)} element groups")
+    for i, group in enumerate(element_groups):
+        height = calculate_group_height(group, image_metadata)
+        if len(group) > 1:
+            print(f"  Group {i+1}: {len(group)} x {group[0]['element']['label']} (repeat group) - {height:.2f}\"")
+        else:
+            print(f"  Group {i+1}: {group[0]['element']['label']} - {height:.2f}\"")
+    
+    # Available height per column (leaving space for extensions and margins)
+    COLUMN_HEIGHT_LIMIT = Y_LIMIT_TOP - Y_LIMIT_BOTTOM - 1.0  # Leave 1" margin
+    print(f"Column height limit: {COLUMN_HEIGHT_LIMIT:.2f}\"")
+    
+    pages = []
+    remaining_groups = element_groups.copy()
+    
+    while remaining_groups:
+        right_column_groups = []
+        left_column_groups = []
+        right_height = 0
+        left_height = 0
+        
+        # Fill right column first (deepest elements)
+        print(f"  Filling right column (limit: {COLUMN_HEIGHT_LIMIT:.2f}\")")
+        for group in remaining_groups[:]:
+            group_height = calculate_group_height(group, image_metadata)
+            print(f"    Trying group '{group[0]['element']['label']}': {group_height:.2f}\" (current total: {right_height:.2f}\")")
+            if right_height + group_height <= COLUMN_HEIGHT_LIMIT:
+                right_column_groups.append(group)
+                right_height += group_height
+                remaining_groups.remove(group)
+                print(f"      Added! New total: {right_height:.2f}\"")
+            else:
+                print(f"      Won't fit! Would be {right_height + group_height:.2f}\"")
+                break
+        
+        # Fill left column with remaining groups
+        print(f"  Filling left column (limit: {COLUMN_HEIGHT_LIMIT:.2f}\")")
+        for group in remaining_groups[:]:
+            group_height = calculate_group_height(group, image_metadata)
+            print(f"    Trying group '{group[0]['element']['label']}': {group_height:.2f}\" (current total: {left_height:.2f}\")")
+            if left_height + group_height <= COLUMN_HEIGHT_LIMIT:
+                left_column_groups.append(group)
+                left_height += group_height
+                remaining_groups.remove(group)
+                print(f"      Added! New total: {left_height:.2f}\"")
+            else:
+                print(f"      Won't fit! Would be {left_height + group_height:.2f}\"")
+                break
+        
+        # If no groups fit in either column, force the first group to avoid infinite loop
+        if not right_column_groups and not left_column_groups and remaining_groups:
+            group = remaining_groups.pop(0)
+            group_height = calculate_group_height(group, image_metadata)
+            print(f"Warning: Group '{group[0]['element']['label']}' ({group_height:.2f}\") exceeds column height limit")
+            right_column_groups = [group]
+        
+        # Flatten groups into elements
+        right_elements = [item for group in right_column_groups for item in group]
+        left_elements = [item for group in left_column_groups for item in group]
+        
+        # Reverse left elements so they display shallow to deep (top to bottom)
+        left_elements.reverse()
+        
+        pages.append({
+            'left': left_elements,
+            'right': right_elements,
+            'has_anchor': len(remaining_groups) == 0  # Last page has the anchor
+        })
+        
+        print(f"Page {len(pages)}: Right column {right_height:.2f}\", Left column {left_height:.2f}\"")
+    
+    print(f"Split into {len(pages)} pages")
+    for i, page in enumerate(pages):
+        print(f"Page {i+1}: {len(page['left'])} left, {len(page['right'])} right, anchor: {page['has_anchor']}")
+    
+    return pages
+
+
+def calculate_subplot_layout(elements, image_metadata, direction, center_x=PAGE_WIDTH/2, anchor_bottom_y=None):
+    """Calculate layout for a subplot in either top_down or bottom_up direction"""
+    if not elements:
+        return {'elements': [], 'center_x': center_x}
+    
+    layout = {
+        'elements': [],
+        'center_x': center_x  # Use provided x-center
+    }
+    
+    if direction == 'top_down':
+        # Start from surface (y=10) and go down - shallow to deep
+        # Sort by depth: shallowest (smallest negative numbers) first
+        sorted_elements = sorted(elements, key=lambda x: x['element']['depth'], reverse=True)
+        current_y_inches = Y_LIMIT_TOP
+        
+        for i, item in enumerate(sorted_elements):
+            element = item['element']
+            height_inches = item['height_inches']
+            
+            if i == 0:
+                # First (shallowest) element: position so top edge is at upper limit
+                element_y = current_y_inches - height_inches/2
+            else:
+                # Calculate proper spacing like in main layout
+                prev_item = sorted_elements[i-1]
+                prev_element = prev_item['element']
+                
+                # Determine spacing based on depth difference and repeats
+                depth_diff = abs(element['depth'] - prev_element['depth'])
+                
+                current_orig_id = element.get('original_element_id')
+                prev_orig_id = prev_element.get('original_element_id')
+                same_repeat_group = (current_orig_id is not None and current_orig_id == prev_orig_id)
+                
+                if same_repeat_group:
+                    spacing_px = REPEAT_SPACING_PX
+                elif depth_diff <= CLOSE_THRESHOLD_M:
+                    spacing_px = CLOSE_SPACING_PX
+                else:
+                    spacing_px = SPACING_PX
+                
+                spacing_inches = (spacing_px * SCALE_FACTOR) / IMAGE_DPI
+                element_y = current_y_inches - height_inches/2 - spacing_inches
+            
+            layout['elements'].append({
+                'element': element,
+                'x': layout['center_x'],
+                'y': element_y,
+                'height_inches': height_inches
+            })
+            
+            # Update position for next iteration (move down)
+            current_y_inches = element_y - height_inches/2
+            
+        # If anchor_bottom_y is provided and we haven't reached it, extend the layout
+        if anchor_bottom_y is not None and len(sorted_elements) > 0:
+            last_item = layout['elements'][-1]
+            last_bottom = last_item['y'] - last_item['height_inches']/2
+            if last_bottom > anchor_bottom_y:
+                # Extend the deepest element down to match anchor bottom
+                adjustment = last_bottom - anchor_bottom_y
+                for item in layout['elements']:
+                    item['y'] -= adjustment
+            
+    else:  # bottom_up
+        # Start from bottom (y=0) and build up - deep to shallow (anchor column)
+        # Sort by depth: deepest (largest negative numbers) first
+        sorted_elements = sorted(elements, key=lambda x: x['element']['depth'])
+        current_y_inches = 0  # Start at y=0 for anchor
+        
+        for i, item in enumerate(sorted_elements):
+            element = item['element']
+            height_inches = item['height_inches']
+            
+            if i == 0:
+                # First (deepest/anchor) element: position so bottom edge is at y=0
+                element_y = height_inches/2
+            else:
+                # Calculate proper spacing like in main layout
+                prev_item = sorted_elements[i-1]
+                prev_element = prev_item['element']
+                
+                # Determine spacing based on depth difference and repeats
+                depth_diff = abs(element['depth'] - prev_element['depth'])
+                
+                current_orig_id = element.get('original_element_id')
+                prev_orig_id = prev_element.get('original_element_id')
+                same_repeat_group = (current_orig_id is not None and current_orig_id == prev_orig_id)
+                
+                if same_repeat_group:
+                    spacing_px = REPEAT_SPACING_PX
+                elif depth_diff <= CLOSE_THRESHOLD_M:
+                    spacing_px = CLOSE_SPACING_PX
+                else:
+                    spacing_px = SPACING_PX
+                
+                spacing_inches = (spacing_px * SCALE_FACTOR) / IMAGE_DPI
+                element_y = current_y_inches + height_inches/2 + spacing_inches
+            
+            layout['elements'].append({
+                'element': element,
+                'x': layout['center_x'],
+                'y': element_y,
+                'height_inches': height_inches
+            })
+            
+            # Update position for next iteration (move up)
+            current_y_inches = element_y + height_inches/2
+    
+    return layout
+
+
+def setup_subplot(ax, layout, config, subplot_type, image_metadata):
+    """Setup a single subplot with its content"""
+    ax.set_facecolor('white')
+    ax.set_xlim(0, PAGE_WIDTH)  # Use full page width for each subplot
+    ax.set_ylim(Y_LIMIT_BOTTOM, Y_LIMIT_TOP)
+    ax.axis('off')
+    
+    # Add subplot title only for left panel
+    mooring_name = config.get('name', 'Unknown')
+    if subplot_type == 'left':
+        ax.set_title(f'{mooring_name.replace("_", "-")} - as planned', fontsize=12, fontweight='bold')
+    
+    if layout['elements']:
+        # Draw mooring line
+        draw_mooring_line(ax, layout, is_anchor_column=(subplot_type == 'right'))
+        
+        # Place images
+        place_images(ax, layout, image_metadata)
+        
+        # Add labels
+        add_depth_labels(ax, layout)
+        add_element_labels(ax, layout)
+        
+        # Add continuation indicators
+        add_continuation_indicator(ax, layout, subplot_type)
+
+
+def add_continuation_indicator(ax, layout, subplot_type):
+    """Add dashed line and 'continued...' label to indicate mooring continues"""
+    center_x = layout['center_x']
+    
+    if subplot_type == 'left' and layout['elements']:
+        # Add indicator just below the lowest element in left column
+        lowest_element = min(layout['elements'], key=lambda x: x['y'] - x['height_inches']/2)
+        lowest_bottom = lowest_element['y'] - lowest_element['height_inches']/2
+        y_pos = lowest_bottom - 0.3  # Just below the lowest element
+        
+        ax.plot([center_x - 0.3, center_x + 0.3], [y_pos, y_pos], 
+                'k--', linewidth=1, zorder=5)
+        ax.text(center_x + 0.4, y_pos, 'continued...', 
+                fontsize=10, style='italic', verticalalignment='center', zorder=20)
+    # No continuation indicator for right subplot
+
+
 def place_images(ax, layout, image_metadata):
     """Place PNG images at calculated positions using imshow with exact extent"""
     for item in layout['elements']:
@@ -371,55 +705,84 @@ def place_images(ax, layout, image_metadata):
                 print(f"{element['label']}: extent=[{left:.2f}, {right:.2f}, {bottom:.2f}, {top:.2f}]")
                 
                 # Use imshow with exact extent for precise positioning
-                ax.imshow(img, extent=[left, right, bottom, top], aspect='auto', zorder=1)
+                ax.imshow(img, extent=[left, right, bottom, top], aspect='equal', zorder=1)
             else:
                 print(f"Warning: No metadata found for {img_file}")
         else:
             print(f"Warning: Image {img_path} not found")
 
 
-def generate_diagram(config_path, output_path=None, dpi=300):
-    """Generate a mooring diagram from configuration file"""
-    # Load data
-    config = load_mooring_config(config_path)
-    image_metadata = load_image_metadata()
+def generate_single_page(page_data, config, image_metadata, page_num, total_pages, output_dir, dpi=300):
+    """Generate a single page of the mooring diagram"""
+    mooring_name = config.get('name', 'mooring')
     
-    # Generate output path if not provided
-    if output_path is None:
-        os.makedirs('diagrams', exist_ok=True)
-        mooring_name = config.get('name', 'mooring')
-        output_path = f"diagrams/{mooring_name}_diagram.png"
-    
-    # Calculate layout
-    layout = calculate_layout(config['elements'], image_metadata)
+    if total_pages > 1:
+        output_path = f"{output_dir}/{mooring_name}_page{page_num}.png"
+        title = f'{mooring_name.replace("_", "-")} - page {page_num} of {total_pages}'
+    else:
+        output_path = f"{output_dir}/{mooring_name}.png"
+        title = f'{mooring_name.replace("_", "-")} - as planned'
     
     # Create figure
     fig, ax = plt.subplots(figsize=(PAGE_WIDTH, PAGE_HEIGHT))
     fig.patch.set_facecolor('white')
     ax.set_facecolor('white')
     
-    # Set up axes - centered view with negative space for table
+    # Set up axes
     ax.set_xlim(0, PAGE_WIDTH)
-    ax.set_ylim(-1, 8)  # Negative space for table below mooring
-    #ax.axis('off')  # Commented out to show axes for debugging
+    ax.set_ylim(Y_LIMIT_BOTTOM, Y_LIMIT_TOP)
+    ax.axis('off')
     
-    # Add overall figure title
-    mooring_name = config.get('name', 'Unknown')
-    ax.set_title(f'{mooring_name} as planned', fontsize=16, fontweight='bold', pad=20)
+    # Add title
+    ax.set_title(title, fontsize=16, fontweight='bold', pad=20)
     
-    # Draw thin black mooring line behind images
-    draw_mooring_line(ax, layout)
+    # Check if we have a single column layout (center it)
+    has_left = len(page_data['left']) > 0
+    has_right = len(page_data['right']) > 0
     
-    # Place images
-    place_images(ax, layout, image_metadata)
+    if has_left and has_right:
+        # Two column layout
+        left_layout = calculate_subplot_layout(page_data['left'], image_metadata, 'top_down', PAGE_WIDTH/4 - 0.3)
+        right_layout = calculate_subplot_layout(page_data['right'], image_metadata, 'bottom_up', 3*PAGE_WIDTH/4 - 0.3)
+        
+        # Draw both columns
+        draw_mooring_line(ax, left_layout, is_anchor_column=False)
+        place_images(ax, left_layout, image_metadata)
+        add_depth_labels(ax, left_layout)
+        add_element_labels(ax, left_layout)
+        
+        # Add continuation indicator on left column if not the last page
+        if page_num < total_pages:
+            add_continuation_indicator(ax, left_layout, 'left')
+        
+        draw_mooring_line(ax, right_layout, is_anchor_column=page_data['has_anchor'])
+        place_images(ax, right_layout, image_metadata)
+        add_depth_labels(ax, right_layout)
+        add_element_labels(ax, right_layout)
+        
+    elif has_right:
+        # Single right column - center it
+        center_layout = calculate_subplot_layout(page_data['right'], image_metadata, 'bottom_up', PAGE_WIDTH/2)
+        
+        draw_mooring_line(ax, center_layout, is_anchor_column=page_data['has_anchor'])
+        place_images(ax, center_layout, image_metadata)
+        add_depth_labels(ax, center_layout)
+        add_element_labels(ax, center_layout)
+        
+    elif has_left:
+        # Single left column - center it
+        center_layout = calculate_subplot_layout(page_data['left'], image_metadata, 'top_down', PAGE_WIDTH/2)
+        
+        draw_mooring_line(ax, center_layout, is_anchor_column=False)
+        place_images(ax, center_layout, image_metadata)
+        add_depth_labels(ax, center_layout)
+        add_element_labels(ax, center_layout)
+        
+        # Add continuation indicator if not the last page
+        if page_num < total_pages:
+            add_continuation_indicator(ax, center_layout, 'left')
     
-    # Add depth labels (left side)
-    add_depth_labels(ax, layout)
-    
-    # Add element labels (right side)  
-    add_element_labels(ax, layout)
-    
-    # Add metadata box (bottom right)
+    # Add metadata box to all pages
     add_metadata_box(ax, config)
     
     # Save diagram
@@ -427,8 +790,45 @@ def generate_diagram(config_path, output_path=None, dpi=300):
                facecolor='white', edgecolor='none')
     plt.close()
     
-    print(f"Mooring diagram saved to: {output_path}")
+    print(f"Page {page_num} saved to: {output_path}")
     return output_path
+
+
+def generate_diagram(config_path, output_path=None, dpi=300):
+    """Generate mooring diagram(s) from configuration file"""
+    # Load data
+    config = load_mooring_config(config_path)
+    image_metadata = load_image_metadata()
+    
+    # Setup output directory
+    if output_path is None:
+        os.makedirs('diagrams', exist_ok=True)
+        output_dir = 'diagrams'
+    else:
+        output_dir = os.path.dirname(output_path) or 'diagrams'
+        os.makedirs(output_dir, exist_ok=True)
+    
+    # Calculate layout for all elements
+    layout = calculate_layout(config['elements'], image_metadata)
+    
+    # Always use height-based splitting to determine optimal page layout
+    total_elements = len(layout['elements'])
+    print(f"Processing {total_elements} elements with height-based splitting")
+    pages = split_elements_into_pages(layout['elements'], image_metadata)
+    
+    # Generate pages (reverse order so page 1 has anchor)
+    output_paths = []
+    for i, page_data in enumerate(reversed(pages)):
+        page_num = i + 1  # Page 1, 2, 3... (reversed from creation order)
+        page_path = generate_single_page(page_data, config, image_metadata, page_num, len(pages), output_dir, dpi)
+        output_paths.append(page_path)
+    
+    if len(output_paths) == 1:
+        print(f"Mooring diagram saved to: {output_paths[0]}")
+        return output_paths[0]
+    else:
+        print(f"Mooring diagram saved as {len(output_paths)} pages")
+        return output_paths
 
 
 def main():
