@@ -1,0 +1,30 @@
+name: simple
+year: 2026
+waterdepth: 700
+cruise: msm142
+ship: Merian
+deployment_time: '2026-05-05T00:00:00'
+recovery_time: '2026-04-05T00:00:00'
+deployment_latitude:  65 35.679 N
+deployment_longitude:  29 28.008 W
+latitude: 65 35.679 N
+longitude: 29 28.008 W
+seabed_latitude: 65 35.679 N
+seabed_longitude: 29 28.008 W
+elements:
+- position: '1'
+  serial: 'n/a'
+  label: 'Recovery float'
+  image: top_float.png
+  depth: -200
+- position: '2'
+  serial: '0000 + 0000'
+  label: '2 Releases'
+  image: release_pair.png
+  depth: -690
+- position: '3'
+  serial: 'n/a'
+  label: 'Anchor'
+  image: anchor_wheel.png
+  depth: -700
+

@@ -1,0 +1,130 @@
+name: dsG1_1_2026
+year: 2026
+waterdepth: 700
+cruise: msm142
+ship: Merian
+deployment_time: '2026-05-05T00:00:00'
+recovery_time: '2026-04-05T00:00:00'
+deployment_latitude:  
+latitude: 65 35.679 N
+deployment_longitude:  
+longitude: 29 28.008 W
+elements:
+- position: '1'
+  serial: '0000'
+  label: 'Float + beacon'
+  image: top_float.png
+  depth: -200
+- position: '2'
+  serial: 'n/a'
+  label: '3 glass'
+  repeat: 3
+  image: glass_sphere.png
+  filename: 
+  depth: -220
+- position: '3'
+  serial: '0000'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  filename: 
+  depth: -260
+  instrument: nortek
+  file_type: nortek-asc
+- position: '4'
+  serial: '0000'
+  label: 'Microcat'
+  image: microcat.png
+  depth: -261
+- position: '5'
+  serial: '0000'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  filename: 
+  depth: -410
+  instrument: nortek
+  file_type: nortek-asc
+- position: '6'
+  serial: '0000'
+  label: 'Microcat'
+  image: microcat.png
+  depth: -411
+  filename:
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '7'
+  serial: 'n/a'
+  label: '3 glass'
+  repeat: 3
+  image: glass_sphere.png
+  depth: -510
+- position: '8'
+  serial: '0000'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  filename: 
+  depth: -560
+  instrument: nortek
+  file_type: nortek-asc
+- position: '9'
+  serial: '0000'
+  label: 'Microcat'
+  image: microcat.png
+  depth: -561
+  filename:
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '10'
+  serial: '0000'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  filename: 
+  depth: -615
+  instrument: nortek
+  file_type: nortek-asc
+- position: '11'
+  serial: '0000'
+  label: 'Microcat'
+  image: microcat.png
+  depth: -616
+  filename:
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '12'
+  serial: '0000'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  filename: 
+  depth: -670
+  instrument: nortek
+  file_type: nortek-asc
+- position: '13'
+  serial: '0000'
+  label: 'Microcat'
+  image: microcat.png
+  depth: -671
+  filename:
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '14'
+  serial: 'n/a'
+  label: '2 glass'
+  repeat: 2
+  image: glass_sphere.png
+  depth: -680
+- position: '15'
+  serial: 'n/a'
+  label: '3 glass'
+  repeat: 3
+  image: glass_sphere.png
+  depth: -685
+- position: '16'
+  serial: '0000 + 0000'
+  label: '2 Releases'
+  image: release_pair.png
+  depth: -690
+- position: '17'
+  serial: 'n/a'
+  label: 'Anchor'
+  image: anchor_wheel.png
+  depth: -700
+

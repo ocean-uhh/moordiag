@@ -1,0 +1,301 @@
+name: dsK1_1_2026
+year: 2026
+waterdepth: 830
+cruise: msm142
+ship: Merian
+deployment_time: '2026-05-05T00:00:00'
+recovery_time: '2026-04-05T00:00:00'
+deployment_latitude:  
+latitude: 65 34.004 N
+deployment_longitude:  
+longitude: 29 25.878 W
+elements:
+- position: '1'
+  serial: 'n/a'
+  label: 'Recovery line'
+  image: top_rope.png
+  depth: -204
+- position: '2'
+  serial: '0000'
+  label: 'Float 40in + WH75kHz'
+  image: ADCP_float_down.png
+  filename: 
+  depth: -205
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '3'
+  serial: '0000'
+  label: 'sbe37'
+  image: microcat.png
+  filename: 
+  depth: -260
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '4'
+  serial: 'n/a'
+  label: '3 glass'
+  image: glass_sphere.png
+  repeat: 3
+  depth: -347
+- position: '5'
+  serial: '0000'
+  label: 'sbe37'
+  image: microcat.png
+  filename: 
+  depth: -410
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '6'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -520
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '7'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -530
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '8'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -541
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '9'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -551
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '10'
+  serial: '0000'
+  label: 'sbe37'
+  filename:  
+  image: microcat.png
+  depth: -562
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '11'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -572
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '12'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -582
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '13'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -592
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '14'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -602
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '15'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -613
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '16'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -623
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '17'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -633
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '18'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -643
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '19'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -654
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '20'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -664
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '21'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -674
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '21'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -684
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '22'
+  serial: '0000'
+  label: 'sbe37'
+  image: microcat.png
+  instrument: sbe37
+  file_type: 'sbe-hex'
+  filename: 
+  depth: -695
+- position: '23'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -705
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '24'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -715
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '25'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -726
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '26'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -736
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '27'
+  serial: '0000'
+  label: 'sbe37'
+  image: microcat.png
+  filename: SBE37SMP-RS232_03726202_2026_04_04.hex
+  depth: -746
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '28'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -757
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '29'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -767
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '30'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -777
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '31'
+  serial: '0000'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -787
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '32'
+  serial: '0000'
+  label: 'Aquadopp'
+  filename: 
+  depth: -798
+  image: aquadopp_beam_up.png
+  instrument: nortek
+  file_type: nortek-asc
+- position: '33'
+  serial: '0000'
+  label: 'sbe37'
+  filename: 
+  image: microcat.png
+  depth: -799
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '34'
+  serial: 'n/a'
+  label: '2 glass'
+  image: glass_sphere.png
+  repeat: 2
+  depth: -812
+- position: '35'
+  serial: 'n/a'
+  label: '3 glass'
+  image: glass_sphere.png
+  repeat: 3
+  depth: -815
+- position: '36'
+  serial: '0000'
+  label: 'Releases'
+  image: release_pair.png
+  depth: -822
+- position: '37'
+  serial: 'n/a'
+  label: 'Anchor'
+  image: anchor_wheel.png
+  depth: -830
