@@ -1,0 +1,32 @@
+name: MIXSED array
+year: 2026
+waterdepth_min: 700
+waterdepth_max: 1000
+cruise: msm142
+ship: Merian
+project: AEI-DFG MIXSED
+deployment_time: '2026-05-05T'
+recovery_time: '2026-07-31T'
+latitude: 65 34.004 N
+longitude: 29 25.878 W
+vocab:
+  - instrument_in: 'Aquadopp'
+    instrument_out: 'Aqd'
+  - instrument_in: 'MicroCAT'
+    instrument_out: 'sbe37'
+  - instrument_in: 'Thermistor'
+    instrument_out: 'TR'
+moorings:
+- position: '1'
+  mooring: dsG1_1_2026
+  config: dsG1_1_2026.mooring.yaml
+  vocab:
+    - instrument_in: 'Aquadopp'
+      instrument_out: 'Aqd'
+    - instrument_in: 'MicroCAT'
+      instrument_out: 'MC'
+    - instrument_in: 'Thermistor'
+      instrument_out: 'TR'
+- position: '2'
+  mooring: dsK1_1_2026
+  config: dsK1_1_2026.mooring.yaml

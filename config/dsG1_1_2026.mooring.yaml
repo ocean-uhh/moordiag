@@ -32,7 +32,7 @@ elements:
   file_type: nortek-asc
 - position: '4'
   serial: '0000'
-  label: 'Microcat'
+  label: 'MicroCAT'
   image: microcat.png
   depth: -261
 - position: '5'
@@ -45,7 +45,7 @@ elements:
   file_type: nortek-asc
 - position: '6'
   serial: '0000'
-  label: 'Microcat'
+  label: 'MicroCAT'
   image: microcat.png
   depth: -411
   filename:
@@ -67,7 +67,7 @@ elements:
   file_type: nortek-asc
 - position: '9'
   serial: '0000'
-  label: 'Microcat'
+  label: 'MicroCAT'
   image: microcat.png
   depth: -561
   filename:
@@ -83,7 +83,7 @@ elements:
   file_type: nortek-asc
 - position: '11'
   serial: '0000'
-  label: 'Microcat'
+  label: 'MicroCAT'
   image: microcat.png
   depth: -616
   filename:
@@ -99,7 +99,7 @@ elements:
   file_type: nortek-asc
 - position: '13'
   serial: '0000'
-  label: 'Microcat'
+  label: 'MicroCAT'
   image: microcat.png
   depth: -671
   filename:
@@ -116,7 +116,7 @@ elements:
   label: '3 glass'
   repeat: 3
   image: glass_sphere.png
-  depth: -685
+  depth: -684.9
 - position: '16'
   serial: '0000 + 0000'
   label: '2 Releases'

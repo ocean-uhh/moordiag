@@ -14,7 +14,7 @@ elements:
   serial: 'n/a'
   label: 'Recovery line'
   image: top_rope.png
-  depth: -204
+  depth: -205
 - position: '2'
   serial: '0000'
   label: 'Float 40in + WH75kHz'
@@ -25,7 +25,7 @@ elements:
   file_type: sbe-hex
 - position: '3'
   serial: '0000'
-  label: 'sbe37'
+  label: 'MicroCAT'
   image: microcat.png
   filename: 
   depth: -260
@@ -39,7 +39,7 @@ elements:
   depth: -347
 - position: '5'
   serial: '0000'
-  label: 'sbe37'
+  label: 'MicroCAT'
   image: microcat.png
   filename: 
   depth: -410
@@ -79,7 +79,7 @@ elements:
   file_type: rbr-rsk
 - position: '10'
   serial: '0000'
-  label: 'sbe37'
+  label: 'MicroCAT'
   filename:  
   image: microcat.png
   depth: -562
@@ -183,7 +183,7 @@ elements:
   file_type: rbr-rsk
 - position: '22'
   serial: '0000'
-  label: 'sbe37'
+  label: 'MicroCAT'
   image: microcat.png
   instrument: sbe37
   file_type: 'sbe-hex'
@@ -223,7 +223,7 @@ elements:
   file_type: rbr-rsk
 - position: '27'
   serial: '0000'
-  label: 'sbe37'
+  label: 'MicroCAT'
   image: microcat.png
   filename: SBE37SMP-RS232_03726202_2026_04_04.hex
   depth: -746
@@ -271,7 +271,7 @@ elements:
   file_type: nortek-asc
 - position: '33'
   serial: '0000'
-  label: 'sbe37'
+  label: 'MicroCAT'
   filename: 
   image: microcat.png
   depth: -799

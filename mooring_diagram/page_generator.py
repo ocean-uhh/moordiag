@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""
+Page generation and layout functions for mooring diagram generator.
+"""
+
+import matplotlib.pyplot as plt
+from .drawing import (
+    draw_mooring_line, place_images, add_depth_labels, 
+    add_element_labels, add_continuation_indicator, add_metadata_box
+)
+from .tools import calculate_subplot_layout
+
+
+def generate_single_page(page_data, config, image_metadata, page_num, total_pages, output_dir, dpi=300):
+    """Generate a single page of the mooring diagram"""
+    mooring_name = config.get('name', 'mooring')
+    
+    # Get page layout parameters from config
+    PAGE_WIDTH = config.get('PAGE_WIDTH', 8.27)
+    PAGE_HEIGHT = config.get('PAGE_HEIGHT', 11.69)
+    Y_LIMIT_TOP = config.get('Y_LIMIT_TOP', 10.5)
+    Y_LIMIT_BOTTOM = config.get('Y_LIMIT_BOTTOM', -1)
+    
+    if total_pages > 1:
+        output_path = f"{output_dir}/{mooring_name}_page{page_num}.png"
+        title = f'{mooring_name.replace("_", "-")} - page {page_num} of {total_pages}'
+    else:
+        output_path = f"{output_dir}/{mooring_name}.png"
+        title = f'{mooring_name.replace("_", "-")} - as planned'
+    
+    # Create figure
+    fig, ax = plt.subplots(figsize=(PAGE_WIDTH, PAGE_HEIGHT))
+    fig.patch.set_facecolor('white')
+    ax.set_facecolor('white')
+    
+    # Set up axes
+    ax.set_xlim(0, PAGE_WIDTH)
+    ax.set_ylim(Y_LIMIT_BOTTOM, Y_LIMIT_TOP)
+    ax.axis('off')
+    
+    # Add title with left and right justified elements
+    left_title = f'{mooring_name.replace("_", "-")} (as planned)'
+    right_title = f'page {page_num}/{total_pages}'
+    
+    ax.text(0.1, Y_LIMIT_TOP + 0.5, left_title, fontsize=16, fontweight='bold', 
+            verticalalignment='bottom', horizontalalignment='left')
+    ax.text(PAGE_WIDTH - 0.1, Y_LIMIT_TOP + 0.5, right_title, fontsize=16, fontweight='bold', 
+            verticalalignment='bottom', horizontalalignment='right')
+    
+    # Check if we have a single column layout (center it)
+    has_left = len(page_data['left']) > 0
+    has_right = len(page_data['right']) > 0
+    
+    if has_left and has_right:
+        # Two column layout
+        left_layout = calculate_subplot_layout(page_data['left'], image_metadata, 'top_down', PAGE_WIDTH/4 - 0.3, config)
+        right_layout = calculate_subplot_layout(page_data['right'], image_metadata, 'bottom_up', 3*PAGE_WIDTH/4 - 0.3, config)
+        
+        # Draw both columns  
+        is_topmost_page = (page_num == 1)  # Page 1 has the topmost elements
+        draw_mooring_line(ax, left_layout, is_anchor_column=False, is_topmost_column=is_topmost_page)
+        place_images(ax, left_layout, image_metadata)
+        add_depth_labels(ax, left_layout)
+        add_element_labels(ax, left_layout)
+        
+        # Add continuation indicator on left column for all pages
+        add_continuation_indicator(ax, left_layout, 'left')
+        
+        draw_mooring_line(ax, right_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=False)
+        place_images(ax, right_layout, image_metadata)
+        add_depth_labels(ax, right_layout)
+        add_element_labels(ax, right_layout)
+        
+    elif has_right:
+        # Single right column - center it
+        center_layout = calculate_subplot_layout(page_data['right'], image_metadata, 'bottom_up', PAGE_WIDTH/2, config)
+        
+        draw_mooring_line(ax, center_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=False)
+        place_images(ax, center_layout, image_metadata)
+        add_depth_labels(ax, center_layout)
+        add_element_labels(ax, center_layout)
+        
+    elif has_left:
+        # Single left column - center it
+        center_layout = calculate_subplot_layout(page_data['left'], image_metadata, 'top_down', PAGE_WIDTH/2, config)
+        
+        draw_mooring_line(ax, center_layout, is_anchor_column=False, is_topmost_column=False)
+        place_images(ax, center_layout, image_metadata)
+        add_depth_labels(ax, center_layout)
+        add_element_labels(ax, center_layout)
+        
+        # Add continuation indicator if not the last page
+        if page_num < total_pages:
+            add_continuation_indicator(ax, center_layout, 'left')
+    
+    # Add metadata box to all pages
+    add_metadata_box(ax, config)
+    
+    # Save diagram
+    plt.savefig(output_path, dpi=dpi, bbox_inches='tight', 
+               facecolor='white', edgecolor='none')
+    plt.close()
+    
+    print(f"Page {page_num} saved to: {output_path}")
+    return output_path
