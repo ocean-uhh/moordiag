@@ -12,16 +12,16 @@ longitude: 29 25.878 W
 elements:
 - position: '1'
   serial: 'n/a'
-  label: 'Recovery line'
+  label: '  line'
   image: top_rope.png
   depth: -205
 - position: '2'
   serial: '0000'
-  label: 'Float 40in + WH75kHz'
+  label: 'WH75+beacon'
   image: ADCP_float_down.png
   filename: 
   depth: -205
-  instrument: sbe37
+  instrument: ADCP
   file_type: sbe-hex
 - position: '3'
   serial: '0000'

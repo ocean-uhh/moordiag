@@ -12,7 +12,7 @@ longitude: 29 28.008 W
 elements:
 - position: '1'
   serial: '0000'
-  label: 'Float + beacon'
+  label: 'Beacon'
   image: top_float.png
   depth: -200
 - position: '2'
@@ -119,7 +119,7 @@ elements:
   depth: -684.9
 - position: '16'
   serial: '0000 + 0000'
-  label: '2 Releases'
+  label: 'Releases'
   image: release_pair.png
   depth: -690
 - position: '17'

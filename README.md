@@ -11,9 +11,28 @@ pip install -r requirements.txt
 
 ## Usage
 
+### Individual Mooring Diagrams
+
 Generate a diagram from a mooring configuration:
 ```bash
 python3 generate_mooring_diagram.py config/test_simple.mooring.yaml
+```
+
+### Array Diagrams
+
+Generate an array diagram showing multiple moorings horizontally ordered by water depth:
+```bash
+# Default (keeps glass spheres, removes n/a serials)
+python3 generate_array_diagram.py config/dsTriangles_2026.array.yaml
+
+# Remove glass spheres
+python3 generate_array_diagram.py config/dsTriangles_2026.array.yaml --remove-glass
+
+# Keep all elements including n/a serials
+python3 generate_array_diagram.py config/dsTriangles_2026.array.yaml --keep-na-serial
+
+# Custom filtering
+python3 generate_array_diagram.py config/dsTriangles_2026.array.yaml --remove-labels thermistor
 ```
 
 ### Command Line Options

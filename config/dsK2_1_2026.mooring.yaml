@@ -1,0 +1,122 @@
+name: dsK2_1_2026
+year: 2026
+waterdepth: 930
+cruise: msm142
+ship: Merian
+deployment_time: '2026-05-05T00:00:00'
+recovery_time: '2026-04-05T00:00:00'
+deployment_latitude:  
+latitude: 65 33.411 N
+deployment_longitude:  
+longitude: 29 20.960 W
+elements:
+- position: '1'
+  serial: 'n/a'
+  label: '  line'
+  image: top_rope.png
+  depth: -225
+- position: '2'
+  serial: '0000'
+  label: 'WH75+beacon'
+  image: ADCP_float_down.png
+  filename: 
+  depth: -225
+  instrument: ADCP
+  file_type: sbe-hex
+- position: '3'
+  serial: '0000'
+  label: 'MicroCAT'
+  image: microcat.png
+  filename: 
+  depth: -283
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '4'
+  serial: '0000'
+  label: 'MicroCAT'
+  image: microcat.png
+  filename: 
+  depth: -434
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '5'
+  serial: 'n/a'
+  label: '3 glass'
+  image: glass_sphere.png
+  repeat: 3
+  depth: -476
+- position: '6'
+  serial: '0000'
+  label: 'MicroCAT'
+  image: microcat.png
+  filename: 
+  depth: -586
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '7'
+  serial: '0000'
+  label: 'MicroCAT'
+  image: microcat.png
+  filename: 
+  depth: -686
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '8'
+  serial: 'n/a'
+  label: '2 glass'
+  repeat: 2
+  image: glass_sphere.png
+  filename: 
+  depth: -775
+- position: '9'
+  serial: '0000'
+  label: 'MicroCAT'
+  image: microcat.png
+  filename: 
+  depth: -818
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '10'
+  serial: '0000'
+  label: 'MicroCAT'
+  image: microcat.png
+  filename: 
+  depth: -849
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '11'
+  serial: '0000'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  filename: 
+  depth: -900
+- position: '11'
+  serial: '0000'
+  label: 'MicroCAT'
+  filename:  
+  image: microcat.png
+  depth: -901
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '12'
+  serial: 'n/a'
+  label: '2 glass'
+  image: glass_sphere.png
+  repeat: 2
+  depth: -911
+- position: '13'
+  serial: 'n/a'
+  label: '3 glass'
+  image: glass_sphere.png
+  repeat: 3
+  depth: -914
+- position: '14'
+  serial: '0000'
+  label: 'Releases'
+  image: release_pair.png
+  depth: -920
+- position: '15'
+  serial: 'n/a'
+  label: 'Anchor'
+  image: anchor_wheel.png
+  depth: -930
