@@ -69,6 +69,12 @@ def add_element_labels(ax, layout):
             element = item['element']
             label_text = element['label']
             
+            # For rope elements, add length in parentheses
+            hardware_type = element.get('hardware_type', '')
+            if hardware_type == 'rope':
+                length = element.get('length', 0)
+                label_text += f" ({length}m)"
+            
             # Add serial number if it's not 'n/a' or '0000'
             serial = element.get('serial', 'n/a')
             if serial and serial.lower() != 'n/a' and serial != '0000':
@@ -78,7 +84,12 @@ def add_element_labels(ax, layout):
             
             right_shift = 0.5
             label_x = item['x'] + right_shift  # 0.5 inches to the right
-            label_y = item['y']
+            
+            # For rope elements, position label near top of rope but slightly lower
+            if hardware_type == 'rope':
+                label_y = item['y'] + item['height_inches']/2 - 0.2  # Near top but 0.2" lower
+            else:
+                label_y = item['y']  # Center for other elements
         else:
             # Repeat group - label at middle of the group
             min_y = min(item['y'] - item['height_inches']/2 for item in group_items)
@@ -88,6 +99,12 @@ def add_element_labels(ax, layout):
             element = group_items[0]['element']
             label_text = element['label']
             
+            # For rope elements, add length in parentheses
+            hardware_type = element.get('hardware_type', '')
+            if hardware_type == 'rope':
+                length = element.get('length', 0)
+                label_text += f" ({length}m)"
+            
             # Add serial number if it's not 'n/a' or '0000'
             serial = element.get('serial', 'n/a')
             if serial and serial.lower() != 'n/a' and serial != '0000':
@@ -96,38 +113,82 @@ def add_element_labels(ax, layout):
                 label_text += "  _______"
             
             label_x = group_items[0]['x'] + 0.5  # 0.5 inches to the right
-            label_y = middle_y
+            
+            # For rope elements, position label near top of rope but slightly lower
+            if hardware_type == 'rope':
+                label_y = max_y - 0.2  # Near top but 0.2" lower
+            else:
+                label_y = middle_y  # Middle for other elements
         
-        # Add text label
+        # Add text label (blue for ropes, black for others)
+        element = group_items[0]['element'] if len(group_items) > 1 else item['element']
+        text_color = 'blue' if element.get('hardware_type') == 'rope' else 'black'
+        
         ax.text(label_x, label_y, label_text, 
                 horizontalalignment='left', verticalalignment='center',
-                fontsize=10, color='black')
+                fontsize=8, color=text_color)
 
 
-def add_depth_labels(ax, layout, use_hab=False):
-    """Add depth labels to the left of each image or repeat group (always shows depth values)"""
-    # Group elements by their original element ID to handle repeats
-    element_groups = {}
+def add_depth_labels(ax, layout, use_hab=False, config=None):
+    """Add depth labels to the left of each image or repeat group (shows unique depth/HAB values only)"""
+    # Group elements by their depth/HAB value to avoid duplicate labels
+    depth_groups = {}
+    
     for item in layout['elements']:
         element = item['element']
-        orig_id = element.get('original_element_id', 'single')
-        if orig_id not in element_groups:
-            element_groups[orig_id] = []
-        element_groups[orig_id].append(item)
-    
-    # Add depth labels for each group (always display depth, never HAB)
-    for group_items in element_groups.values():
-        element = group_items[0]['element']
+        hardware_type = element.get('hardware_type', '')
+        element_type = element.get('element_type', '')
         
-        # Always display depth value with minus sign
-        if 'depth' in element:
-            value = element['depth']
-            depth_text = f"-{round(abs(value))} m"
-        elif 'hab' in element:
-            # This shouldn't happen since we auto-calculate missing values, but as fallback
-            depth_text = "N/A (no depth)"
+        # Calculate the depth/HAB text and group key for grouping
+        if element_type == 'inline' and hardware_type == 'rope':
+            # Skip rope elements - no left-side labels for ropes
+            continue
+        elif element_type == 'inline':
+            # Hardware elements grouped by cumulative height/depth
+            cumulative_height = element.get('cumulative_height', 0)
+            
+            # Convert to depth if requested
+            if config and config.get('USE_DEPTH', False):
+                waterdepth = config.get('WATERDEPTH', 0)
+                depth_value = -(waterdepth - cumulative_height)
+                rounded_depth = round(depth_value)
+                depth_text = f"{rounded_depth}m"
+                group_key = f"depth_{rounded_depth}"
+            else:
+                # Show HAB (cumulative height from anchor)
+                rounded_height = round(cumulative_height)
+                depth_text = f"{rounded_height}m"
+                group_key = f"hab_{rounded_height}"
+            
+            label_color = 'black'
         else:
-            depth_text = "N/A"
+            # Regular mooring elements - show depth
+            if 'depth' in element:
+                value = element['depth']
+                depth_text = f"-{round(abs(value))} m"
+                group_key = f"mooring_depth_{round(abs(value))}"
+            elif 'hab' in element:
+                depth_text = "N/A (no depth)"
+                group_key = "no_depth"
+            else:
+                depth_text = "N/A"
+                group_key = "unknown"
+            label_color = 'black'
+        
+        # Add item to the appropriate group
+        if group_key not in depth_groups:
+            depth_groups[group_key] = {
+                'items': [],
+                'depth_text': depth_text,
+                'label_color': label_color
+            }
+        depth_groups[group_key]['items'].append(item)
+    
+    # Add labels for each unique depth/HAB group
+    for group_key, group_data in depth_groups.items():
+        group_items = group_data['items']
+        depth_text = group_data['depth_text']
+        label_color = group_data['label_color']
         
         if len(group_items) == 1:
             # Single element - label at its center
@@ -136,7 +197,7 @@ def add_depth_labels(ax, layout, use_hab=False):
             label_x = item['x'] - left_shift  # 0.5 inches to the left
             label_y = item['y']
         else:
-            # Repeat group - label at middle of the group
+            # Multiple elements with same depth - label at middle of the group
             min_y = min(item['y'] - item['height_inches']/2 for item in group_items)
             max_y = max(item['y'] + item['height_inches']/2 for item in group_items)
             middle_y = (min_y + max_y) / 2
@@ -147,7 +208,7 @@ def add_depth_labels(ax, layout, use_hab=False):
         # Add text label
         ax.text(label_x, label_y, depth_text, 
                 horizontalalignment='right', verticalalignment='center',
-                fontsize=10, color='black')
+                fontsize=10, color=label_color)
 
 
 def add_continuation_indicator(ax, layout, subplot_type):
@@ -167,42 +228,335 @@ def add_continuation_indicator(ax, layout, subplot_type):
     # No continuation indicator for right subplot
 
 
-def place_images(ax, layout, image_metadata):
+def place_images(ax, layout, image_metadata, config=None):
     """Place PNG images at calculated positions using imshow with exact extent"""
     for item in layout['elements']:
         element = item['element']
-        img_path = f"elements/{element['image']}"
+        img_file = element.get('image')
         
-        if os.path.exists(img_path):
-            # Load and display image
-            img = Image.open(img_path)
+        if img_file:
+            img_path = f"elements/{img_file}"
             
-            # Get original dimensions from metadata to maintain aspect ratio
-            img_file = element['image']
-            if img_file in image_metadata:
+            if os.path.exists(img_path):
+                # Load and display image
+                img = Image.open(img_path)
+                
+                # Get original dimensions from metadata to maintain aspect ratio
+                if img_file in image_metadata:
+                    original_width = image_metadata[img_file]['width']
+                    original_height = image_metadata[img_file]['height']
+                    aspect_ratio = original_width / original_height
+                    
+                    # Calculate image bounds based on center position and desired height
+                    center_x = item['x']
+                    center_y = item['y'] 
+                    height_inches = item['height_inches']
+                    width_inches = height_inches * aspect_ratio
+                    
+                    # Calculate exact bounds: [left, right, bottom, top]
+                    left = center_x - width_inches/2
+                    right = center_x + width_inches/2
+                    bottom = center_y - height_inches/2
+                    top = center_y + height_inches/2
+                    
+                    # Use imshow with exact extent for precise positioning
+                    ax.imshow(img, extent=[left, right, bottom, top], aspect='equal', zorder=1)
+                else:
+                    print(f"Warning: No metadata found for {img_file}")
+            else:
+                print(f"Warning: Image {img_path} not found")
+        else:
+            # Element without image - draw as black line for ropes
+            hardware_type = element.get('hardware_type', '')
+            if hardware_type == 'rope':
+                center_x = item['x']
+                center_y = item['y'] 
+                height_inches = item['height_inches']
+                
+                # Draw vertical black line representing rope
+                top = center_y + height_inches/2
+                bottom = center_y - height_inches/2
+                ax.plot([center_x, center_x], [bottom, top], 'k-', linewidth=1.5, zorder=1)
+                
+                # Draw instruments on this rope if any
+                draw_instruments_on_rope(ax, element, item, image_metadata, config)
+
+
+def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config=None):
+    """Draw instruments positioned on an extended rope section"""
+    # Find instruments associated with this rope
+    rope_associations = rope_element.get('rope_associations', [])
+    associated_instruments = []
+    
+    # Match by position instead of object reference
+    rope_position = rope_element.get('position', '')
+    for rope_info in rope_associations:
+        rope_info_position = rope_info['element'].get('position', '')
+        if rope_info_position == rope_position:
+            associated_instruments = rope_info['instruments']
+            break
+    
+    if not associated_instruments:
+        return
+    
+    # Calculate rope parameters
+    rope_center_x = rope_item['x']
+    rope_center_y = rope_item['y']
+    rope_height = rope_item['height_inches']
+    rope_bottom = rope_center_y - rope_height/2
+    rope_top = rope_center_y + rope_height/2
+    
+    # Get rope HAB range for positioning
+    rope_start_hab = rope_element.get('calc_hab', 0)
+    rope_length = float(rope_element.get('length', 0))
+    rope_end_hab = rope_start_hab + rope_length
+    
+    # Position instruments along the rope height using proper spacing
+    # Start from bottom + bottom padding to leave space at the bottom
+    bottom_padding = 0.4  # Should match the padding in get_hardware_plot_height
+    current_y = rope_bottom + bottom_padding
+    scale_factor = 0.008  # From config
+    image_dpi = 3.0
+    
+    # Store instrument positions for distance markers
+    instrument_positions = []
+    
+    for i, instrument in enumerate(associated_instruments):
+        # Get instrument image dimensions
+        img_file = instrument.get('image')
+        if img_file and img_file in image_metadata:
+            height_px = image_metadata[img_file]['height']
+            inst_height = (height_px * scale_factor) / image_dpi
+        else:
+            inst_height = 0.1
+        
+        # Add spacing before this instrument (except for first one)
+        if i > 0:
+            # Calculate spacing based on HAB difference
+            prev_instrument = associated_instruments[i-1]
+            hab_diff = abs(instrument.get('hab', 0) - prev_instrument.get('hab', 0))
+            
+            # Use same spacing logic as in calculate_instrument_stack_height
+            if hab_diff <= 5:  # INSTRUMENT_CLOSE_THRESHOLD_M
+                spacing_px = 50  # INSTRUMENT_CLOSE_SPACING_PX
+            else:
+                spacing_px = 200  # INSTRUMENT_SPACING_PX
+                
+            spacing_inches = (spacing_px * scale_factor) / image_dpi
+            current_y += spacing_inches
+        
+        # Position instrument at current_y + half its height to center it
+        instrument_y = current_y + inst_height / 2
+        
+        # Move current_y up by the instrument height for next iteration
+        current_y += inst_height
+        
+        # Get instrument image
+        img_file = instrument.get('image')
+        if img_file and img_file in image_metadata:
+            img_path = f"elements/{img_file}"
+            
+            if os.path.exists(img_path):
+                img = Image.open(img_path)
+                
+                # Calculate image dimensions
                 original_width = image_metadata[img_file]['width']
                 original_height = image_metadata[img_file]['height']
                 aspect_ratio = original_width / original_height
                 
-                # Calculate image bounds based on center position and desired height
-                center_x = item['x']
-                center_y = item['y'] 
-                height_inches = item['height_inches']
+                # Use same scaling as other elements
+                scale_factor = 0.008  # From config
+                image_dpi = 3.0
+                height_inches = (original_height * scale_factor) / image_dpi
                 width_inches = height_inches * aspect_ratio
                 
-                # Calculate exact bounds: [left, right, bottom, top]
-                left = center_x - width_inches/2
-                right = center_x + width_inches/2
-                bottom = center_y - height_inches/2
-                top = center_y + height_inches/2
+                # Position instrument slightly to the right of rope center
+                instrument_x = rope_center_x + 0.1  # 0.1 inch offset
                 
+                # Calculate image bounds
+                left = instrument_x - width_inches/2
+                right = instrument_x + width_inches/2
+                bottom = instrument_y - height_inches/2
+                top = instrument_y + height_inches/2
                 
-                # Use imshow with exact extent for precise positioning
-                ax.imshow(img, extent=[left, right, bottom, top], aspect='equal', zorder=1)
-            else:
-                print(f"Warning: No metadata found for {img_file}")
+                # Draw instrument image
+                ax.imshow(img, extent=[left, right, bottom, top], aspect='equal', zorder=2)
+                
+                # Add HAB or depth label on the left side of the instrument
+                instrument_hab = instrument.get('hab', 0)
+                
+                # Use depth instead of HAB if requested
+                if config and config.get('USE_DEPTH', False):
+                    waterdepth = config.get('WATERDEPTH', 0)
+                    instrument_depth = -(waterdepth - instrument_hab)  # Convert HAB to depth
+                    depth_label = f"{round(instrument_depth)}m"
+                else:
+                    depth_label = f"{round(instrument_hab)}m"
+                label_x = rope_center_x - 0.5  # Fixed 0.5 inches to the left of rope center, matching hardware elements
+                ax.text(label_x, instrument_y, depth_label, 
+                       fontsize=10, ha='right', va='center', 
+                       color='black', weight='normal')
+                
+                # Add instrument label on the right side
+                instrument_label = instrument.get('label', 'Unknown')
+                # Add serial number if available
+                serial = instrument.get('serial', 'n/a')
+                if serial and serial.lower() != 'n/a' and serial != '0000':
+                    instrument_label += f"  {serial}"
+                
+                right_label_x = rope_center_x + 0.5  # 0.5 inches to the right of rope center, matching hardware elements
+                ax.text(right_label_x, instrument_y, instrument_label, 
+                       fontsize=10, ha='left', va='center', 
+                       color='black', weight='normal')
+                
+                # Store instrument position for distance markers
+                instrument_positions.append({
+                    'hab': instrument_hab,
+                    'y_pos': instrument_y,
+                    'x_pos': instrument_x
+                })
+    
+    # Add rope distance markers in blue
+    if instrument_positions:
+        add_rope_distance_markers(ax, instrument_positions, rope_start_hab, rope_end_hab, rope_center_x)
+
+
+def add_rope_distance_markers(ax, instrument_positions, rope_start_hab, rope_end_hab, rope_center_x):
+    """Add blue distance markers showing distances from rope ends to instruments"""
+    if not instrument_positions:
+        return
+    
+    # Sort instruments by HAB (bottom to top)
+    sorted_instruments = sorted(instrument_positions, key=lambda x: x['hab'])
+    
+    # Group closely spaced instruments (≤1m apart) and find their midpoint
+    instrument_groups = []
+    current_group = [sorted_instruments[0]]
+    
+    for i in range(1, len(sorted_instruments)):
+        prev_inst = sorted_instruments[i-1]
+        curr_inst = sorted_instruments[i]
+        hab_diff = curr_inst['hab'] - prev_inst['hab']
+        
+        if hab_diff <= 1:  # Closely spaced - add to current group
+            current_group.append(curr_inst)
+        else:  # Gap > 1m - start new group
+            instrument_groups.append(current_group)
+            current_group = [curr_inst]
+    
+    # Add the last group
+    instrument_groups.append(current_group)
+    
+    # For each group, find the midpoint HAB and create a single marker
+    marker_positions = []
+    for group in instrument_groups:
+        if len(group) == 1:
+            # Single instrument - use its HAB
+            marker_hab = group[0]['hab']
+            marker_y_pos = group[0]['y_pos']
         else:
-            print(f"Warning: Image {img_path} not found")
+            # Multiple instruments - use midpoint HAB
+            min_hab = min(inst['hab'] for inst in group)
+            max_hab = max(inst['hab'] for inst in group)
+            marker_hab = (min_hab + max_hab) / 2
+            
+            # Use average Y position for visual marker placement
+            marker_y_pos = sum(inst['y_pos'] for inst in group) / len(group)
+        
+        marker_positions.append({'hab': marker_hab, 'y_pos': marker_y_pos})
+    
+    # Now add distance markers based on these grouped positions
+    rope_length = rope_end_hab - rope_start_hab
+    
+    if len(marker_positions) == 1:
+        # Single marker - show distances from start to marker and marker to end
+        marker = marker_positions[0]
+        
+        # Distance from rope start to marker
+        distance_from_start = marker['hab'] - rope_start_hab
+        if distance_from_start > 0:
+            # Position label halfway between rope start and marker
+            label_y = (rope_start_hab + marker['hab']) / 2
+            # Convert HAB to Y position (approximate based on marker position)
+            marker_y = marker['y_pos']
+            rope_height_hab = rope_end_hab - rope_start_hab
+            rope_visual_range = 2.0  # Approximate visual height of rope in inches
+            y_offset_per_hab = rope_visual_range / rope_height_hab if rope_height_hab > 0 else 0
+            label_y_pos = marker_y - (marker['hab'] - label_y) * y_offset_per_hab
+            
+            marker_x = rope_center_x - 0.2
+            ax.text(marker_x, label_y_pos, f"{distance_from_start:.0f}m", 
+                   fontsize=8, ha='center', va='center', 
+                   color='blue', weight='normal', rotation=90)
+        
+        # Distance from marker to rope end
+        distance_to_end = rope_end_hab - marker['hab']
+        if distance_to_end > 0:
+            # Position label halfway between marker and rope end
+            label_y = (marker['hab'] + rope_end_hab) / 2
+            label_y_pos = marker_y + (label_y - marker['hab']) * y_offset_per_hab
+            
+            marker_x = rope_center_x - 0.2
+            ax.text(marker_x, label_y_pos, f"{distance_to_end:.0f}m", 
+                   fontsize=8, ha='center', va='center', 
+                   color='blue', weight='normal', rotation=90)
+        
+        # Add horizontal blue line at marker position
+        line_length = 0.1
+        ax.plot([rope_center_x - line_length/2, rope_center_x + line_length/2], 
+               [marker['y_pos'], marker['y_pos']], 'b-', linewidth=2, zorder=15)
+    
+    else:
+        # Multiple markers - show distances between consecutive markers and to ends
+        for i, marker in enumerate(marker_positions):
+            # Add horizontal blue line at each marker position
+            line_length = 0.1
+            ax.plot([rope_center_x - line_length/2, rope_center_x + line_length/2], 
+                   [marker['y_pos'], marker['y_pos']], 'b-', linewidth=2, zorder=15)
+        
+        # Add distance labels
+        if marker_positions[0]['hab'] > rope_start_hab:
+            # Distance from rope start to first marker
+            distance = marker_positions[0]['hab'] - rope_start_hab
+            label_y = (rope_start_hab + marker_positions[0]['hab']) / 2
+            marker_x = rope_center_x - 0.2
+            # Approximate Y position for label
+            first_marker_y = marker_positions[0]['y_pos']
+            rope_height_hab = rope_end_hab - rope_start_hab
+            rope_visual_range = 2.0
+            y_offset_per_hab = rope_visual_range / rope_height_hab if rope_height_hab > 0 else 0
+            label_y_pos = first_marker_y - (marker_positions[0]['hab'] - label_y) * y_offset_per_hab
+            
+            ax.text(marker_x, label_y_pos, f"{distance:.0f}m", 
+                   fontsize=8, ha='center', va='center', 
+                   color='blue', weight='normal', rotation=90)
+        
+        # Distances between markers
+        for i in range(len(marker_positions) - 1):
+            current_marker = marker_positions[i]
+            next_marker = marker_positions[i + 1]
+            distance = next_marker['hab'] - current_marker['hab']
+            
+            if distance > 0:
+                label_y = (current_marker['hab'] + next_marker['hab']) / 2
+                label_y_pos = (current_marker['y_pos'] + next_marker['y_pos']) / 2
+                marker_x = rope_center_x - 0.2
+                
+                ax.text(marker_x, label_y_pos, f"{distance:.0f}m", 
+                       fontsize=8, ha='center', va='center', 
+                       color='blue', weight='normal', rotation=90)
+        
+        # Distance from last marker to rope end
+        if marker_positions[-1]['hab'] < rope_end_hab:
+            distance = rope_end_hab - marker_positions[-1]['hab']
+            label_y = (marker_positions[-1]['hab'] + rope_end_hab) / 2
+            last_marker_y = marker_positions[-1]['y_pos']
+            label_y_pos = last_marker_y + (label_y - marker_positions[-1]['hab']) * y_offset_per_hab
+            marker_x = rope_center_x - 0.2
+            
+            ax.text(marker_x, label_y_pos, f"{distance:.0f}m", 
+                   fontsize=8, ha='center', va='center', 
+                   color='blue', weight='normal', rotation=90)
 
 
 def add_metadata_box(ax, config):

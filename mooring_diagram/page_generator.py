@@ -97,16 +97,16 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
         
         # Draw both columns  
         draw_mooring_line(ax, left_layout, is_anchor_column=False, is_topmost_column=left_is_topmost)
-        place_images(ax, left_layout, image_metadata)
-        add_depth_labels(ax, left_layout, use_hab)
+        place_images(ax, left_layout, image_metadata, config)
+        add_depth_labels(ax, left_layout, use_hab, config)
         add_element_labels(ax, left_layout)
         
         # Add continuation indicator on left column for all pages
         add_continuation_indicator(ax, left_layout, 'left')
         
         draw_mooring_line(ax, right_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=right_is_topmost)
-        place_images(ax, right_layout, image_metadata)
-        add_depth_labels(ax, right_layout, use_hab)
+        place_images(ax, right_layout, image_metadata, config)
+        add_depth_labels(ax, right_layout, use_hab, config)
         add_element_labels(ax, right_layout)
         
     elif has_right:
@@ -116,8 +116,8 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
         # Check if this is the topmost page for single column
         is_topmost_page = (page_num == 1)
         draw_mooring_line(ax, center_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=is_topmost_page)
-        place_images(ax, center_layout, image_metadata)
-        add_depth_labels(ax, center_layout, use_hab)
+        place_images(ax, center_layout, image_metadata, config)
+        add_depth_labels(ax, center_layout, use_hab, config)
         add_element_labels(ax, center_layout)
         
         # Add continuation indicator if not the last page
@@ -131,8 +131,8 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
         # Check if this is the topmost page for single column
         is_topmost_page = (page_num == 1)
         draw_mooring_line(ax, center_layout, is_anchor_column=False, is_topmost_column=is_topmost_page)
-        place_images(ax, center_layout, image_metadata)
-        add_depth_labels(ax, center_layout, use_hab)
+        place_images(ax, center_layout, image_metadata, config)
+        add_depth_labels(ax, center_layout, use_hab, config)
         add_element_labels(ax, center_layout)
         
         # Add continuation indicator if not the last page

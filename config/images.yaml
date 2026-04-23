@@ -28,3 +28,18 @@ top_float.png:
 top_rope.png:
   height: 183
   width: 412
+shackle_down.png:
+  height: 60
+  width: 51
+shackle_up.png:
+  height: 60
+  width: 51
+soft_shackle.png:
+  height: 60
+  width: 42.5
+oval_link.png:
+  height: 60
+  width: 42.5
+chain.png:
+  height: 265
+  width: 50

@@ -14,6 +14,17 @@ for config_file in config/*.mooring.yaml; do
 done
 
 echo ""
+echo "=== Generating Hardware Diagrams for Translated Files ==="
+
+# Generate hardware diagrams for translated mooring files
+python generate_hardware_diagram.py config/dsG1_translated.mooring.yaml --use-depth
+python generate_hardware_diagram.py config/dsG2_translated.mooring.yaml --use-depth
+python generate_hardware_diagram.py config/dsG3_translated.mooring.yaml --use-depth
+python generate_hardware_diagram.py config/dsK1_translated.mooring.yaml --use-depth
+python generate_hardware_diagram.py config/dsK2_translated.mooring.yaml --use-depth
+python generate_hardware_diagram.py config/dsK3_translated.mooring.yaml --use-depth
+
+echo ""
 echo "=== Generating Array Diagram ==="
 
 # Generate the array diagram
