@@ -17,14 +17,17 @@ elements:
   label: 'Recovery float'
   image: top_float.png
   depth: -200
+  hab: 500
 - position: '2'
   serial: '0000 + 0000'
   label: '2 Releases'
   image: release_pair.png
   depth: -690
+  hab: 10
 - position: '3'
   serial: 'n/a'
   label: 'Anchor'
   image: anchor_wheel.png
   depth: -700
+  hab: 0
 

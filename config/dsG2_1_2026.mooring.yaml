@@ -5,212 +5,261 @@ cruise: msm142
 ship: Merian
 deployment_time: '2026-05-05T00:00:00'
 recovery_time: '2026-04-05T00:00:00'
-deployment_latitude:  
-latitude: 65 33.965 N
-deployment_longitude:  
-longitude: 29 16.644 W
+deployment_latitude: null
+latitude: 65.55982
+deployment_longitude: null
+longitude: -29.22601
 elements:
 - position: '1'
-  serial: 'n/a'
+  serial: n/a
   label: '  line'
   image: top_rope.png
   depth: -203
+  hab: 797
 - position: '2'
-  serial: '0000'
-  label: 'WH75+beacon'
+  serial: '13287, R01-022'
+  label: WH75+beacon
   instrument: ADCP
   image: ADCP_float_down.png
   depth: -203
+  hab: 797
 - position: '3'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '7512 (15)'
+  label: SM-p
   image: microcat.png
   depth: -256
+  hab: 744
 - position: '4'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '7514 (15)'
+  label: SM-p
   image: microcat.png
   depth: -407
+  hab: 593
 - position: '5'
-  serial: 'n/a'
-  label: '3 glass'
+  serial: n/a
+  label: 3 glass
   image: glass_sphere.png
   repeat: 3
   depth: -518
+  hab: 482
 - position: '6'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '7515 (15)'
+  label: SM-p
   image: microcat.png
   depth: -559
+  hab: 441
 - position: '7'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '26201 (60)'
+  label: SMP-p
   image: microcat.png
   depth: -660
+  hab: 340
 - position: '8'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '15581'
+  label: TR1050
   image: rbrsolo.png
   depth: -680
+  hab: 320
 - position: '9'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '15580'
+  label: TR1050
   image: rbrsolo.png
   depth: -690
+  hab: 310
 - position: '10'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '15579'
+  label: TR1050
   image: rbrsolo.png
   depth: -701
+  hab: 299
 - position: '11'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '15578'
+  label: TR1050
   image: rbrsolo.png
   depth: -711
+  hab: 289
 - position: '12'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '13890'
+  label: TR1050
   image: rbrsolo.png
   depth: -721
+  hab: 279
 - position: '13'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '15575'
+  label: TR1050
   image: rbrsolo.png
   depth: -731
+  hab: 269
 - position: '14'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '15576'
+  label: TR1050
   image: rbrsolo.png
   depth: -742
+  hab: 258
 - position: '15'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '15577'
+  label: TR1050
   image: rbrsolo.png
   depth: -752
+  hab: 248
 - position: '16'
-  serial: '0000'
-  label: 'Microcat'
+  serial: '14626 (60)'
+  label: SMP-p
   image: microcat.png
   depth: -762
+  hab: 238
 - position: '17'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '240254'
+  label: Thermistor
   image: rbrsolo.png
   depth: -783
+  hab: 217
 - position: '18'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '240252'
+  label: Thermistor
   image: rbrsolo.png
   depth: -793
+  hab: 207
 - position: '19'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '240251'
+  label: Thermistor
   image: rbrsolo.png
   depth: -803
+  hab: 197
 - position: '20'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '240249'
+  label: Thermistor
   image: rbrsolo.png
   depth: -813
+  hab: 187
 - position: '21'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '240248'
+  label: Thermistor
   image: rbrsolo.png
   depth: -824
+  hab: 176
 - position: '21'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '240247'
+  label: Thermistor
   image: rbrsolo.png
   depth: -834
+  hab: 166
 - position: '22'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '240246'
+  label: Thermistor
   image: rbrsolo.png
   depth: -844
+  hab: 156
 - position: '23'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '240245'
+  label: Thermistor
   image: rbrsolo.png
   depth: -854
+  hab: 146
 - position: '24'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '7511 (15)'
+  label: SM-p
   image: microcat.png
   depth: -865
+  hab: 135
 - position: '25'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '240244'
+  label: Thermistor
   image: rbrsolo.png
   depth: -875
+  hab: 125
 - position: '26'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '240237'
+  label: Thermistor
   image: rbrsolo.png
   depth: -885
+  hab: 115
 - position: '27'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '101652'
+  label: soloT
   image: rbrsolo.png
   depth: -896
+  hab: 104
 - position: '28'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '101654'
+  label: soloT
   image: rbrsolo.png
   depth: -906
+  hab: 94
 - position: '29'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '26268 (60)'
+  label: SMP-p
   image: microcat.png
   depth: -916
+  hab: 84
 - position: '30'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '101651'
+  label: soloT
   image: rbrsolo.png
   depth: -927
+  hab: 73
 - position: '31'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '101653'
+  label: soloT
   image: rbrsolo.png
   depth: -937
+  hab: 63
 - position: '32'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '101655'
+  label: soloT
   image: rbrsolo.png
   depth: -947
+  hab: 53
 - position: '33'
-  serial: '0000'
-  label: 'Thermistor'
+  serial: '101657'
+  label: soloT
   image: rbrsolo.png
   depth: -957
+  hab: 43
 - position: '34'
-  serial: '0000'
-  label: 'Aquadopp'
+  serial: '400107*'
+  label: Aquadopp
   image: aquadopp_beam_up.png
   depth: -968
+  hab: 32
 - position: '35'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '15175 (60)'
+  label: SMP-p
   image: microcat.png
   depth: -969
+  hab: 31
 - position: '36'
-  serial: 'n/a'
-  label: '2 glass'
+  serial: '0000'
+  label: Turbidity
+  image: rbr_turbidity.png
+  depth: -970
+  hab: 30
+- position: '37'
+  serial: n/a
+  label: 2 glass
   image: glass_sphere.png
   repeat: 2
   depth: -982
-- position: '37'
-  serial: 'n/a'
-  label: '3 glass'
+  hab: 18
+- position: '38'
+  serial: n/a
+  label: 3 glass
   image: glass_sphere.png
   repeat: 3
   depth: -985
-- position: '38'
-  serial: '0000'
-  label: 'Releases'
+  hab: 15
+- position: '39'
+  serial: '2262, 1874'
+  label: Releases
   image: release_pair.png
   depth: -990
-- position: '39'
-  serial: 'n/a'
-  label: 'Anchor'
+  hab: 10
+- position: '40'
+  serial: '923kg' # prepared weight dry, wet is 802 kg, safe is wet 592kg
+  anchor_dry: 923
+  anchor_wet: 802
+  anchor_safe_wet: 592
+  label: Anchor
   image: anchor_wheel.png
   depth: -1000
+  hab: 0

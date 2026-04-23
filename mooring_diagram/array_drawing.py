@@ -4,10 +4,37 @@ Array-specific drawing and visualization functions for mooring diagram generator
 """
 
 import os
+import re
 import matplotlib.pyplot as plt
 from PIL import Image
 from matplotlib.patches import Rectangle
-from .array_tools import calculate_array_layout_positions
+from .coordinates import CoordConverter
+from .tools import calculate_layout_positions
+
+
+def parse_and_format_coordinate(coord_str, is_longitude=False):
+    """Parse coordinate string and return in degrees/decimal minutes format
+    
+    Args:
+        coord_str: Coordinate string - either decimal degrees (float/str) or already formatted
+        is_longitude: True if this is longitude (affects formatting)
+        
+    Returns:
+        str: Coordinate formatted as degrees and decimal minutes
+    """
+    if coord_str in [None, 'N/A', '']:
+        return 'N/A'
+    
+    # Try to parse as a number (decimal degrees)
+    try:
+        decimal_degrees = float(coord_str)
+        if is_longitude:
+            return CoordConverter.format_longitude_decmin(decimal_degrees)
+        else:
+            return CoordConverter.format_latitude_decmin(decimal_degrees)
+    except (ValueError, TypeError):
+        # Already formatted or invalid - return as is
+        return str(coord_str)
 
 
 def draw_array_mooring_line(ax, layout):
@@ -100,9 +127,11 @@ def add_array_element_labels(ax, layout, vocab=None, label_offset=0.3):
             element = item['element']
             label_text = element['label']
             
-            # Add serial number line if serial is not 'n/a'
+            # Add serial number if it's not 'n/a' or '0000'
             serial = element.get('serial', 'n/a')
-            if serial and serial.lower() != 'n/a':
+            if serial and serial.lower() != 'n/a' and serial != '0000':
+                label_text += f"  {serial}"
+            elif serial and serial.lower() != 'n/a':
                 label_text += "  _______"
             
             label_x = item['x'] + label_offset
@@ -116,9 +145,11 @@ def add_array_element_labels(ax, layout, vocab=None, label_offset=0.3):
             element = group_items[0]['element']
             label_text = element['label']
             
-            # Add serial number line if serial is not 'n/a'
+            # Add serial number if it's not 'n/a' or '0000'
             serial = element.get('serial', 'n/a')
-            if serial and serial.lower() != 'n/a':
+            if serial and serial.lower() != 'n/a' and serial != '0000':
+                label_text += f"  {serial}"
+            elif serial and serial.lower() != 'n/a':
                 label_text += "  _______"
             
             label_x = group_items[0]['x'] + label_offset
@@ -244,8 +275,10 @@ def add_array_metadata_table(ax, config, elements, x_center, y_bottom, table_wid
             fontsize=8, color='black', 
             horizontalalignment='center', verticalalignment='center', zorder=20)
     
-    # Row 3: Coordinates (lat and lon on same row) - full precision
-    coord_text = f"{latitude} / {longitude}"
+    # Row 3: Coordinates (lat and lon on same row) - convert to degrees/decimal minutes
+    lat_formatted = parse_and_format_coordinate(latitude, is_longitude=False)
+    lon_formatted = parse_and_format_coordinate(longitude, is_longitude=True)
+    coord_text = f"{lat_formatted} / {lon_formatted}"
     ax.text(x_center, top - 2.5*row_height, coord_text,
             fontsize=7, color='black', 
             horizontalalignment='center', verticalalignment='center', zorder=20)
@@ -271,8 +304,15 @@ def add_array_metadata_table(ax, config, elements, x_center, y_bottom, table_wid
             fontsize=8, color='black', 
             horizontalalignment='center', verticalalignment='center', zorder=20)
     
-    # Row 6: Anchor wet weight
-    ax.text(x_center, top - 5.5*row_height, "Anchor (wet): _______",
+    # Row 6: Anchor wet weight - find anchor element
+    anchor_wet = None
+    for element in elements:
+        if element.get('label', '').lower() == 'anchor':
+            anchor_wet = element.get('anchor_wet')
+            break
+    
+    anchor_text = f"Anchor (wet): {anchor_wet}kg" if anchor_wet else "Anchor (wet): _______"
+    ax.text(x_center, top - 5.5*row_height, anchor_text,
             fontsize=8, color='black', 
             horizontalalignment='center', verticalalignment='center', zorder=20)
 
@@ -295,9 +335,32 @@ def draw_array_mooring(ax, mooring_data, x_center, image_metadata, config, y_bot
     if not elements:
         return {'elements': [], 'center_x': x_center}
     
-    # Calculate positions using array-specific spacing with per-mooring overrides
+    # Calculate positions using standard layout function
+    # Map array config keys to standard config keys for compatibility
+    layout_config = config.copy()
+    layout_config['SCALE_FACTOR'] = config['ARRAY_SCALE_FACTOR']
+    layout_config['SPACING_PX'] = config['ARRAY_SPACING_PX'] 
+    layout_config['CLOSE_SPACING_PX'] = config['ARRAY_CLOSE_SPACING_PX']
+    layout_config['REPEAT_SPACING_PX'] = config['ARRAY_REPEAT_SPACING_PX']
+    # CLOSE_THRESHOLD_M already exists in config
+    
+    # Apply per-mooring plot_config overrides
     plot_config_overrides = mooring_data.get('plot_config', [])
-    positions = calculate_array_layout_positions(elements, image_metadata, config, plot_config_overrides)
+    for override in plot_config_overrides:
+        for key, value in override.items():
+            if key == 'ARRAY_SPACING_PX':
+                layout_config['SPACING_PX'] = value
+            elif key == 'ARRAY_CLOSE_SPACING_PX':
+                layout_config['CLOSE_SPACING_PX'] = value
+            elif key == 'ARRAY_REPEAT_SPACING_PX':
+                layout_config['REPEAT_SPACING_PX'] = value
+            elif key == 'ARRAY_SCALE_FACTOR':
+                layout_config['SCALE_FACTOR'] = value
+            else:
+                # For other parameters, use as-is
+                layout_config[key] = value
+    
+    positions = calculate_layout_positions(elements, image_metadata, layout_config)
     
     # Create layout structure
     layout = {

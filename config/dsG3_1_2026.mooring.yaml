@@ -5,134 +5,160 @@ cruise: msm142
 ship: Merian
 deployment_time: '2026-05-05T00:00:00'
 recovery_time: '2026-04-05T00:00:00'
-deployment_latitude:  
-latitude: 65 30.098 N
-deployment_longitude:  
-longitude: 29 26.058 W
+deployment_latitude: null
+latitude: 65.49369
+deployment_longitude: null
+longitude: -29.41789
 elements:
 - position: '1'
-  serial: '0000'
-  label: 'Beacon'
+  serial: 'R01-023'
+  label: Beacon
   image: top_float.png
   depth: -183
+  hab: 817
 - position: '2'
-  serial: 'n/a'
-  label: '3 glass'
+  serial: n/a
+  label: 3 glass
   repeat: 3
   image: glass_sphere.png
   depth: -204
+  hab: 796
 - position: '3'
-  serial: '0000'
-  label: 'Aquadopp'
+  serial: '16648'
+  label: Aquadopp
   image: aquadopp_beam_up.png
   depth: -252
+  hab: 748
 - position: '4'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '5367 (60)'
+  label: SM-p
   image: microcat.png
   depth: -253
+  hab: 747
 - position: '5'
-  serial: '0000'
-  label: 'Aquadopp'
+  serial: '400115*'
+  label: Aquadopp
   image: aquadopp_beam_up.png
   depth: -404
-  serial: '0000'
+  hab: 596
 - position: '6'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '25586 (15)'
+  label: SM
   image: microcat.png
   depth: -405
+  hab: 595
 - position: '7'
-  serial: 'n/a'
-  label: '3 glass'
+  serial: n/a
+  label: 3 glass
   image: glass_sphere.png
   repeat: 3
   depth: -514
+  hab: 486
 - position: '8'
-  serial: '0000'
-  label: 'Aquadopp'
+  serial: '400123*'
+  label: Aquadopp
   image: aquadopp_beam_up.png
   depth: -557
+  hab: 443
 - position: '9'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '7507 (15)'
+  label: SM
   image: microcat.png
   depth: -558
+  hab: 442
 - position: '10'
-  serial: '0000'
-  label: 'Aquadopp'
+  serial: '400118*'
+  label: Aquadopp
   image: aquadopp_beam_up.png
   depth: -659
+  hab: 341
 - position: '11'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '2941 (30)'
+  label: SM
   image: microcat.png
   depth: -660
+  hab: 340
 - position: '12'
-  serial: '0000'
-  label: 'Aquadopp'
+  serial: '400125*'
+  label: Aquadopp
   image: aquadopp_beam_up.png
-  depth: -701
+  depth: -760
+  hab: 241
 - position: '13'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '3026 (60)'
+  label: SM-p*
   image: microcat.png
-  depth: -702
+  depth: -761
+  hab: 240
 - position: '14'
-  serial: 'n/a'
-  label: '3 glass'
+  serial: n/a
+  label: 3 glass
   repeat: 3
   image: glass_sphere.png
-  depth: -763
+  depth: -820
+  hab: 180
 - position: '15'
-  serial: '0000'
-  label: 'Aquadopp'
+  serial: '9920*'
+  label: Aquadopp
   image: aquadopp_beam_up.png
   depth: -864
+  hab: 136
 - position: '16'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '2942 (30)'
+  label: SM
   image: microcat.png
   depth: -865
+  hab: 135
 - position: '17'
-  serial: '0000'
-  label: 'Aquadopp'
+  serial: '14284'
+  label: Aquadopp
   image: aquadopp_beam_up.png
   depth: -916
+  hab: 84
 - position: '18'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '26202 (60)'
+  label: SMP-p
   image: microcat.png
   depth: -917
+  hab: 83
 - position: '19'
-  serial: '0000'
-  label: 'Aquadopp'
+  serial: '14321'
+  label: Aquadopp
   image: aquadopp_beam_up.png
   depth: -968
+  hab: 32
 - position: '20'
-  serial: '0000'
-  label: 'MicroCAT'
+  serial: '26269 (60)'
+  label: SMP-p
   image: microcat.png
   depth: -969
+  hab: 31
 - position: '21'
-  serial: 'n/a'
-  label: '2 glass'
+  serial: n/a
+  label: 2 glass
   image: glass_sphere.png
   repeat: 2
   depth: -982
+  hab: 18
 - position: '22'
-  serial: 'n/a'
-  label: '3 glass'
+  serial: n/a
+  label: 3 glass
   image: glass_sphere.png
   repeat: 3
   depth: -985
+  hab: 15
 - position: '23'
-  serial: '0000'
-  label: 'Releases'
+  serial: '761, 521'
+  label: Releases
   image: release_pair.png
   depth: -995
+  hab: 5
 - position: '24'
-  serial: 'n/a'
-  label: 'Anchor'
+  serial: '914kg'  # prepared dry. prepared wet is 794kg, safe is 442kg
+  anchor_dry: 914
+  anchor_wet: 794
+  anchor_safe_wet: 442
+  label: Anchor
   image: anchor_wheel.png
   depth: -1000
+  hab: 0

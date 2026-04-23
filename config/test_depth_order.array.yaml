@@ -1,0 +1,20 @@
+name: test_depth_order_array
+year: 2026
+waterdepth_min: 500
+waterdepth_max: 500
+cruise: test
+ship: TestShip
+project: Test Depth Order
+deployment_time: '2026-01-01T'
+recovery_time: '2026-01-02T'
+latitude: 65.0
+longitude: -30.0
+moorings:
+- position: '1'
+  mooring: test_depth_order_1
+  config: test_depth_order.mooring.yaml
+  y_offset: 0
+- position: '2'
+  mooring: test_depth_order_2
+  config: test_depth_order.mooring.yaml
+  y_offset: 0

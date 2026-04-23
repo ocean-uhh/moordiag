@@ -34,11 +34,16 @@ def draw_mooring_line(ax, layout, is_anchor_column=False, is_topmost_column=Fals
         # Left column behavior depends on whether it's the topmost column
         extended_bottom = bottom_y - extension
         if is_topmost_column:
-            # Topmost column: don't extend above the top element
+            # Topmost column: don't draw any line above the topmost element
+            # Only draw from bottom extension to the bottom of the topmost element
             top_element = max(layout['elements'], key=lambda x: x['y'] + x['height_inches']/2)
             top_element_bottom = top_element['y'] - top_element['height_inches']/2
-            ax.plot([center_x, center_x], [extended_bottom, top_element_bottom], 
-                    'k-', linewidth=.5, zorder=0)
+            
+            # Only draw if there are multiple elements - if only one element, draw no line above it
+            if len(layout['elements']) > 1:
+                ax.plot([center_x, center_x], [extended_bottom, top_element_bottom], 
+                        'k-', linewidth=.5, zorder=0)
+            # If only one element on the topmost page, draw no mooring line at all
         else:
             # Continuation column: extend both above and below
             ax.plot([center_x, center_x], [extended_bottom, extended_top], 
@@ -64,9 +69,11 @@ def add_element_labels(ax, layout):
             element = item['element']
             label_text = element['label']
             
-            # Add serial number line if serial is not 'n/a'
+            # Add serial number if it's not 'n/a' or '0000'
             serial = element.get('serial', 'n/a')
-            if serial and serial.lower() != 'n/a':
+            if serial and serial.lower() != 'n/a' and serial != '0000':
+                label_text += f"  {serial}"
+            elif serial and serial.lower() != 'n/a':
                 label_text += "  _______"
             
             right_shift = 0.5
@@ -81,9 +88,11 @@ def add_element_labels(ax, layout):
             element = group_items[0]['element']
             label_text = element['label']
             
-            # Add serial number line if serial is not 'n/a'
+            # Add serial number if it's not 'n/a' or '0000'
             serial = element.get('serial', 'n/a')
-            if serial and serial.lower() != 'n/a':
+            if serial and serial.lower() != 'n/a' and serial != '0000':
+                label_text += f"  {serial}"
+            elif serial and serial.lower() != 'n/a':
                 label_text += "  _______"
             
             label_x = group_items[0]['x'] + 0.5  # 0.5 inches to the right
@@ -95,8 +104,8 @@ def add_element_labels(ax, layout):
                 fontsize=10, color='black')
 
 
-def add_depth_labels(ax, layout):
-    """Add depth labels to the left of each image or repeat group"""
+def add_depth_labels(ax, layout, use_hab=False):
+    """Add depth labels to the left of each image or repeat group (always shows depth values)"""
     # Group elements by their original element ID to handle repeats
     element_groups = {}
     for item in layout['elements']:
@@ -106,12 +115,23 @@ def add_depth_labels(ax, layout):
             element_groups[orig_id] = []
         element_groups[orig_id].append(item)
     
-    # Add depth labels for each group
+    # Add depth labels for each group (always display depth, never HAB)
     for group_items in element_groups.values():
+        element = group_items[0]['element']
+        
+        # Always display depth value with minus sign
+        if 'depth' in element:
+            value = element['depth']
+            depth_text = f"-{round(abs(value))} m"
+        elif 'hab' in element:
+            # This shouldn't happen since we auto-calculate missing values, but as fallback
+            depth_text = "N/A (no depth)"
+        else:
+            depth_text = "N/A"
+        
         if len(group_items) == 1:
             # Single element - label at its center
             item = group_items[0]
-            depth_text = f"{round(abs(item['element']['depth']))} m"
             left_shift = 0.5
             label_x = item['x'] - left_shift  # 0.5 inches to the left
             label_y = item['y']
@@ -121,7 +141,6 @@ def add_depth_labels(ax, layout):
             max_y = max(item['y'] + item['height_inches']/2 for item in group_items)
             middle_y = (min_y + max_y) / 2
             
-            depth_text = f"{round(abs(group_items[0]['element']['depth']))} m"
             label_x = group_items[0]['x'] - 0.5  # 0.5 inches to the left
             label_y = middle_y
         
@@ -213,8 +232,8 @@ def add_metadata_box(ax, config):
     box_left = xlims[0] + 0.3
     box_right = xlims[1] - 0.3
     box_width = box_right - box_left
-    box_bottom = -0.9  # In negative space
-    box_top = -0.1     # Just below y=0
+    box_bottom = -1.3  # In negative space
+    box_top = -0.5     # Just below y=0
     
     # Add background box
     rect = Rectangle((box_left, box_bottom), box_width, box_top - box_bottom, 

@@ -4,6 +4,7 @@ Page generation and layout functions for mooring diagram generator.
 """
 
 import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
 from .drawing import (
     draw_mooring_line, place_images, add_depth_labels, 
     add_element_labels, add_continuation_indicator, add_metadata_box
@@ -14,6 +15,7 @@ from .tools import calculate_subplot_layout
 def generate_single_page(page_data, config, image_metadata, page_num, total_pages, output_dir, dpi=300):
     """Generate a single page of the mooring diagram"""
     mooring_name = config.get('name', 'mooring')
+    use_hab = config.get('USE_HAB', False)
     
     # Get page layout parameters from config
     PAGE_WIDTH = config.get('PAGE_WIDTH', 8.27)
@@ -56,37 +58,81 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
         left_layout = calculate_subplot_layout(page_data['left'], image_metadata, 'top_down', PAGE_WIDTH/4 - 0.3, config)
         right_layout = calculate_subplot_layout(page_data['right'], image_metadata, 'bottom_up', 3*PAGE_WIDTH/4 - 0.3, config)
         
+        # Determine which column has the topmost element (shallowest depth/highest HAB)
+        is_topmost_page = (page_num == 1)
+        left_is_topmost = False
+        right_is_topmost = False
+        
+        if is_topmost_page:
+            use_hab = config.get('USE_HAB', False)
+            
+            # Find the shallowest element in each column based on raw depth/HAB values
+            left_shallowest = None
+            right_shallowest = None
+            
+            if page_data['left']:
+                left_elements = [item['element'] for item in page_data['left']]
+                if use_hab:
+                    left_shallowest = max(elem.get('hab', 0) for elem in left_elements)
+                else:
+                    left_shallowest = max(elem.get('depth', -9999) for elem in left_elements)  # Most negative = deepest
+            
+            if page_data['right']:
+                right_elements = [item['element'] for item in page_data['right']]
+                if use_hab:
+                    right_shallowest = max(elem.get('hab', 0) for elem in right_elements)
+                else:
+                    right_shallowest = max(elem.get('depth', -9999) for elem in right_elements)  # Most negative = deepest
+            
+            # Determine which column has the topmost (shallowest) element
+            if left_shallowest is not None and right_shallowest is not None:
+                if left_shallowest > right_shallowest:
+                    left_is_topmost = True
+                else:
+                    right_is_topmost = True
+            elif left_shallowest is not None:
+                left_is_topmost = True
+            elif right_shallowest is not None:
+                right_is_topmost = True
+        
         # Draw both columns  
-        is_topmost_page = (page_num == 1)  # Page 1 has the topmost elements
-        draw_mooring_line(ax, left_layout, is_anchor_column=False, is_topmost_column=is_topmost_page)
+        draw_mooring_line(ax, left_layout, is_anchor_column=False, is_topmost_column=left_is_topmost)
         place_images(ax, left_layout, image_metadata)
-        add_depth_labels(ax, left_layout)
+        add_depth_labels(ax, left_layout, use_hab)
         add_element_labels(ax, left_layout)
         
         # Add continuation indicator on left column for all pages
         add_continuation_indicator(ax, left_layout, 'left')
         
-        draw_mooring_line(ax, right_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=False)
+        draw_mooring_line(ax, right_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=right_is_topmost)
         place_images(ax, right_layout, image_metadata)
-        add_depth_labels(ax, right_layout)
+        add_depth_labels(ax, right_layout, use_hab)
         add_element_labels(ax, right_layout)
         
     elif has_right:
         # Single right column - center it
         center_layout = calculate_subplot_layout(page_data['right'], image_metadata, 'bottom_up', PAGE_WIDTH/2, config)
         
-        draw_mooring_line(ax, center_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=False)
+        # Check if this is the topmost page for single column
+        is_topmost_page = (page_num == 1)
+        draw_mooring_line(ax, center_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=is_topmost_page)
         place_images(ax, center_layout, image_metadata)
-        add_depth_labels(ax, center_layout)
+        add_depth_labels(ax, center_layout, use_hab)
         add_element_labels(ax, center_layout)
+        
+        # Add continuation indicator if not the last page
+        if page_num < total_pages:
+            add_continuation_indicator(ax, center_layout, 'left')
         
     elif has_left:
         # Single left column - center it
         center_layout = calculate_subplot_layout(page_data['left'], image_metadata, 'top_down', PAGE_WIDTH/2, config)
         
-        draw_mooring_line(ax, center_layout, is_anchor_column=False, is_topmost_column=False)
+        # Check if this is the topmost page for single column
+        is_topmost_page = (page_num == 1)
+        draw_mooring_line(ax, center_layout, is_anchor_column=False, is_topmost_column=is_topmost_page)
         place_images(ax, center_layout, image_metadata)
-        add_depth_labels(ax, center_layout)
+        add_depth_labels(ax, center_layout, use_hab)
         add_element_labels(ax, center_layout)
         
         # Add continuation indicator if not the last page
@@ -96,10 +142,17 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
     # Add metadata box to all pages
     add_metadata_box(ax, config)
     
-    # Save diagram
+    # Save diagram as PNG
     plt.savefig(output_path, dpi=dpi, bbox_inches='tight', 
                facecolor='white', edgecolor='none')
+    
+    # Also save as PDF (full paper size, no cropping)
+    pdf_path = output_path.replace('.png', '.pdf')
+    plt.savefig(pdf_path, facecolor='white', edgecolor='none')
     plt.close()
     
     print(f"Page {page_num} saved to: {output_path}")
+    print(f"Page {page_num} PDF saved to: {pdf_path}")
     return output_path
+
+

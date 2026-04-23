@@ -15,14 +15,15 @@ from mooring_diagram.readers import load_image_metadata
 from mooring_diagram.array_tools import (
     load_array_config, load_moorings_with_depths, prepare_mooring_for_array
 )
+from mooring_diagram.tools import calculate_missing_depth_or_hab
 from mooring_diagram.array_drawing import draw_array_mooring
 
 
 # === USER EDITABLE PARAMETERS ===
 # Array-specific scaling and spacing (tighter than individual diagrams but larger due to A3)
-ARRAY_SCALE_FACTOR = 0.005     # Larger images for A3 array view
-ARRAY_SPACING_PX = 25          # Tight vertical spacing between elements
-ARRAY_CLOSE_SPACING_PX = 8     # Very tight spacing for close elements
+ARRAY_SCALE_FACTOR = 0.004     # Larger images for A3 array view
+ARRAY_SPACING_PX = 55          # Tight vertical spacing between elements
+ARRAY_CLOSE_SPACING_PX = 20     # Very tight spacing for close elements
 ARRAY_REPEAT_SPACING_PX = 5    # Minimal spacing within repeat groups
 ARRAY_CLOSE_THRESHOLD_M = 5    # Depth difference threshold for close spacing
 
@@ -59,7 +60,7 @@ CONFIG = {
 }
 
 
-def generate_array_diagram(array_config_path, output_path=None, filter_config=None, dpi=300):
+def generate_array_diagram(array_config_path, output_path=None, filter_config=None, dpi=300, use_hab=False):
     """Generate array diagram from configuration file
     
     Args:
@@ -87,6 +88,9 @@ def generate_array_diagram(array_config_path, output_path=None, filter_config=No
         output_dir = os.path.dirname(output_path) or 'diagrams'
         os.makedirs(output_dir, exist_ok=True)
     
+    # Add use_hab flag to CONFIG for passing to helper functions
+    CONFIG['USE_HAB'] = use_hab
+    
     # Load and order moorings by water depth
     moorings_data = load_moorings_with_depths(array_config)
     print(f"Processing {len(moorings_data)} moorings for array diagram")
@@ -97,6 +101,11 @@ def generate_array_diagram(array_config_path, output_path=None, filter_config=No
     # Process each mooring for array display
     processed_moorings = []
     for mooring_data in moorings_data:
+        # Calculate missing depth or HAB values for all elements
+        waterdepth = mooring_data.get('waterdepth', 0)
+        for element in mooring_data['config']['elements']:
+            calculate_missing_depth_or_hab(element, waterdepth)
+        
         processed = prepare_mooring_for_array(mooring_data, array_config, effective_filter_config)
         processed_moorings.append(processed)
         print(f"  Processed {processed['name']}: {len(processed['elements'])} elements after filtering")
@@ -123,8 +132,8 @@ def generate_array_diagram(array_config_path, output_path=None, filter_config=No
     num_moorings = len(processed_moorings)
     if num_moorings <= 6:
         # Use available space within axis limits with smaller left margin
-        left_margin = 1.5  # Smaller left margin
-        right_margin = 1.0  # Small right margin
+        left_margin = 1  # Smaller left margin
+        right_margin = 1  # Small right margin
         available_width = 15.69 - 0.85 - left_margin - right_margin
         spacing = available_width / (num_moorings - 1) if num_moorings > 1 else 0
         x_positions = [0.85 + left_margin + (spacing * i) for i in range(num_moorings)]
@@ -142,12 +151,17 @@ def generate_array_diagram(array_config_path, output_path=None, filter_config=No
     
     # Footer removed - using only individual metadata tables per mooring
     
-    # Save diagram
+    # Save diagram as PNG
     plt.savefig(output_path, dpi=dpi, bbox_inches='tight', 
                facecolor='white', edgecolor='none')
+    
+    # Also save as PDF (full paper size, no cropping)
+    pdf_path = output_path.replace('.png', '.pdf')
+    plt.savefig(pdf_path, facecolor='white', edgecolor='none')
     plt.close()
     
     print(f"Array diagram saved to: {output_path}")
+    print(f"Array diagram PDF saved to: {pdf_path}")
     return output_path
 
 
@@ -207,6 +221,8 @@ def main():
                        help='List of label patterns to remove')
     parser.add_argument('--remove-instruments', nargs='*', default=[],
                        help='List of instrument types to remove')
+    parser.add_argument('--use-hab', action='store_true',
+                       help='Use height above bottom (HAB) values for positioning/sorting (depth values still displayed)')
     
     args = parser.parse_args()
     
@@ -225,7 +241,7 @@ def main():
     }
     
     # Generate diagram
-    generate_array_diagram(args.array_config, args.output, filter_config, args.dpi)
+    generate_array_diagram(args.array_config, args.output, filter_config, args.dpi, args.use_hab)
 
 
 if __name__ == '__main__':

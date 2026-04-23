@@ -4,7 +4,8 @@ Array-specific calculation and processing tools for mooring diagram generator.
 """
 
 from .readers import load_mooring_config
-from .tools import sort_elements_by_depth, expand_repeats, calculate_layout_positions
+from .tools import expand_repeats, calculate_layout_positions, sort_elements_by_depth
+
 
 
 def load_array_config(array_config_path):
