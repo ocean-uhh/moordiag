@@ -7,6 +7,23 @@ import os
 import matplotlib.pyplot as plt
 from PIL import Image
 from matplotlib.patches import Rectangle
+try:
+    from importlib.resources import files
+except ImportError:
+    from importlib_resources import files
+
+
+def get_element_image_path(image_filename):
+    """Get the path to an element image file from the package resources."""
+    try:
+        # Try to use importlib.resources (Python 3.9+)
+        element_files = files('mooring_diagram') / 'elements'
+        return str(element_files / image_filename)
+    except:
+        # Fallback to relative path for development
+        import mooring_diagram
+        package_dir = os.path.dirname(mooring_diagram.__file__)
+        return os.path.join(package_dir, 'elements', image_filename)
 
 
 def draw_mooring_line(ax, layout, is_anchor_column=False, is_topmost_column=False):
@@ -235,7 +252,7 @@ def place_images(ax, layout, image_metadata, config=None):
         img_file = element.get('image')
         
         if img_file:
-            img_path = f"elements/{img_file}"
+            img_path = get_element_image_path(img_file)
             
             if os.path.exists(img_path):
                 # Load and display image
@@ -354,7 +371,7 @@ def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config
         # Get instrument image
         img_file = instrument.get('image')
         if img_file and img_file in image_metadata:
-            img_path = f"elements/{img_file}"
+            img_path = get_element_image_path(img_file)
             
             if os.path.exists(img_path):
                 img = Image.open(img_path)
@@ -381,6 +398,10 @@ def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config
                 
                 # Draw instrument image
                 ax.imshow(img, extent=[left, right, bottom, top], aspect='equal', zorder=2)
+                
+                # DEBUG: Log RBR positions
+                if instrument.get('instrument') == 'rbr':
+                    print(f"DEBUG RBR: {instrument.get('label', 'RBR')} pos={instrument.get('position', 'N/A')} x={instrument_x:.2f} y={instrument_y:.2f} depth={instrument.get('depth', 'N/A')} hab={instrument.get('hab', 'N/A'):.1f}")
                 
                 # Add HAB or depth label on the left side of the instrument
                 instrument_hab = instrument.get('hab', 0)
@@ -472,16 +493,17 @@ def add_rope_distance_markers(ax, instrument_positions, rope_start_hab, rope_end
         # Single marker - show distances from start to marker and marker to end
         marker = marker_positions[0]
         
+        # Convert HAB to Y position (set up variables for both label calculations)
+        marker_y = marker['y_pos']
+        rope_height_hab = rope_end_hab - rope_start_hab
+        rope_visual_range = 2.0  # Approximate visual height of rope in inches
+        y_offset_per_hab = rope_visual_range / rope_height_hab if rope_height_hab > 0 else 0
+        
         # Distance from rope start to marker
         distance_from_start = marker['hab'] - rope_start_hab
         if distance_from_start > 0:
             # Position label halfway between rope start and marker
             label_y = (rope_start_hab + marker['hab']) / 2
-            # Convert HAB to Y position (approximate based on marker position)
-            marker_y = marker['y_pos']
-            rope_height_hab = rope_end_hab - rope_start_hab
-            rope_visual_range = 2.0  # Approximate visual height of rope in inches
-            y_offset_per_hab = rope_visual_range / rope_height_hab if rope_height_hab > 0 else 0
             label_y_pos = marker_y - (marker['hab'] - label_y) * y_offset_per_hab
             
             marker_x = rope_center_x - 0.2
@@ -551,6 +573,10 @@ def add_rope_distance_markers(ax, instrument_positions, rope_start_hab, rope_end
             distance = rope_end_hab - marker_positions[-1]['hab']
             label_y = (marker_positions[-1]['hab'] + rope_end_hab) / 2
             last_marker_y = marker_positions[-1]['y_pos']
+            # Calculate y_offset_per_hab for this case
+            rope_height_hab = rope_end_hab - rope_start_hab
+            rope_visual_range = 2.0
+            y_offset_per_hab = rope_visual_range / rope_height_hab if rope_height_hab > 0 else 0
             label_y_pos = last_marker_y + (label_y - marker_positions[-1]['hab']) * y_offset_per_hab
             marker_x = rope_center_x - 0.2
             

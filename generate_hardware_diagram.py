@@ -27,8 +27,8 @@ REPEAT_SPACING_PX = 30      # Spacing within repeat groups
 CLAMP_OFFSET_PX = 80        # Horizontal offset for clamp instruments
 
 # Instrument spacing (reuse mooring diagram logic)
-INSTRUMENT_SPACING_PX = 200        # Normal spacing between instruments in pixels
-INSTRUMENT_CLOSE_SPACING_PX = 50   # Spacing for instruments within CLOSE_THRESHOLD_M
+INSTRUMENT_SPACING_PX = 100        # Normal spacing between instruments in pixels (reduced from 200)
+INSTRUMENT_CLOSE_SPACING_PX = 25   # Spacing for instruments within CLOSE_THRESHOLD_M (reduced from 50)
 INSTRUMENT_CLOSE_THRESHOLD_M = 5   # HAB difference threshold for close spacing (meters)
 
 # Page layout
@@ -81,7 +81,453 @@ def calculate_cumulative_heights(elements):
     return elements  # Return in original order
 
 
-def associate_instruments_with_ropes(inline_elements, clamp_elements):
+def apply_manual_column_breaks(inline_elements, rope_associations, clamp_elements, config):
+    """Apply manual column breaks specified in the YAML config"""
+    # Look for manual break specifications in the config
+    manual_breaks = config.get('manual_column_breaks', [])
+    
+    if not manual_breaks:
+        print("No manual column breaks specified")
+        return inline_elements
+    
+    from mooring_diagram.readers import load_image_metadata
+    image_metadata = load_image_metadata()
+    
+    print(f"Applying {len(manual_breaks)} manual column breaks")
+    
+    element_position_counter = 1000
+    
+    for break_spec in manual_breaks:
+        # Each break spec should specify:
+        # - rope_position: which rope to split
+        # - split_lengths: list of segment lengths
+        rope_position = str(break_spec.get('rope_position', ''))
+        split_lengths = break_spec.get('split_lengths', [])
+        
+        if not rope_position or not split_lengths:
+            print(f"Invalid break spec: {break_spec}")
+            continue
+        
+        # Find the rope element to split
+        rope_element = None
+        rope_index = None
+        for i, element in enumerate(inline_elements):
+            if element.get('position') == rope_position and element.get('hardware_type') == 'rope':
+                rope_element = element
+                rope_index = i
+                break
+        
+        if not rope_element:
+            print(f"Rope at position {rope_position} not found")
+            continue
+        
+        # Find instruments for this rope
+        associated_instruments = []
+        for rope_info in rope_associations:
+            if rope_info['element'].get('position', '') == rope_position:
+                associated_instruments = rope_info['instruments']
+                break
+        
+        # Split the rope manually
+        split_ropes = split_rope_manually(rope_element, associated_instruments, split_lengths, element_position_counter)
+        
+        # Replace the original rope with split segments
+        inline_elements = inline_elements[:rope_index] + split_ropes + inline_elements[rope_index + 1:]
+        element_position_counter += len(split_ropes)
+        
+        # Recalculate heights after this split
+        inline_elements = calculate_cumulative_heights(inline_elements)
+        
+        # Re-associate instruments with the split ropes
+        rope_associations = associate_instruments_with_ropes(inline_elements, clamp_elements, config)
+        
+        # Update rope associations for all elements
+        for element in inline_elements:
+            element['rope_associations'] = rope_associations
+    
+    return inline_elements
+
+
+def split_rope_manually(rope_element, instruments, split_lengths, start_position):
+    """Split a rope element into manual segments with specified lengths"""
+    print(f"Manually splitting rope {rope_element.get('position')} into segments: {split_lengths}")
+    
+    if not instruments:
+        # No instruments, create empty rope segments
+        rope_segments = []
+        current_hab = rope_element.get('calc_hab', 0)
+        
+        for i, length in enumerate(split_lengths):
+            new_rope = rope_element.copy()
+            new_rope['position'] = str(start_position + i)
+            new_rope['length'] = length
+            new_rope['calc_hab'] = current_hab
+            new_rope['label'] = f"{rope_element.get('label', 'Rope')} (seg {i+1})"
+            rope_segments.append(new_rope)
+            current_hab += length
+        
+        return rope_segments
+    
+    # Distribute instruments across segments proportionally
+    original_length = float(rope_element.get('length', 0))
+    total_split_length = sum(split_lengths)
+    
+    # Scale split lengths to match original length
+    if total_split_length != original_length:
+        scale_factor = original_length / total_split_length
+        scaled_lengths = [length * scale_factor for length in split_lengths]
+        print(f"  Scaled segment lengths to match original {original_length}m: {[f'{l:.1f}m' for l in scaled_lengths]}")
+    else:
+        scaled_lengths = split_lengths
+    
+    # Create rope segments
+    rope_segments = []
+    current_hab = rope_element.get('calc_hab', 0)
+    
+    # Distribute instruments across segments based on their HAB positions
+    original_start_hab = rope_element.get('calc_hab', 0)
+    original_end_hab = original_start_hab + original_length
+    
+    for i, segment_length in enumerate(scaled_lengths):
+        segment_start_hab = current_hab
+        segment_end_hab = current_hab + segment_length
+        
+        # Find instruments that belong in this segment
+        segment_instruments = []
+        for instrument in instruments:
+            inst_hab = instrument.get('hab', 0)
+            # Check if instrument falls within this segment's HAB range
+            if segment_start_hab <= inst_hab <= segment_end_hab:
+                segment_instruments.append(instrument)
+        
+        # Create rope segment
+        new_rope = rope_element.copy()
+        new_rope['position'] = str(start_position + i)
+        new_rope['length'] = segment_length
+        new_rope['calc_hab'] = current_hab
+        new_rope['label'] = f"{rope_element.get('label', 'Rope')} (seg {i+1})"
+        
+        rope_segments.append(new_rope)
+        current_hab += segment_length
+        
+        print(f"  Segment {i+1}: {segment_length:.1f}m, HAB {segment_start_hab:.1f}-{segment_end_hab:.1f}, {len(segment_instruments)} instruments")
+    
+    return rope_segments
+
+
+def calculate_total_printed_height(elements, image_metadata, config):
+    """Calculate total printed height of all elements including instruments"""
+    from mooring_diagram.tools import get_hardware_plot_height
+    
+    total_height = 0
+    spacing_px = config['SPACING_PX']
+    scale_factor = config['SCALE_FACTOR']
+    image_dpi = config['IMAGE_DPI']
+    spacing_inches = (spacing_px * scale_factor) / image_dpi
+    
+    for i, element in enumerate(elements):
+        element_height = get_hardware_plot_height(element, image_metadata, config)
+        total_height += element_height
+        
+        # Add spacing between elements (except for last one)
+        if i < len(elements) - 1:
+            total_height += spacing_inches
+    
+    return total_height
+
+
+def split_elements_for_columns(elements, rope_associations, image_metadata, config, target_columns):
+    """Split elements intelligently to distribute across target number of columns"""
+    from mooring_diagram.tools import get_hardware_plot_height
+    
+    # Calculate target height per column
+    total_height = calculate_total_printed_height(elements, image_metadata, config)
+    target_height_per_column = total_height / target_columns
+    
+    print(f"Target height per column: {target_height_per_column:.2f}\"")
+    
+    new_elements = []
+    spacing_px = config['SPACING_PX']
+    scale_factor = config['SCALE_FACTOR'] 
+    image_dpi = config['IMAGE_DPI']
+    spacing_inches = (spacing_px * scale_factor) / image_dpi
+    
+    element_position_counter = 1000  # Start new positions from high number
+    
+    for element in elements:
+        element_height = get_hardware_plot_height(element, image_metadata, config)
+        
+        if element.get('hardware_type') == 'rope' and element_height > target_height_per_column:
+            # This rope element is too tall for target column height, need to split it
+            print(f"Splitting rope at position {element.get('position')} (height: {element_height:.2f}\" > target: {target_height_per_column:.2f}\")")
+            
+            # Find instruments for this rope
+            rope_position = element.get('position', '')
+            associated_instruments = []
+            for rope_info in rope_associations:
+                if rope_info['element'].get('position', '') == rope_position:
+                    associated_instruments = rope_info['instruments']
+                    break
+            
+            # Split rope to fit target column height
+            split_ropes = split_rope_for_target_height(element, associated_instruments, image_metadata, config, target_height_per_column, element_position_counter)
+            new_elements.extend(split_ropes)
+            element_position_counter += len(split_ropes)
+        else:
+            # Element fits within target height
+            new_elements.append(element)
+    
+    return new_elements
+
+
+def split_rope_for_target_height(rope_element, instruments, image_metadata, config, target_height, start_position):
+    """Split a rope element into segments that fit within target height"""
+    if not instruments:
+        return [rope_element]
+    
+    # Calculate available height for instruments in each segment
+    base_rope_height = 0.3
+    top_padding = 0.4
+    bottom_padding = 0.4
+    available_height_for_instruments = target_height - base_rope_height - top_padding - bottom_padding
+    
+    # Group instruments that can fit in available height
+    instrument_groups = []
+    current_group = []
+    current_height = 0
+    
+    for instrument in instruments:
+        # Get instrument height
+        img_file = instrument.get('image', '')
+        if img_file and img_file in image_metadata:
+            scale_factor = config['SCALE_FACTOR']
+            image_dpi = config['IMAGE_DPI']
+            height_px = image_metadata[img_file]['height']
+            inst_height = (height_px * scale_factor) / image_dpi
+        else:
+            inst_height = 0.1
+        
+        # Add spacing (except for first instrument in group)
+        spacing_height = 0
+        if current_group:
+            # Use same spacing logic as in drawing code
+            prev_instrument = current_group[-1]
+            hab_diff = abs(instrument.get('hab', 0) - prev_instrument.get('hab', 0))
+            if hab_diff <= 5:  # INSTRUMENT_CLOSE_THRESHOLD_M
+                spacing_px = 50  # INSTRUMENT_CLOSE_SPACING_PX
+            else:
+                spacing_px = 200  # INSTRUMENT_SPACING_PX
+            spacing_height = (spacing_px * config['SCALE_FACTOR']) / config['IMAGE_DPI']
+        
+        test_height = current_height + spacing_height + inst_height
+        
+        if test_height <= available_height_for_instruments or not current_group:
+            # Instrument fits or it's the first one (must include at least one)
+            current_group.append(instrument)
+            current_height = test_height
+        else:
+            # Start new group
+            if current_group:
+                instrument_groups.append(current_group)
+            current_group = [instrument]
+            current_height = inst_height
+    
+    # Add the last group
+    if current_group:
+        instrument_groups.append(current_group)
+    
+    # If only one group, return original element
+    if len(instrument_groups) <= 1:
+        return [rope_element]
+    
+    # Create rope segments based on instrument groups
+    rope_segments = []
+    original_length = float(rope_element.get('length', 0))
+    original_start_hab = rope_element.get('calc_hab', 0)
+    
+    # Calculate length per segment based on instrument distribution
+    total_instruments = len(instruments)
+    current_hab = original_start_hab
+    
+    for i, group in enumerate(instrument_groups):
+        # Calculate segment length based on group proportion
+        group_proportion = len(group) / total_instruments
+        segment_length = max(original_length * group_proportion, 1.0)  # Minimum 1m
+        
+        # Create new rope element
+        new_rope = rope_element.copy()
+        new_rope['position'] = str(start_position + i)
+        new_rope['length'] = segment_length
+        new_rope['calc_hab'] = current_hab
+        new_rope['label'] = f"{rope_element.get('label', 'Rope')} (seg {i+1})"
+        
+        # Update instrument HABs to be within this segment
+        segment_start_hab = current_hab
+        segment_end_hab = current_hab + segment_length
+        
+        for j, instrument in enumerate(group):
+            # Distribute instruments evenly within segment
+            if len(group) == 1:
+                instrument['hab'] = segment_start_hab + segment_length / 2
+            else:
+                progress = j / (len(group) - 1)
+                instrument['hab'] = segment_start_hab + progress * segment_length
+        
+        rope_segments.append(new_rope)
+        current_hab += segment_length
+    
+    segment_lengths_str = [f'{seg.get("length"):.1f}m' for seg in rope_segments]
+    print(f"  Split into {len(rope_segments)} segments: {segment_lengths_str}")
+    return rope_segments
+
+
+def split_oversized_rope_sections(inline_elements, rope_associations, image_metadata, config, max_height=11.0):
+    """Split rope sections that exceed maximum printable height"""
+    from mooring_diagram.tools import get_hardware_plot_height
+    
+    new_elements = []
+    element_position_counter = 1000  # Start new positions from high number to avoid conflicts
+    
+    for element in inline_elements:
+        if element.get('hardware_type') == 'rope':
+            # Calculate current height with instruments
+            current_height = get_hardware_plot_height(element, image_metadata, config)
+            
+            if current_height <= max_height:
+                # Rope fits, keep as-is
+                new_elements.append(element)
+            else:
+                # Rope is too tall, need to split it
+                print(f"Splitting rope at position {element.get('position')} (height: {current_height:.2f}\" > {max_height}\")")
+                
+                # Find instruments for this rope
+                rope_position = element.get('position', '')
+                associated_instruments = []
+                for rope_info in rope_associations:
+                    if rope_info['element'].get('position', '') == rope_position:
+                        associated_instruments = rope_info['instruments']
+                        break
+                
+                # Split rope and distribute instruments
+                split_ropes = split_rope_with_instruments(element, associated_instruments, image_metadata, config, max_height, element_position_counter)
+                new_elements.extend(split_ropes)
+                element_position_counter += len(split_ropes)
+        else:
+            # Non-rope element, keep as-is
+            new_elements.append(element)
+    
+    return new_elements
+
+
+def split_rope_with_instruments(rope_element, instruments, image_metadata, config, max_height, start_position):
+    """Split a rope element into multiple segments to fit within max_height"""
+    if not instruments:
+        # No instruments, just return original rope
+        return [rope_element]
+    
+    from mooring_diagram.tools import calculate_instrument_stack_height
+    
+    # Calculate base rope height and padding
+    base_rope_height = 0.3
+    top_padding = 0.4
+    bottom_padding = 0.4
+    available_height_for_instruments = max_height - base_rope_height - top_padding - bottom_padding
+    
+    # Group instruments that can fit in available height
+    instrument_groups = []
+    current_group = []
+    current_height = 0
+    
+    for instrument in instruments:
+        # Get instrument height
+        img_file = instrument.get('image', '')
+        if img_file and img_file in image_metadata:
+            scale_factor = config['SCALE_FACTOR']
+            image_dpi = config['IMAGE_DPI']
+            height_px = image_metadata[img_file]['height']
+            inst_height = (height_px * scale_factor) / image_dpi
+        else:
+            inst_height = 0.1
+        
+        # Add spacing (except for first instrument in group)
+        spacing_height = 0
+        if current_group:
+            # Use same spacing logic as in drawing code
+            prev_instrument = current_group[-1]
+            hab_diff = abs(instrument.get('hab', 0) - prev_instrument.get('hab', 0))
+            if hab_diff <= 5:  # INSTRUMENT_CLOSE_THRESHOLD_M
+                spacing_px = 50  # INSTRUMENT_CLOSE_SPACING_PX
+            else:
+                spacing_px = 200  # INSTRUMENT_SPACING_PX
+            spacing_height = (spacing_px * config['SCALE_FACTOR']) / config['IMAGE_DPI']
+        
+        test_height = current_height + spacing_height + inst_height
+        
+        if test_height <= available_height_for_instruments or not current_group:
+            # Instrument fits or it's the first one (must include at least one)
+            current_group.append(instrument)
+            current_height = test_height
+        else:
+            # Start new group
+            if current_group:
+                instrument_groups.append(current_group)
+            current_group = [instrument]
+            current_height = inst_height
+    
+    # Add the last group
+    if current_group:
+        instrument_groups.append(current_group)
+    
+    # Create rope segments
+    rope_segments = []
+    original_length = float(rope_element.get('length', 0))
+    original_start_hab = rope_element.get('calc_hab', 0)
+    
+    if len(instrument_groups) <= 1:
+        # All instruments fit in one segment, return original
+        return [rope_element]
+    
+    # Calculate length per segment based on instrument distribution
+    total_instruments = len(instruments)
+    segment_lengths = []
+    for group in instrument_groups:
+        group_proportion = len(group) / total_instruments
+        segment_length = original_length * group_proportion
+        segment_lengths.append(max(segment_length, 1.0))  # Minimum 1m per segment
+    
+    # Create rope segments
+    current_hab = original_start_hab
+    current_position = start_position
+    
+    for i, (group, segment_length) in enumerate(zip(instrument_groups, segment_lengths)):
+        # Create new rope element
+        new_rope = rope_element.copy()
+        new_rope['position'] = str(current_position + i)
+        new_rope['length'] = segment_length
+        new_rope['calc_hab'] = current_hab
+        new_rope['label'] = f"{rope_element.get('label', 'Rope')} (segment {i+1})"
+        
+        # Update instrument HABs to be within this segment
+        segment_start_hab = current_hab
+        segment_end_hab = current_hab + segment_length
+        
+        for j, instrument in enumerate(group):
+            # Distribute instruments evenly within segment
+            if len(group) == 1:
+                instrument['hab'] = segment_start_hab + segment_length / 2
+            else:
+                progress = j / (len(group) - 1)
+                instrument['hab'] = segment_start_hab + progress * segment_length
+        
+        rope_segments.append(new_rope)
+        current_hab += segment_length
+    
+    segment_lengths_str = [f'{seg.get("length"):.1f}m' for seg in rope_segments]
+    print(f"  Split into {len(rope_segments)} segments: {segment_lengths_str}")
+    return rope_segments
+
+
+def associate_instruments_with_ropes(inline_elements, clamp_elements, config):
     """Associate clamp instruments with rope elements based on HAB values"""
     # Find rope elements and their HAB ranges
     rope_elements = []
@@ -103,7 +549,7 @@ def associate_instruments_with_ropes(inline_elements, clamp_elements):
         instrument_hab = instrument.get('hab', 0)
         # Convert depth to HAB if needed
         if 'depth' in instrument and instrument_hab == 0:
-            waterdepth = 700  # From config
+            waterdepth = config.get('waterdepth', 700)  # Get from config
             instrument_hab = waterdepth + instrument['depth']
             instrument['hab'] = instrument_hab
         
@@ -141,11 +587,14 @@ def process_hardware_config(config):
     inline_elements = calculate_cumulative_heights(inline_elements)
     
     # Associate instruments with ropes
-    rope_associations = associate_instruments_with_ropes(inline_elements, clamp_elements)
+    rope_associations = associate_instruments_with_ropes(inline_elements, clamp_elements, config)
     
     # Store rope associations for later use
     for element in inline_elements:
         element['rope_associations'] = rope_associations
+    
+    # Check for manual column breaks and apply them
+    inline_elements = apply_manual_column_breaks(inline_elements, rope_associations, clamp_elements, config)
     
     return inline_elements
 

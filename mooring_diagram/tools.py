@@ -25,27 +25,14 @@ def get_element_position_value(element, use_hab=False):
         return element.get('hab', element.get('depth', 0))
 
 def sort_elements_by_depth(elements, use_hab=False):
-    """Sort elements by depth or HAB (bottom to top display order)"""
-    if use_hab:
-        # For HAB: sort from low to high HAB (bottom to top on diagram)
-        # For same HAB, position 1 should appear higher (later in sort)
+    """Sort elements by depth (deep to shallow for top-to-bottom display) - simplified for regular diagrams"""
+    if use_hab or any('hab' in elem for elem in elements) or any('depth' not in elem for elem in elements):
+        # For HAB mode or hardware diagrams: sort from low to high HAB (bottom to top on diagram)
         return sorted(elements, key=lambda x: (get_element_position_value(x, True), -int(x.get('position', 0))))
     else:
-        # For depth: make it work exactly like HAB mode
-        # Convert depth to HAB equivalent: depth -500 (hab 0) should sort first
-        # depth -100 (hab 400) should sort last
-        # So we use waterdepth + depth to get HAB equivalent
-        def depth_to_hab_equivalent(element):
-            depth = get_element_position_value(element, False)
-            # Assume waterdepth from first element with HAB, or use a reasonable default
-            if 'hab' in element:
-                return element['hab']
-            else:
-                # Estimate waterdepth as 500 for our test case
-                waterdepth = 500  # This should match test case
-                return waterdepth + depth  # depth is negative, so this gives HAB-like value
-        
-        return sorted(elements, key=lambda x: (depth_to_hab_equivalent(x), -int(x.get('position', 0))))
+        # For regular mooring diagrams: simple depth-based sorting (like working version)
+        # Sort by depth first, then by position for elements at same depth
+        return sorted(elements, key=lambda x: (x['depth'], int(x.get('position', 0))), reverse=True)
 
 
 def expand_repeats(elements):
@@ -169,7 +156,7 @@ def calculate_layout_positions(elements, image_metadata, config, direction='bott
                 height_inches = 0.1  # Default fallback
         
         if i == 0:
-            # First (deepest/anchor) element: center at half-height above y=0
+            # First (deepest/anchor) element: place bottom at y=0 (seafloor)
             element_y = height_inches/2
         else:
             # Use exact move distance calculation
@@ -338,7 +325,7 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
     sorted_elements = [layout_elements[index] for index, _ in sorted_indexed]
     
     # Available height per column (leaving space for extensions and margins)  
-    column_height_limit = config['Y_LIMIT_TOP'] - config['Y_LIMIT_BOTTOM'] - 0.2
+    column_height_limit = config['Y_LIMIT_TOP'] - config['Y_LIMIT_BOTTOM'] - 1.0
     print(f"Column height limit: {column_height_limit:.2f}\"")
     
     # Find all column breaks with calculated positions
@@ -354,8 +341,23 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
     # Group columns into pages (2 columns per page)
     pages = []
     for i in range(0, len(column_positions), 2):
-        right_positions = column_positions[i]  # First column (deepest/anchor)
-        left_positions = column_positions[i + 1] if i + 1 < len(column_positions) else []
+        left_positions = column_positions[i]  # Column 0 (beacon) - goes to LEFT  
+        right_positions = column_positions[i + 1] if i + 1 < len(column_positions) else []  # Column 1 (anchor) - goes to RIGHT
+        
+        # Safety check: prevent severe imbalances that cause overlapping (hardware diagrams only)
+        if config.get('HARDWARE_MODE'):
+            max_elements_per_column = 20  # Reasonable limit
+            if len(left_positions) > max_elements_per_column or len(right_positions) > max_elements_per_column:
+                print(f"WARNING: Column imbalance detected - Left: {len(left_positions)}, Right: {len(right_positions)}")
+                print("This may cause overlapping columns. Consider adjusting manual breaks.")
+            
+            # If left column is empty but right column is huge, redistribute
+            if len(left_positions) == 0 and len(right_positions) > max_elements_per_column:
+                # Move half of right elements to left
+                split_point = len(right_positions) // 2
+                left_positions = right_positions[split_point:]
+                right_positions = right_positions[:split_point]
+                print(f"Auto-redistributed: Left: {len(left_positions)}, Right: {len(right_positions)}")
         
         # Reverse left elements so they display shallow to deep (top to bottom)
         left_positions.reverse()
@@ -366,12 +368,7 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
             'has_anchor': i == 0  # First page has the anchor (deepest elements)
         })
     
-    # Reverse pages so topmost elements appear on page 1 and anchor on last page
-    pages.reverse()
-    
-    # Update has_anchor flag after reversing
-    for i, page in enumerate(pages):
-        page['has_anchor'] = (i == len(pages) - 1)  # Last page has the anchor
+    # No page reversal in original working version
     
     print(f"Created {len(pages)} pages")
     for i, page in enumerate(pages):

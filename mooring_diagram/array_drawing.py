@@ -10,6 +10,23 @@ from PIL import Image
 from matplotlib.patches import Rectangle
 from .coordinates import CoordConverter
 from .tools import calculate_layout_positions
+try:
+    from importlib.resources import files
+except ImportError:
+    from importlib_resources import files
+
+
+def get_element_image_path(image_filename):
+    """Get the path to an element image file from the package resources."""
+    try:
+        # Try to use importlib.resources (Python 3.9+)
+        element_files = files('mooring_diagram') / 'elements'
+        return str(element_files / image_filename)
+    except:
+        # Fallback to relative path for development
+        import mooring_diagram
+        package_dir = os.path.dirname(mooring_diagram.__file__)
+        return os.path.join(package_dir, 'elements', image_filename)
 
 
 def parse_and_format_coordinate(coord_str, is_longitude=False):
@@ -68,7 +85,7 @@ def place_array_images(ax, layout, image_metadata):
     """
     for item in layout['elements']:
         element = item['element']
-        img_path = f"elements/{element['image']}"
+        img_path = get_element_image_path(element['image'])
         
         if os.path.exists(img_path):
             # Load and display image

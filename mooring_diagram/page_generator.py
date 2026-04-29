@@ -38,7 +38,8 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
     # Set up axes
     ax.set_xlim(0, PAGE_WIDTH)
     ax.set_ylim(Y_LIMIT_BOTTOM, Y_LIMIT_TOP)
-    ax.axis('off')
+    # ax.axis('off')  # Temporarily enable axes to see coordinates
+    ax.grid(True, alpha=0.3)  # Add grid for easier reading
     
     # Add title with left and right justified elements
     left_title = f'{mooring_name.replace("_", "-")} (as planned)'

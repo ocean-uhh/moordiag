@@ -24,6 +24,30 @@ def load_mooring_library(library_path):
         return {'components': {}}
 
 
+def extract_waterdepth_from_py(py_file_path):
+    """Extract waterdepth from the last line of the .py file"""
+    try:
+        with open(py_file_path, 'r') as f:
+            lines = f.readlines()
+        
+        # Look for the last line with a number
+        for line in reversed(lines):
+            stripped = line.strip()
+            if stripped and not stripped.startswith('#'):
+                try:
+                    # Try to parse as number (could be -1000 or similar)
+                    waterdepth = abs(float(stripped.rstrip(';')))
+                    if waterdepth > 100:  # Reasonable waterdepth
+                        return waterdepth
+                except ValueError:
+                    continue
+        
+        # Fallback to default if not found
+        return 700.0
+    except:
+        return 700.0
+
+
 def parse_mooring_py_file(py_file_path):
     """Parse the .py mooring file and extract components and depths"""
     
