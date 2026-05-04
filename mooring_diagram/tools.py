@@ -324,8 +324,11 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
     # Rebuild sorted_elements using original indices
     sorted_elements = [layout_elements[index] for index, _ in sorted_indexed]
     
-    # Available height per column (leaving space for extensions and margins)  
-    column_height_limit = config['Y_LIMIT_TOP'] - config['Y_LIMIT_BOTTOM'] - 1.0
+    # Available height per column (leaving space for extensions, margins, and metadata box)
+    # Metadata box occupies space from -1.3 to -0.5 (height of 0.8 inches)
+    metadata_box_height = 0.8
+    safe_bottom_margin = max(0.5, metadata_box_height + 0.2)  # At least 0.2" clearance above metadata box
+    column_height_limit = config['Y_LIMIT_TOP'] - config['Y_LIMIT_BOTTOM'] - safe_bottom_margin
     print(f"Column height limit: {column_height_limit:.2f}\"")
     
     # Find all column breaks with calculated positions

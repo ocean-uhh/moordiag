@@ -235,11 +235,11 @@ def count_instruments_by_type(elements):
         if instrument == 'ADCP':
             counts['ADCP'] += 1
         # Count other instruments based on label content (after vocabulary substitution)
-        elif 'MC' in label:
+        elif 'MC' in label or label.startswith('SM'):
             counts['MC'] += 1
         elif 'Aqd' in label:
             counts['Aqd'] += 1
-        elif 'TR' in label:
+        elif 'TR' in label or label.startswith('TR') or label.startswith('soloT'):
             counts['TR'] += 1
         elif 'ADCP' in label:
             counts['ADCP'] += 1

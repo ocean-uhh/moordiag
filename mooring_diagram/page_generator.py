@@ -21,7 +21,7 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
     PAGE_WIDTH = config.get('PAGE_WIDTH', 8.27)
     PAGE_HEIGHT = config.get('PAGE_HEIGHT', 11.69)
     Y_LIMIT_TOP = config.get('Y_LIMIT_TOP', 10.5)
-    Y_LIMIT_BOTTOM = config.get('Y_LIMIT_BOTTOM', -1)
+    Y_LIMIT_BOTTOM = config.get('Y_LIMIT_BOTTOM', -1.5)
     
     if total_pages > 1:
         output_path = f"{output_dir}/{mooring_name}_page{page_num}.png"

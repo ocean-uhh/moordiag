@@ -1,0 +1,271 @@
+name: dsG2_1_2026
+year: 2026
+waterdepth: 1000
+cruise: msm142
+ship: Merian
+deployment_time: '2026-05-05T00:00:00'
+recovery_time: '2026-04-05T00:00:00'
+deployment_latitude: null
+latitude: 65.55982
+deployment_longitude: null
+longitude: -29.22601
+elements:
+- position: '1'
+  serial: n/a
+  label: '  line'
+  image: top_rope.png
+  depth: -203
+  hab: 765.7
+- position: '2'
+  serial: n/a
+  label: 3 glass
+  image: glass_sphere.png
+  repeat: 3
+  depth: -518
+  hab: 763.3
+- position: '3'
+  serial: '7512 (15)'
+  label: SM-p
+  image: microcat.png
+  depth: -256
+  hab: 722
+- position: '4'
+  serial: '16648 (120)'
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  depth: -968
+  hab: 572.8
+- position: '5'
+  serial: '7514 (15)'
+  label: SM-p
+  image: microcat.png
+  depth: -407
+  hab: 571.8
+- position: '6'
+  serial: '16430, R01-024 (600)'
+  label: WH75+beacon
+  instrument: ADCP
+  image: ADCP_float_down.png
+  depth: -203
+  hab: 460.8
+- position: '7'
+  serial: '7515 (15)'
+  label: SM-p
+  image: microcat.png
+  depth: -559
+  hab: 420.1
+- position: '8'
+  serial: '26201 (30)'
+  label: SMP-p
+  image: microcat.png
+  depth: -660
+  hab: 320
+- position: '9'
+  serial: '15581 (3)'
+  label: TR1050
+  image: rbrsolo.png
+  depth: -680
+  hab: 300
+- position: '10'
+  serial: '15580 (3)'
+  label: TR1050
+  image: rbrsolo.png
+  depth: -690
+  hab: 290
+- position: '11'
+  serial: '15579 (3)'
+  label: TR1050
+  image: rbrsolo.png
+  depth: -701
+  hab: 280
+- position: '12'
+  serial: '15578 (3)'
+  label: TR1050
+  image: rbrsolo.png
+  depth: -711
+  hab: 270
+- position: '13'
+  serial: '13890 (3)'
+  label: TR1050
+  image: rbrsolo.png
+  depth: -721
+  hab: 260
+- position: '14'
+  serial: '15575 (3)'
+  label: TR1050
+  image: rbrsolo.png
+  depth: -731
+  hab: 250
+- position: '15'
+  serial: '15576 (3)'
+  label: TR1050
+  image: rbrsolo.png
+  depth: -742
+  hab: 240
+- position: '16'
+  serial: '15577 (3)'
+  label: TR1050
+  image: rbrsolo.png
+  depth: -752
+  hab: 230
+- position: '17'
+  serial: '14626 (30)'
+  label: SMP-p
+  image: microcat.png
+  depth: -762
+  hab: 220
+- position: '18'
+  serial: '240254 (1)'
+  label: Thermistor
+  image: rbrsolo.png
+  depth: -783
+  hab: 209.5
+- position: '19'
+  serial: '240252 (1)'
+  label: Thermistor
+  image: rbrsolo.png
+  depth: -793
+  hab: 199.5
+- position: '20'
+  serial: '240251 (1)'
+  label: Thermistor
+  image: rbrsolo.png
+  depth: -803
+  hab: 189.5
+- position: '21'
+  serial: '240249 (1)'
+  label: Thermistor
+  image: rbrsolo.png
+  depth: -813
+  hab: 179.5
+- position: '22'
+  serial: '240248 (1)'
+  label: Thermistor
+  image: rbrsolo.png
+  depth: -824
+  hab: 169.5
+- position: '23'
+  serial: '240247 (1)'
+  label: Thermistor
+  image: rbrsolo.png
+  depth: -834
+  hab: 159.5
+- position: '24'
+  serial: '240246 (1)'
+  label: Thermistor
+  image: rbrsolo.png
+  depth: -844
+  hab: 149.5
+- position: '25'
+  serial: '240245 (1)'
+  label: Thermistor
+  image: rbrsolo.png
+  depth: -854
+  hab: 139.5
+- position: '26'
+  serial: '7511 (15)'
+  label: SM-p
+  image: microcat.png
+  depth: -865
+  hab: 129.5
+- position: '27'
+  serial: '240244 (1)'
+  label: Thermistor
+  image: rbrsolo.png
+  depth: -875
+  hab: 119.5
+- position: '28'
+  serial: '240237 (1)'
+  label: soloT
+  image: rbrsolo.png
+  depth: -885
+  hab: 109.5
+- position: '29'
+  serial: '101652 (2)'
+  label: soloT
+  image: rbrsolo.png
+  depth: -896
+  hab: 99.5
+- position: '30'
+  serial: '101654 (2)'
+  label: soloT
+  image: rbrsolo.png
+  depth: -906
+  hab: 89.5
+- position: '31'
+  serial: '26268 (30)'
+  label: SMP-p
+  image: microcat.png
+  depth: -916
+  hab: 79.5
+- position: '32'
+  serial: '101651 (2)'
+  label: soloT
+  image: rbrsolo.png
+  depth: -927
+  hab: 69.5
+- position: '33'
+  serial: '101653 (2)'
+  label: soloT
+  image: rbrsolo.png
+  depth: -937
+  hab: 59.5
+- position: '34'
+  serial: '101655 (2)'
+  label: soloT
+  image: rbrsolo.png
+  depth: -947
+  hab: 49.5
+- position: '35'
+  serial: '101657 (2)'
+  label: soloT
+  image: rbrsolo.png
+  depth: -957
+  hab: 39.5
+- position: '36'
+  serial: '400107* (120)'
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  depth: -968
+  hab: 31.5
+- position: '37'
+  serial: '15175 (30)'
+  label: SMP-p
+  image: microcat.png
+  depth: -969
+  hab: 30.5
+- position: '38'
+  serial: '241618'
+  label: Turbidity
+  image: rbr_turbidity.png
+  depth: -970
+  hab: 29.5
+- position: '39'
+  serial: n/a
+  label: 2 glass
+  image: glass_sphere.png
+  repeat: 2
+  depth: -982
+  hab: 15.5
+- position: '40'
+  serial: n/a
+  label: 3 glass
+  image: glass_sphere.png
+  repeat: 3
+  depth: -985
+  hab: 13.2
+- position: '41'
+  serial: '2262, 1874'
+  label: Releases
+  image: release_pair.png
+  depth: -990
+  hab: 6.6
+- position: '42'
+  serial: '923kg' # prepared weight dry, wet is 802 kg, safe is wet 592kg
+  anchor_dry: 923
+  anchor_wet: 802
+  anchor_safe_wet: 592
+  label: Anchor
+  image: anchor_wheel.png
+  depth: -1000
+  hab: 0

@@ -1,0 +1,158 @@
+name: dsG3_1_2026
+year: 2026
+waterdepth: 1000
+cruise: msm142
+ship: Merian
+deployment_time: '2026-05-05T00:00:00'
+recovery_time: '2026-04-05T00:00:00'
+deployment_latitude: null
+latitude: 65.49369
+deployment_longitude: null
+longitude: -29.41789
+elements:
+- position: '1'
+  serial: 'R01-023'
+  label: Beacon
+  image: top_float.png
+  depth: -217.5
+  hab: 782.5
+- position: '2'
+  serial: n/a
+  label: 3 glass
+  repeat: 3
+  image: glass_sphere.png
+  depth: -240.6
+  hab: 759.4
+- position: '3'
+  serial: '5367 (60)'
+  label: SM-p
+  image: microcat.png
+  depth: -284
+  hab: 716
+- position: '4'
+  serial: '400115* (120)'
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  depth: -433.1
+  hab: 566.9
+- position: '5'
+  serial: '25586 (15)'
+  label: SM
+  image: microcat.png
+  depth: -434.1
+  hab: 565.9
+- position: '6'
+  serial: n/a
+  label: 3 glass
+  image: glass_sphere.png
+  repeat: 3
+  depth: -546.8
+  hab: 453.2
+- position: '7'
+  serial: '400123* (120)'
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  depth: -586.2
+  hab: 413.8
+- position: '8'
+  serial: '7507 (15)'
+  label: SM-p
+  image: microcat.png
+  depth: -587.2
+  hab: 412.8
+- position: '9'
+  serial: '400118* (120)'
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  depth: -682.3
+  hab: 317.7
+- position: '10'
+  serial: '2941 (60)'
+  label: SM
+  image: microcat.png
+  depth: -683.3
+  hab: 316.7
+- position: '11'
+  serial: '400125* (120)'
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  depth: -782.3
+  hab: 217.7
+- position: '12'
+  serial: '3026 (60)'
+  label: SM-p*
+  image: microcat.png
+  depth: -783.3
+  hab: 216.7
+- position: '13'
+  serial: n/a
+  label: 3 glass
+  repeat: 3
+  image: glass_sphere.png
+  depth: -837
+  hab: 163.1
+- position: '14'
+  serial: '9920* (120)'
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  depth: -874.3
+  hab: 125.7
+- position: '15'
+  serial: '2942 (60)'
+  label: SM
+  image: microcat.png
+  depth: -875.3
+  hab: 124.7
+- position: '16'
+  serial: '14284 (120)'
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  depth: -922.5
+  hab: 77.5
+- position: '17'
+  serial: '26202 (30)'
+  label: SMP-p
+  image: microcat.png
+  depth: -923.5
+  hab: 76.5
+- position: '18'
+  serial: '14321'
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  depth: -972.5
+  hab: 27.5
+- position: '19'
+  serial: '26269 (30)'
+  label: SMP-p
+  image: microcat.png
+  depth: -973.5
+  hab: 26.5
+- position: '20'
+  serial: n/a
+  label: 2 glass
+  image: glass_sphere.png
+  repeat: 2
+  depth: -984.5
+  hab: 15.5
+- position: '21'
+  serial: n/a
+  label: 3 glass
+  image: glass_sphere.png
+  repeat: 3
+  depth: -986.8
+  hab: 13.2
+- position: '22'
+  serial: '761, 521'
+  label: Releases
+  image: release_pair.png
+  depth: -993.4
+  hab: 6.6
+- position: '23'
+  serial: '914kg'  # prepared dry. prepared wet is 794kg, safe is 442kg
+  anchor_dry: 914
+  anchor_wet: 794
+  anchor_safe_wet: 442
+  label: Anchor
+  image: anchor_wheel.png
+  depth: -1000
+  hab: 0

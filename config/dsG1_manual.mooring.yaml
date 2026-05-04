@@ -3,87 +3,84 @@ year: 2026
 waterdepth: 700
 cruise: msm142
 ship: Merian
-deployment_time: '2026-05-05T00:00:00'
-recovery_time: '2026-04-05T00:00:00'
+deployment_time: '2026-06-05T00:00:00'
+recovery_time: '2026-31-07T00:00:00'
 deployment_latitude:  65.58376
 latitude: 65 35.679 N
 deployment_longitude:   -29.46328
 longitude: 29 28.008 W
 clamp:
 - position: '3'
-  serial: '9415'
+  serial: '9415 (120)'
   label: 'Aquadopp'
   image: aquadopp_beam_up.png
-  filename: 
-  depth: -260
-  hab: 440
+  depth: -269.2
+  hab: 430.8
   instrument: nortek
   file_type: nortek-asc
 - position: '4'
   serial: '4049 (60)'
   label: 'SM-p'
   image: microcat.png
-  depth: -261
-  hab: 439
+  depth: -270.2
+  hab: 429.8
 - position: '5'
-  serial: '13560*'
+  serial: '13560* (120)'
   label: 'Aquadopp'
   image: aquadopp_beam_up.png
-  depth: -410
-  hab: 290
+  depth: -419.3
+  hab: 280.7
   instrument: nortek
   file_type: nortek-asc
 - position: '6'
   serial: '4295 (60)'
   label: 'SM-p*'
   image: microcat.png
-  depth: -411
-  hab: 289
+  depth: -420.3
+  hab: 279.7
 - position: '8'
-  serial: '9445'
+  serial: '9445 (120)'
   label: 'Aquadopp'
   image: aquadopp_beam_up.png
-  filename: 
-  depth: -560
-  hab: 140
+  depth: -569.3
+  hab: 130.7
   instrument: nortek
   file_type: nortek-asc
 - position: '9'
   serial: '15202 (60)'
   label: 'SMP-p'
   image: microcat.png
-  depth: -561
-  hab: 139
+  depth: -570.3
+  hab: 129.7
 - position: '10'
-  serial: '9447'
+  serial: '9447 (120)'
   label: 'Aquadopp'
   image: aquadopp_beam_up.png
-  filename: 
-  depth: -615
-  hab: 85
+  depth: -619.5
+  hab: 80.5
   instrument: nortek
   file_type: nortek-asc
 - position: '11'
   serial: '26270 (60)'
   label: 'SMP-p'
   image: microcat.png
-  depth: -616
-  hab: 84
+  depth: -620.5
+  hab: 79.5
 - position: '12'
-  serial: '9449'
+  serial: '9449 (120)'
   label: 'Aquadopp'
   image: aquadopp_beam_up.png
   filename: 
-  depth: -670
-  hab: 30
+  depth: -669.5
+  hab: 30.5
   instrument: nortek
   file_type: nortek-asc
 - position: '13'
   serial: '16385 (60)'
   label: 'SMP-p'
   image: microcat.png
-  depth: -671
-  hab: 29
+  depth: -670.5
+  hab: 29.5
 
 inline:
 - position: '1'

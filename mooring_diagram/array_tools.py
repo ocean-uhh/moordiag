@@ -67,10 +67,11 @@ def filter_elements(elements, filter_config=None):
         serial = element.get('serial', '')
         instrument = element.get('instrument', '')
         
-        # Always keep anchors and glass spheres if specified
+        # Always keep anchors, glass spheres, and ropes/lines if specified
         is_anchor = 'anchor' in label
         is_glass = 'glass' in label
-        if (is_anchor or is_glass) and filter_config.get('keep_anchors', True):
+        is_rope = 'line' in label or 'rope' in label or element.get('image', '') == 'top_rope.png'
+        if (is_anchor or is_glass or is_rope) and filter_config.get('keep_anchors', True):
             filtered_elements.append(element)
             continue
             
