@@ -211,16 +211,19 @@ def calculate_plotted_height(elements, image_metadata, config):
                     move_distance = calculate_move_distance(element, prev_element, image_metadata, config)
                 element_y = current_y_inches + move_distance
                 
-                positions.append({
-                    'element': element,
-                    'y': element_y,
-                    'height_inches': height_inches
-                })
-                
-                current_y_inches = element_y + height_inches/2
+            positions.append({
+                'element': element,
+                'y': element_y,
+                'height_inches': height_inches
+            })
+            
+            current_y_inches = element_y + height_inches/2
     else:
-        # Elements are not expanded, use normal flow
-        positions = calculate_layout_positions(elements, image_metadata, config, direction='bottom_up')
+        # Elements are not expanded, use appropriate layout calculation
+        if config.get('HARDWARE_MODE'):
+            positions = calculate_layout_positions_hardware(elements, image_metadata, config)
+        else:
+            positions = calculate_layout_positions(elements, image_metadata, config, direction='bottom_up')
     
     if not positions:
         return 0
@@ -328,7 +331,9 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
     # Metadata box occupies space from -1.3 to -0.5 (height of 0.8 inches)
     metadata_box_height = 0.8
     safe_bottom_margin = max(0.5, metadata_box_height + 0.2)  # At least 0.2" clearance above metadata box
-    column_height_limit = config['Y_LIMIT_TOP'] - config['Y_LIMIT_BOTTOM'] - safe_bottom_margin
+    base_limit = config['Y_LIMIT_TOP'] - config['Y_LIMIT_BOTTOM'] - safe_bottom_margin
+    column_height_limit = base_limit + 4.5  # Add 4.5" to try for better consolidation
+    # column_height_limit = config['Y_LIMIT_TOP'] - config['Y_LIMIT_BOTTOM'] - safe_bottom_margin
     print(f"Column height limit: {column_height_limit:.2f}\"")
     
     # Find all column breaks with calculated positions
@@ -342,10 +347,18 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
         print(f"  Column {i+1}: {len(positions)} elements, height {height:.2f}\"")
     
     # Group columns into pages (2 columns per page)
+    # Note: For proper anchor placement, we need to ensure anchor (deepest elements) end up on right column of last page
     pages = []
+    
+    # For hardware diagrams, reverse the column order since position-based sorting puts anchor elements first
+    if config.get('HARDWARE_MODE'):
+        column_positions.reverse()
+    
     for i in range(0, len(column_positions), 2):
-        left_positions = column_positions[i]  # Column 0 (beacon) - goes to LEFT  
-        right_positions = column_positions[i + 1] if i + 1 < len(column_positions) else []  # Column 1 (anchor) - goes to RIGHT
+        # Assign columns based on position in the list
+        # Later columns contain deeper elements, so they should go to the right
+        left_positions = column_positions[i]  # First column of pair - goes to LEFT  
+        right_positions = column_positions[i + 1] if i + 1 < len(column_positions) else []  # Second column of pair - goes to RIGHT
         
         # Safety check: prevent severe imbalances that cause overlapping (hardware diagrams only)
         if config.get('HARDWARE_MODE'):
@@ -368,14 +381,31 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
         pages.append({
             'left': left_positions,
             'right': right_positions,
-            'has_anchor': i == 0  # First page has the anchor (deepest elements)
+            'has_anchor': False  # Will be set after all pages are created
         })
     
-    # No page reversal in original working version
+    # Set anchor flag on the last page (where deepest elements should be)
+    if pages:
+        pages[-1]['has_anchor'] = True
     
     print(f"Created {len(pages)} pages")
     for i, page in enumerate(pages):
         print(f"  Page {i+1}: {len(page['left'])} left, {len(page['right'])} right, has_anchor: {page['has_anchor']}")
+    
+    # DEBUG: Compare breaking heights vs final positioning heights
+    print("\nDEBUG - Height Comparison:")
+    for i, positions in enumerate(column_positions):
+        if positions:
+            # Calculate height using final positioning logic (what we actually get)
+            max_y = max(pos['y'] + pos['height_inches']/2 for pos in positions)
+            min_y = min(pos['y'] - pos['height_inches']/2 for pos in positions)
+            final_height = max_y - min_y
+            
+            # Calculate height using breaking algorithm logic (what breaking used to decide)
+            elements = [pos['element'] for pos in positions]
+            breaking_height = calculate_plotted_height(elements, image_metadata, config)
+            
+            print(f"  Column {i+1}: Breaking calc: {breaking_height:.2f}\", Final calc: {final_height:.2f}\", Diff: {final_height - breaking_height:+.2f}\"")
     
     return pages
 
@@ -412,10 +442,18 @@ def calculate_subplot_layout(positioned_elements, image_metadata, direction, cen
     # If this is the left column (top_down), shift entire column up
     y_shift = 0
     if direction == 'top_down' and positions:
-        # Find the top of the column
-        max_y = max(pos['y'] + pos['height_inches']/2 for pos in positions)
-        # Shift so top element is near Y_LIMIT_TOP
-        y_shift = y_limit_top - max_y
+        # Check if this column contains an anchor element
+        has_anchor = any(pos['element'].get('hardware_type') == 'anchor_weight' for pos in positions)
+        
+        if has_anchor:
+            # For anchor columns, keep anchor at seafloor (don't shift up)
+            anchor_pos = next(pos for pos in positions if pos['element'].get('hardware_type') == 'anchor_weight')
+            y_shift = -(anchor_pos['y'] - anchor_pos['height_inches']/2)  # Bottom of anchor at y=0
+        else:
+            # Find the top of the column
+            max_y = max(pos['y'] + pos['height_inches']/2 for pos in positions)
+            # Shift so top element is near Y_LIMIT_TOP
+            y_shift = y_limit_top - max_y
     
     # Add positions with x coordinate and y shift
     for pos in positions:
@@ -597,11 +635,14 @@ def calculate_layout_positions_hardware(elements, image_metadata, config):
         # Use hardware-specific height calculation
         height_inches = get_hardware_plot_height(element, image_metadata, config)
         
-        if i == 0:
+        # Special case: anchor always goes at seafloor level (y=0)
+        if element.get('hardware_type') == 'anchor_weight':
+            element_y = height_inches/2  # Bottom of anchor at y=0
+        elif i == 0:
             # First element: center at half-height above y=0
             element_y = height_inches/2
         else:
-            # Use hardware move distance calculation
+            # Use hardware move distance calculation from previous element
             prev_element = sorted_elements[i-1]
             move_distance = calculate_hardware_move_distance(element, prev_element, image_metadata, config)
             element_y = current_y_inches + move_distance

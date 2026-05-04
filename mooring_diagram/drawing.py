@@ -164,8 +164,24 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
             # Hardware elements grouped by cumulative height/depth
             cumulative_height = element.get('cumulative_height', 0)
             
-            # Convert to depth if requested
-            if config and config.get('USE_DEPTH', False):
+            # Check if we want HAB display for hardware diagrams
+            if use_hab and config and config.get('HARDWARE_MODE', False):
+                # For hardware diagrams with --use-hab flag: use original HAB value from element
+                if 'hab' in element:
+                    # Use the original HAB value directly from the element
+                    rounded_hab = round(element['hab'])
+                    depth_text = f"{rounded_hab}m"
+                    group_key = f"hab_{rounded_hab}"
+                else:
+                    # Fallback to calculation if no HAB value in element
+                    waterdepth = config.get('WATERDEPTH', 0)
+                    depth_value = -(waterdepth - cumulative_height)  # Calculate depth (negative value)
+                    hab_value = waterdepth + depth_value  # Convert to height above bottom
+                    rounded_hab = round(hab_value)
+                    depth_text = f"{rounded_hab}m"
+                    group_key = f"hab_{rounded_hab}"
+            elif config and config.get('USE_DEPTH', False):
+                # Convert to depth if requested
                 waterdepth = config.get('WATERDEPTH', 0)
                 depth_value = -(waterdepth - cumulative_height)
                 rounded_depth = round(depth_value)
@@ -226,6 +242,12 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
         ax.text(label_x, label_y, depth_text, 
                 horizontalalignment='right', verticalalignment='center',
                 fontsize=10, color=label_color)
+        
+        # Debug output for HAB values and positions
+        if config and config.get('USE_HAB', False) and config.get('HARDWARE_MODE', False):
+            element_hab = element.get('hab', 'None')
+            element_pos = element.get('position', 'None')
+            print(f"DEBUG HAB: {depth_text} (hab={element_hab}, pos={element_pos}) at y={label_y:.2f}")
 
 
 def add_continuation_indicator(ax, layout, subplot_type):
@@ -591,9 +613,18 @@ def add_metadata_box(ax, config):
     mooring_name = config.get('name', 'Unknown')
     ship = config.get('ship', 'Unknown')
     cruise = config.get('cruise', 'Unknown') 
-    latitude = config.get('latitude', 'N/A')
-    longitude = config.get('longitude', 'N/A')
-    water_depth = config.get('waterdepth', 'N/A')
+    # Handle blank/missing values for latitude, longitude, and water depth
+    latitude = config.get('latitude', '')
+    longitude = config.get('longitude', '')
+    water_depth = config.get('waterdepth', '')
+    
+    # Convert None or "none" values to empty strings
+    if not latitude or str(latitude).lower() == 'none':
+        latitude = ''
+    if not longitude or str(longitude).lower() == 'none':
+        longitude = ''
+    if not water_depth or str(water_depth).lower() == 'none':
+        water_depth = ''
     deployment_time = config.get('deployment_time', 'N/A')
     
     # Extract date from deployment_time (YYYY-MM-DD format)
@@ -641,11 +672,16 @@ def add_metadata_box(ax, config):
     col_width = (box_width * 0.6 - 0.4) / 2  # Divide right section into 2 columns
     row_height = 0.25  # Smaller spacing between rows
     
-    # Table data: 3 rows, 2 columns
+    # Table data: 3 rows, 2 columns (switched lat and depth positions)
+    # Format depth with 'm' suffix only if value exists
+    depth_text = f"Depth: {water_depth}m" if water_depth else "Depth:"
+    lat_text = f"Lat: {latitude}" if latitude else "Lat:"
+    long_text = f"Long: {longitude}" if longitude else "Long:"
+    
     table_data = [
         [f"Ship: FS {ship}", f"Cruise: {cruise.upper()}"],
-        [f"Date: {date_str}", f"Lat: {latitude}"],
-        [f"Depth: {water_depth}m", f"Long: {longitude}"]
+        [f"Date: {date_str}", depth_text],
+        [lat_text, long_text]
     ]
     
     # Draw table

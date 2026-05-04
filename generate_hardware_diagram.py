@@ -8,6 +8,8 @@ from YAML configuration files with separate inline and clamp sections.
 
 import argparse
 import os
+from copy import deepcopy
+from pathlib import Path
 
 # Import our helper modules
 import yaml
@@ -69,16 +71,81 @@ def calculate_cumulative_heights(elements):
     
     # Calculate heights from anchor upwards
     for element in reversed_elements:
-        # Store cumulative height rounded to nearest centimeter
-        height_cm = round(cumulative_height, 2)
-        element['cumulative_height'] = cumulative_height  # For diagram display
-        element['calc_hab'] = height_cm  # Store in element for YAML tracking
+        length = float(element.get('length', 0))
+        
+        # Store HAB positions: bottom, center, and top of element
+        element['cumulative_height'] = cumulative_height + (length / 2)  # Center for diagram display
+        element['calc_hab'] = round(cumulative_height, 2)  # Bottom for YAML tracking
+        element['hab_bottom'] = cumulative_height  # Bottom of element
+        element['hab_top'] = cumulative_height + length  # Top of element
+        element['hab_center'] = cumulative_height + (length / 2)  # Center of element
         
         # Add this element's length for next element
-        length = float(element.get('length', 0))
         cumulative_height += length
     
     return elements  # Return in original order
+
+
+def create_enriched_yaml(config_path, inline_elements, clamp_elements, config):
+    """Create an enriched YAML file with calculated HAB ranges"""
+    # Create enriched filename
+    base_path = Path(config_path)
+    enriched_path = base_path.parent / f"{base_path.stem}_enriched{base_path.suffix}"
+    
+    # Create a deep copy of the original config
+    enriched_config = deepcopy(config)
+    
+    # Add HAB range information to inline elements
+    enriched_inline = []
+    for element in inline_elements:
+        enriched_element = deepcopy(element)
+        # Add calculated HAB information
+        enriched_element['hab_bottom'] = round(element.get('hab_bottom', 0), 2)
+        enriched_element['hab_top'] = round(element.get('hab_top', 0), 2)
+        enriched_element['hab_center'] = round(element.get('hab_center', 0), 2)
+        enriched_inline.append(enriched_element)
+    
+    # Update the inline section in enriched config
+    enriched_config['inline'] = enriched_inline
+    
+    # Map clamp instruments to their corresponding hardware positions
+    enriched_clamp = []
+    waterdepth = config.get('waterdepth')  # Get waterdepth from config
+    
+    for clamp_element in clamp_elements:
+        enriched_clamp_element = deepcopy(clamp_element)
+        clamp_hab = clamp_element.get('hab')
+        
+        if clamp_hab is not None:
+            # Calculate depth from HAB if waterdepth is available
+            if waterdepth is not None:
+                depth = waterdepth - clamp_hab  # depth = waterdepth - hab
+                enriched_clamp_element['depth'] = round(depth, 2)
+            
+            # Find which hardware element this clamp belongs to
+            for inline_element in inline_elements:
+                hab_bottom = inline_element.get('hab_bottom', 0)
+                hab_top = inline_element.get('hab_top', 0)
+                
+                if hab_bottom <= clamp_hab <= hab_top:
+                    enriched_clamp_element['associated_hardware_position'] = inline_element.get('position')
+                    enriched_clamp_element['hardware_hab_range'] = {
+                        'bottom': round(hab_bottom, 2),
+                        'top': round(hab_top, 2)
+                    }
+                    break
+        
+        enriched_clamp.append(enriched_clamp_element)
+    
+    # Update the clamp section in enriched config
+    enriched_config['clamp'] = enriched_clamp
+    
+    # Save the enriched YAML
+    with open(enriched_path, 'w') as f:
+        yaml.dump(enriched_config, f, default_flow_style=False, sort_keys=False)
+    
+    print(f"Enriched YAML saved to: {enriched_path}")
+    return enriched_path
 
 
 def apply_manual_column_breaks(inline_elements, rope_associations, clamp_elements, config):
@@ -688,21 +755,32 @@ def calculate_hardware_layout(elements, image_metadata):
     return layout
 
 
-def generate_hardware_diagram(config_path, output_path=None, dpi=300, use_depth=False):
+def generate_hardware_diagram(config_path, output_path=None, dpi=300, use_depth=False, use_hab=False):
     """Generate hardware mooring diagram from configuration file"""
     # Load data
     config = load_mooring_config(config_path)
     image_metadata = load_image_metadata()
     
-    # Process hardware configuration
+    # Process hardware configuration to create enriched YAML first
     elements = process_hardware_config(config)
     
     if not elements:
         print("No inline or clamp elements found in configuration")
         return None
     
+    # Create enriched YAML with HAB ranges and clamp mappings
+    clamp_elements = config.get('clamp', [])
+    enriched_yaml_path = create_enriched_yaml(config_path, elements, clamp_elements, config)
+    
     # Update the YAML file with calculated calc_hab values
     update_yaml_with_calc_hab(config_path, elements)
+    
+    # Now load and use the enriched YAML for diagram generation
+    enriched_config = load_mooring_config(enriched_yaml_path)
+    
+    # Use enriched elements for diagram generation
+    enriched_elements = enriched_config.get('inline', [])
+    enriched_clamp_elements = enriched_config.get('clamp', [])
     
     # Setup output directory
     if output_path is None:
@@ -712,9 +790,10 @@ def generate_hardware_diagram(config_path, output_path=None, dpi=300, use_depth=
         output_dir = os.path.dirname(output_path) or 'diagrams'
         os.makedirs(output_dir, exist_ok=True)
     
-    # Add use_depth flag to CONFIG for this run
+    # Add flags to CONFIG for this run
     current_config = CONFIG.copy()
     current_config['USE_DEPTH'] = use_depth
+    current_config['USE_HAB'] = use_hab
     current_config['WATERDEPTH'] = config.get('waterdepth', 0)
     
     # Calculate layout for all elements
@@ -800,11 +879,13 @@ def main():
                        help='Output resolution in DPI (default: 300)')
     parser.add_argument('--use-depth', action='store_true',
                        help='Display instrument depths instead of HAB values')
+    parser.add_argument('--use-hab', action='store_true',
+                       help='Display height above bottom (HAB) values for hardware diagrams')
     
     args = parser.parse_args()
     
     # Generate hardware diagram
-    generate_hardware_diagram(args.config_file, args.output, args.dpi, args.use_depth)
+    generate_hardware_diagram(args.config_file, args.output, args.dpi, args.use_depth, args.use_hab)
 
 
 if __name__ == '__main__':
