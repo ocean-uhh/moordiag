@@ -86,7 +86,7 @@ clamp:
   hab: 76
   instrument: sbe37
 - position: '15'
-  serial: '14321'
+  serial: '14321 (120)'
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 26.5
@@ -112,7 +112,7 @@ inline:
   category: hardware
   component_id: 11
   length: 0.05
-  image: shackle_down.png
+  image: shackle_up.png
 - position: '3'
   label: ring
   hardware_type: link
@@ -157,6 +157,7 @@ inline:
 - position: '9'
   label: 3 glass on chain
   hardware_type: chain
+  serial: '0000'
   category: hardware
   component_id: 19
   length: 2.25
@@ -168,7 +169,7 @@ inline:
   category: hardware
   component_id: 11
   length: 0.05
-  image: shackle_down.png
+  image: shackle_up.png
 - position: '11'
   label: ring
   hardware_type: link
@@ -237,7 +238,7 @@ inline:
   category: hardware
   component_id: 11
   length: 0.05
-  image: shackle_down.png
+  image: shackle_up.png
 - position: '21'
   label: ring
   hardware_type: link
@@ -306,7 +307,7 @@ inline:
   category: hardware
   component_id: 11
   length: 0.05
-  image: shackle_down.png
+  image: shackle_up.png
 - position: '31'
   label: ring
   hardware_type: link
@@ -362,27 +363,12 @@ inline:
   length: 0.05
   image: shackle_down.png
 - position: '39'
-  label: 2 glass on chain
+  label: 5 glass on chain
   hardware_type: chain
   category: hardware
   component_id: 19
-  length: 1.6
-  repeat: 2
-  image: glass_sphere.png
-- position: '40'
-  label: 5/8 shackle
-  hardware_type: shackle
-  category: hardware
-  component_id: 11
-  length: 0.05
-  image: shackle_down.png
-- position: '41'
-  label: 3 glass on chain
-  hardware_type: chain
-  category: hardware
-  component_id: 19
-  length: 2.25
-  repeat: 3
+  length: 3.55
+  repeat: 5
   image: glass_sphere.png
 - position: '42'
   label: 5/8 shackle
@@ -390,7 +376,7 @@ inline:
   category: hardware
   component_id: 11
   length: 0.05
-  image: shackle_down.png
+  image: shackle_up.png
 - position: '43'
   label: ring
   hardware_type: link

@@ -38,7 +38,7 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
     # Set up axes
     ax.set_xlim(0, PAGE_WIDTH)
     ax.set_ylim(Y_LIMIT_BOTTOM, Y_LIMIT_TOP)
-    ax.axis('off')  # Turn off axes
+    # ax.axis('off')  # Turn off axes - commented out for debugging
     ax.grid(True, alpha=0.3)  # Add grid for easier reading
     
     # Add title with left and right justified elements
@@ -96,8 +96,10 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
             elif right_shallowest is not None:
                 right_is_topmost = True
         
-        # Draw both columns  
-        draw_mooring_line(ax, left_layout, is_anchor_column=False, is_topmost_column=left_is_topmost)
+        # Draw both columns
+        # Check if anchor is in left column (when right column is empty but page has anchor)
+        left_has_anchor = page_data['has_anchor'] and len(page_data['right']) == 0
+        draw_mooring_line(ax, left_layout, is_anchor_column=left_has_anchor, is_topmost_column=left_is_topmost, config=config)
         place_images(ax, left_layout, image_metadata, config)
         add_depth_labels(ax, left_layout, use_hab, config)
         add_element_labels(ax, left_layout)
@@ -105,7 +107,7 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
         # Add continuation indicator on left column for all pages
         add_continuation_indicator(ax, left_layout, 'left')
         
-        draw_mooring_line(ax, right_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=right_is_topmost)
+        draw_mooring_line(ax, right_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=right_is_topmost, config=config)
         place_images(ax, right_layout, image_metadata, config)
         add_depth_labels(ax, right_layout, use_hab, config)
         add_element_labels(ax, right_layout)
@@ -116,7 +118,7 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
         
         # Check if this is the topmost page for single column
         is_topmost_page = (page_num == 1)
-        draw_mooring_line(ax, center_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=is_topmost_page)
+        draw_mooring_line(ax, center_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=is_topmost_page, config=config)
         place_images(ax, center_layout, image_metadata, config)
         add_depth_labels(ax, center_layout, use_hab, config)
         add_element_labels(ax, center_layout)
@@ -131,7 +133,7 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
         
         # Check if this is the topmost page for single column
         is_topmost_page = (page_num == 1)
-        draw_mooring_line(ax, center_layout, is_anchor_column=False, is_topmost_column=is_topmost_page)
+        draw_mooring_line(ax, center_layout, is_anchor_column=page_data['has_anchor'], is_topmost_column=is_topmost_page, config=config)
         place_images(ax, center_layout, image_metadata, config)
         add_depth_labels(ax, center_layout, use_hab, config)
         add_element_labels(ax, center_layout)

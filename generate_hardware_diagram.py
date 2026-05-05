@@ -73,12 +73,9 @@ def calculate_cumulative_heights(elements):
     for element in reversed_elements:
         length = float(element.get('length', 0))
         
-        # Store HAB positions: bottom, center, and top of element
-        element['cumulative_height'] = cumulative_height + (length / 2)  # Center for diagram display
-        element['calc_hab'] = round(cumulative_height, 2)  # Bottom for YAML tracking
+        # Store HAB positions: only bottom and top of element
         element['hab_bottom'] = cumulative_height  # Bottom of element
         element['hab_top'] = cumulative_height + length  # Top of element
-        element['hab_center'] = cumulative_height + (length / 2)  # Center of element
         
         # Add this element's length for next element
         cumulative_height += length
@@ -99,41 +96,29 @@ def create_enriched_yaml(config_path, inline_elements, clamp_elements, config):
     enriched_inline = []
     for element in inline_elements:
         enriched_element = deepcopy(element)
-        # Add calculated HAB information
+        # Only add hab_bottom and hab_top fields
         enriched_element['hab_bottom'] = round(element.get('hab_bottom', 0), 2)
         enriched_element['hab_top'] = round(element.get('hab_top', 0), 2)
-        enriched_element['hab_center'] = round(element.get('hab_center', 0), 2)
+        
+        # Remove all other temporary fields to keep YAML clean (rope_associations will be recalculated)
+        fields_to_remove = ['calc_hab', 'cumulative_height', 'hab_center', 'rope_associations', 'element_type', 'position_int']
+        for field in fields_to_remove:
+            enriched_element.pop(field, None)
+        
         enriched_inline.append(enriched_element)
     
     # Update the inline section in enriched config
     enriched_config['inline'] = enriched_inline
     
-    # Map clamp instruments to their corresponding hardware positions
+    # Keep clamp elements as-is (no additional HAB fields needed)
     enriched_clamp = []
-    waterdepth = config.get('waterdepth')  # Get waterdepth from config
-    
     for clamp_element in clamp_elements:
         enriched_clamp_element = deepcopy(clamp_element)
-        clamp_hab = clamp_element.get('hab')
         
-        if clamp_hab is not None:
-            # Calculate depth from HAB if waterdepth is available
-            if waterdepth is not None:
-                depth = waterdepth - clamp_hab  # depth = waterdepth - hab
-                enriched_clamp_element['depth'] = round(depth, 2)
-            
-            # Find which hardware element this clamp belongs to
-            for inline_element in inline_elements:
-                hab_bottom = inline_element.get('hab_bottom', 0)
-                hab_top = inline_element.get('hab_top', 0)
-                
-                if hab_bottom <= clamp_hab <= hab_top:
-                    enriched_clamp_element['associated_hardware_position'] = inline_element.get('position')
-                    enriched_clamp_element['hardware_hab_range'] = {
-                        'bottom': round(hab_bottom, 2),
-                        'top': round(hab_top, 2)
-                    }
-                    break
+        # Remove temporary fields
+        fields_to_remove = ['element_type', 'position_int']
+        for field in fields_to_remove:
+            enriched_clamp_element.pop(field, None)
         
         enriched_clamp.append(enriched_clamp_element)
     
@@ -460,6 +445,17 @@ def split_oversized_rope_sections(inline_elements, rope_associations, image_meta
             # Calculate current height with instruments
             current_height = get_hardware_plot_height(element, image_metadata, config)
             
+            # Find instruments for this rope for debugging
+            rope_position = element.get('position', '')
+            associated_instruments = []
+            for rope_info in rope_associations:
+                if rope_info['element'].get('position', '') == rope_position:
+                    associated_instruments = rope_info['instruments']
+                    break
+            
+            if len(associated_instruments) > 10:
+                print(f"DEBUG - Rope {rope_position}: calculated height={current_height:.2f}\", {len(associated_instruments)} instruments, max_height={max_height}")
+            
             if current_height <= max_height:
                 # Rope fits, keep as-is
                 new_elements.append(element)
@@ -600,16 +596,18 @@ def associate_instruments_with_ropes(inline_elements, clamp_elements, config):
     rope_elements = []
     for element in inline_elements:
         if element.get('hardware_type') == 'rope':
-            rope_start_hab = element.get('calc_hab', 0)
-            rope_length = float(element.get('length', 0))
-            rope_end_hab = rope_start_hab + rope_length
+            rope_start_hab = element.get('hab_bottom', 0)
+            rope_end_hab = element.get('hab_top', rope_start_hab + float(element.get('length', 0)))
             
+            # Found rope element
             rope_elements.append({
                 'element': element,
                 'start_hab': rope_start_hab,
                 'end_hab': rope_end_hab,
                 'instruments': []
             })
+    
+    # Process rope and clamp associations
     
     # Associate instruments with ropes
     for instrument in clamp_elements:
@@ -782,6 +780,14 @@ def generate_hardware_diagram(config_path, output_path=None, dpi=300, use_depth=
     enriched_elements = enriched_config.get('inline', [])
     enriched_clamp_elements = enriched_config.get('clamp', [])
     
+    # Re-associate instruments with ropes for the enriched elements
+    print("Re-associating instruments with ropes for enriched elements...")
+    rope_associations = associate_instruments_with_ropes(enriched_elements, enriched_clamp_elements, enriched_config)
+    
+    # Store rope associations in each element for drawing
+    for element in enriched_elements:
+        element['rope_associations'] = rope_associations
+    
     # Setup output directory
     if output_path is None:
         os.makedirs('diagrams', exist_ok=True)
@@ -792,12 +798,26 @@ def generate_hardware_diagram(config_path, output_path=None, dpi=300, use_depth=
     
     # Add flags to CONFIG for this run
     current_config = CONFIG.copy()
+    current_config.update(enriched_config)  # Use enriched config
     current_config['USE_DEPTH'] = use_depth
     current_config['USE_HAB'] = use_hab
-    current_config['WATERDEPTH'] = config.get('waterdepth', 0)
+    current_config['WATERDEPTH'] = enriched_config.get('waterdepth', 0)
     
-    # Calculate layout for all elements
-    layout = calculate_hardware_layout(elements, image_metadata)
+    # Split oversized rope sections that have too many instruments
+    print("Checking for oversized rope sections...")
+    enriched_elements = split_oversized_rope_sections(enriched_elements, rope_associations, image_metadata, current_config, max_height=10.0)
+    
+    # Re-associate instruments after rope splitting
+    if enriched_elements:  # Only if we got elements back
+        rope_associations = associate_instruments_with_ropes(enriched_elements, enriched_clamp_elements, enriched_config)
+        for element in enriched_elements:
+            element['rope_associations'] = rope_associations
+    
+    # Sort inline elements by HAB bottom for proper ordering, but use original layout spacing
+    enriched_elements.sort(key=lambda x: x.get('hab_bottom', 0))
+    
+    # Calculate layout for inline elements using original spacing logic
+    layout = calculate_hardware_layout(enriched_elements, image_metadata)
     
     # Split into pages if needed
     total_elements = len(layout['elements'])
@@ -806,7 +826,7 @@ def generate_hardware_diagram(config_path, output_path=None, dpi=300, use_depth=
     
     # Generate pages
     output_paths = []
-    mooring_name = config.get('name', 'hardware_mooring')
+    mooring_name = enriched_config.get('name', 'hardware_mooring')
     
     # Generate individual PNG pages
     for i, page_data in enumerate(pages):

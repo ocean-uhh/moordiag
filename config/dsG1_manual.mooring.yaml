@@ -45,7 +45,7 @@ clamp:
   instrument: nortek
   file_type: nortek-asc
 - position: '9'
-  serial: '15202 (60)'
+  serial: '15202 (30)'
   label: 'SMP-p'
   image: microcat.png
   hab: 129.5
@@ -70,7 +70,7 @@ clamp:
   instrument: nortek
   file_type: nortek-asc
 - position: '13'
-  serial: '16385 (60)'
+  serial: '16385 (30)'
   label: 'SMP-p'
   image: microcat.png
   depth: -670.5
@@ -272,42 +272,13 @@ inline:
   length: 0.05
   image: shackle_down.png
 - position: '34'
-  label: 2 glass on chain
+  label: 5 glass on chain
   hardware_type: float
   category: hardware
   component_id: 19
-  repeat: 2
+  repeat: 5
   image: glass_sphere.png
-  length: 1.6
-- position: '35'
-  label: 5/8 shackle 
-  hardware_type: shackle
-  category: hardware
-  component_id: 11
-  length: 0.05
-  image: shackle_up.png
-- position: '36'
-  label: ring 
-  hardware_type: link
-  category: hardware
-  component_id: 19
-  length: 0.19
-  image: oval_link.png
-- position: '37'
-  label: 5/8 shackle 
-  hardware_type: shackle
-  category: hardware
-  component_id: 11
-  length: 0.05
-  image: shackle_down.png
-- position: '38'
-  label: 3 glass on chain
-  hardware_type: float
-  category: hardware
-  component_id: 19
-  repeat: 3
-  image: glass_sphere.png
-  length: 2.25
+  length: 3.55
 - position: '39'
   label: 5/8 shackle 
   hardware_type: shackle

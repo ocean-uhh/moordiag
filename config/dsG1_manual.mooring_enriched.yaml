@@ -1,0 +1,437 @@
+name: dsG1
+year: 2026
+waterdepth: null
+cruise: msm142
+ship: Merian
+deployment_time: '2026-05-06T00:00:00'
+recovery_time: '2026-07-31T00:00:00'
+deployment_latitude: 65.58376
+latitude: null
+deployment_longitude: -29.46328
+longitude: null
+clamp:
+- position: '3'
+  serial: 9415 (120)
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  hab: 430
+  instrument: nortek
+  file_type: nortek-asc
+- position: '4'
+  serial: 4049 (60)
+  label: SM-p
+  image: microcat.png
+  hab: 429.5
+- position: '5'
+  serial: 13560* (120)
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  hab: 280.5
+  instrument: nortek
+  file_type: nortek-asc
+- position: '6'
+  serial: 4295 (60)
+  label: SM-p*
+  image: microcat.png
+  hab: 279.5
+- position: '8'
+  serial: 9445 (120)
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  hab: 130.5
+  instrument: nortek
+  file_type: nortek-asc
+- position: '9'
+  serial: 15202 (30)
+  label: SMP-p
+  image: microcat.png
+  hab: 129.5
+- position: '10'
+  serial: 9447 (120)
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  hab: 80
+  instrument: nortek
+  file_type: nortek-asc
+- position: '11'
+  serial: 26270 (60)
+  label: SMP-p
+  image: microcat.png
+  hab: 79
+- position: '12'
+  serial: 9449 (120)
+  label: Aquadopp
+  image: aquadopp_beam_up.png
+  filename: null
+  hab: 30
+  instrument: nortek
+  file_type: nortek-asc
+- position: '13'
+  serial: 16385 (30)
+  label: SMP-p
+  image: microcat.png
+  depth: -670.5
+  hab: 29.5
+inline:
+- position: '1'
+  label: Recovery float + beacon
+  hardware_type: float
+  category: hardware
+  component_id: 17
+  length: 2.0
+  serial: M09-004
+  image: top_float.png
+  hab_bottom: 493.62
+  hab_top: 495.62
+- position: '2'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_up.png
+  hab_bottom: 493.57
+  hab_top: 493.62
+- position: '3'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+  hab_bottom: 493.38
+  hab_top: 493.57
+- position: '4'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+  hab_bottom: 493.23
+  hab_top: 493.38
+- position: '5'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 20
+  hab_bottom: 473.23
+  hab_top: 493.23
+- position: '6'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+  hab_bottom: 473.08
+  hab_top: 473.23
+- position: '7'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+  hab_bottom: 472.89
+  hab_top: 473.08
+- position: '8'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_down.png
+  hab_bottom: 472.84
+  hab_top: 472.89
+- position: '9'
+  label: 3 glass on chain
+  hardware_type: float
+  category: hardware
+  component_id: 19
+  length: 2.25
+  repeat: 3
+  image: glass_sphere.png
+  hab_bottom: 470.59
+  hab_top: 472.84
+- position: '10'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_up.png
+  hab_bottom: 470.54
+  hab_top: 470.59
+- position: '11'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+  hab_bottom: 470.35
+  hab_top: 470.54
+- position: '12'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+  hab_bottom: 470.2
+  hab_top: 470.35
+- position: '13'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 100
+  hab_bottom: 370.2
+  hab_top: 470.2
+- position: '15'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+  hab_bottom: 370.05
+  hab_top: 370.2
+- position: '16'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 200
+  hab_bottom: 170.05
+  hab_top: 370.05
+- position: '18'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+  hab_bottom: 169.9
+  hab_top: 170.05
+- position: '19'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+  hab_bottom: 169.71
+  hab_top: 169.9
+- position: '20'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_down.png
+  hab_bottom: 169.66
+  hab_top: 169.71
+- position: '21'
+  label: 3 glass on chain
+  hardware_type: float
+  category: hardware
+  component_id: 19
+  length: 2.25
+  image: glass_sphere.png
+  repeat: 3
+  hab_bottom: 167.41
+  hab_top: 169.66
+- position: '22'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  image: shackle_up.png
+  length: 0.05
+  hab_bottom: 167.36
+  hab_top: 167.41
+- position: '23'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  image: oval_link.png
+  length: 0.19
+  hab_bottom: 167.17
+  hab_top: 167.36
+- position: '24'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  image: soft_shackle.png
+  length: 0.15
+  hab_bottom: 167.02
+  hab_top: 167.17
+- position: '25'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 50
+  hab_bottom: 117.02
+  hab_top: 167.02
+- position: '27'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+  hab_bottom: 116.87
+  hab_top: 117.02
+- position: '28'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 100
+  hab_bottom: 16.87
+  hab_top: 116.87
+- position: '31'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+  hab_bottom: 16.72
+  hab_top: 16.87
+- position: '32'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+  hab_bottom: 16.53
+  hab_top: 16.72
+- position: '33'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_down.png
+  hab_bottom: 16.48
+  hab_top: 16.53
+- position: '34'
+  label: 5 glass on chain
+  hardware_type: float
+  category: hardware
+  component_id: 19
+  repeat: 5
+  image: glass_sphere.png
+  length: 3.55
+  hab_bottom: 12.93
+  hab_top: 16.48
+- position: '39'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_up.png
+  hab_bottom: 12.88
+  hab_top: 12.93
+- position: '40'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+  hab_bottom: 12.69
+  hab_top: 12.88
+- position: '41'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+  hab_bottom: 12.54
+  hab_top: 12.69
+- position: '42'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 5
+  hab_bottom: 7.54
+  hab_top: 12.54
+- position: '43'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  image: shackle_up.png
+  length: 0.05
+  hab_bottom: 7.49
+  hab_top: 7.54
+- position: '44'
+  label: 2 Releases
+  hardware_type: release
+  category: hardware
+  component_id: 10
+  length: 1.2
+  serial: 100425, 100430
+  image: release_pair.png
+  hab_bottom: 6.29
+  hab_top: 7.49
+- position: '45'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_up.png
+  hab_bottom: 6.24
+  hab_top: 6.29
+- position: '46'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 5
+  hab_bottom: 1.24
+  hab_top: 6.24
+- position: '47'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+  hab_bottom: 1.05
+  hab_top: 1.24
+- position: '48'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_down.png
+  hab_bottom: 1.0
+  hab_top: 1.05
+- position: '49'
+  label: Anchor
+  hardware_type: anchor_weight
+  category: hardware
+  component_id: 12
+  image: anchor_wheel.png
+  serial: 730kg
+  anchor_dry: 730
+  anchor_wet: 634
+  anchor_safe_wet: 361
+  length: 1
+  hab_bottom: 0.0
+  hab_top: 1.0

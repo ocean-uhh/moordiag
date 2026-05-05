@@ -26,7 +26,7 @@ def get_element_image_path(image_filename):
         return os.path.join(package_dir, 'elements', image_filename)
 
 
-def draw_mooring_line(ax, layout, is_anchor_column=False, is_topmost_column=False):
+def draw_mooring_line(ax, layout, is_anchor_column=False, is_topmost_column=False, config=None):
     """Draw the continuous mooring line behind all images with appropriate extensions"""
     if not layout['elements']:
         return
@@ -42,14 +42,30 @@ def draw_mooring_line(ax, layout, is_anchor_column=False, is_topmost_column=Fals
     extended_top = top_y + extension
     
     if is_anchor_column:
-        # Right column (anchor): start at anchor top and extend above
-        bottom_element = min(layout['elements'], key=lambda x: x['y'] - x['height_inches']/2)
-        bottom_element_top = bottom_element['y'] + bottom_element['height_inches']/2
-        ax.plot([center_x, center_x], [bottom_element_top, extended_top], 
-                'k-', linewidth=.5, zorder=0)
+        # Right column (anchor): For hardware diagrams, don't draw line above anchor
+        # The anchor is the bottom of the mooring, no need for extension line
+        if config and config.get('HARDWARE_MODE', False):
+            pass  # Don't draw any line above anchor in hardware mode
+        else:
+            # Original behavior for non-hardware diagrams
+            bottom_element = min(layout['elements'], key=lambda x: x['y'] - x['height_inches']/2)
+            bottom_element_top = bottom_element['y'] + bottom_element['height_inches']/2
+            ax.plot([center_x, center_x], [bottom_element_top, extended_top], 
+                    'k-', linewidth=.5, zorder=0)
     else:
         # Left column behavior depends on whether it's the topmost column
         extended_bottom = bottom_y - extension
+        
+        # Check if there's an anchor in this layout - if so, don't extend below it
+        has_anchor_in_layout = any(element.get('hardware_type') == 'anchor_weight' for element in layout['elements'])
+        if has_anchor_in_layout:
+            # Find the anchor and use its bottom as the limit
+            anchor_elements = [element for element in layout['elements'] if element.get('hardware_type') == 'anchor_weight']
+            if anchor_elements:
+                anchor = anchor_elements[0]  # Take the first anchor if multiple
+                anchor_bottom = anchor['y'] - anchor['height_inches']/2
+                extended_bottom = max(extended_bottom, anchor_bottom)  # Don't go below anchor
+        
         if is_topmost_column:
             # Topmost column: don't draw any line above the topmost element
             # Only draw from bottom extension to the bottom of the topmost element
@@ -156,19 +172,30 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
         hardware_type = element.get('hardware_type', '')
         element_type = element.get('element_type', '')
         
+        # Debug removed
+        
         # Calculate the depth/HAB text and group key for grouping
-        if element_type == 'inline' and hardware_type == 'rope':
+        if hardware_type == 'rope':
             # Skip rope elements - no left-side labels for ropes
             continue
-        elif element_type == 'inline':
+        elif hardware_type in ['flotation', 'chain', 'shackle', 'link', 'release', 'anchor_weight', 'unknown'] or element_type == 'inline':
             # Hardware elements grouped by cumulative height/depth
             cumulative_height = element.get('cumulative_height', 0)
             
+            # Glass elements processed here
+            
             # Check if we want HAB display for hardware diagrams
             if use_hab and config and config.get('HARDWARE_MODE', False):
-                # For hardware diagrams with --use-hab flag: use original HAB value from element
-                if 'hab' in element:
-                    # Use the original HAB value directly from the element
+                # Check element properties
+                # For hardware diagrams with --use-hab flag: use enriched HAB values
+                if 'hab_bottom' in element and element['hab_bottom'] is not None:
+                    # Use hab_bottom for inline elements from enriched data
+                    rounded_hab = round(element['hab_bottom'])
+                    depth_text = f"{rounded_hab}m"
+                    group_key = f"hab_{rounded_hab}"
+                    pass  # Using hab_bottom for HAB labeling
+                elif 'hab' in element and element['hab'] is not None:
+                    # Use the original HAB value directly from the element (for clamp instruments)
                     rounded_hab = round(element['hab'])
                     depth_text = f"{rounded_hab}m"
                     group_key = f"hab_{rounded_hab}"
@@ -204,6 +231,9 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
                 depth_text = "N/A (no depth)"
                 group_key = "no_depth"
             else:
+                # For hardware mode, skip elements without depth/HAB rather than showing N/A
+                if config and config.get('HARDWARE_MODE', False):
+                    continue  # Skip this element entirely
                 depth_text = "N/A"
                 group_key = "unknown"
             label_color = 'black'
@@ -243,11 +273,7 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
                 horizontalalignment='right', verticalalignment='center',
                 fontsize=10, color=label_color)
         
-        # Debug output for HAB values and positions
-        if config and config.get('USE_HAB', False) and config.get('HARDWARE_MODE', False):
-            element_hab = element.get('hab', 'None')
-            element_pos = element.get('position', 'None')
-            print(f"DEBUG HAB: {depth_text} (hab={element_hab}, pos={element_pos}) at y={label_y:.2f}")
+        # Debug output removed
 
 
 def add_continuation_indicator(ax, layout, subplot_type):
@@ -315,6 +341,11 @@ def place_images(ax, layout, image_metadata, config=None):
                 # Draw vertical black line representing rope
                 top = center_y + height_inches/2
                 bottom = center_y - height_inches/2
+                
+                # In hardware mode, don't let rope extend below y=0 (below anchor)
+                if config and config.get('HARDWARE_MODE', False):
+                    bottom = max(bottom, 0.0)  # Don't go below y=0
+                
                 ax.plot([center_x, center_x], [bottom, top], 'k-', linewidth=1.5, zorder=1)
                 
                 # Draw instruments on this rope if any
@@ -338,6 +369,14 @@ def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config
     if not associated_instruments:
         return
     
+    # Sort instruments by HAB to ensure proper ordering
+    associated_instruments.sort(key=lambda x: x.get('hab', 0))
+    
+    # DEBUG: Show rope with many instruments
+    # Handle rope with many instruments
+    if len(associated_instruments) > 10:
+        pass  # Rope has many instruments
+    
     # Calculate rope parameters
     rope_center_x = rope_item['x']
     rope_center_y = rope_item['y']
@@ -346,9 +385,9 @@ def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config
     rope_top = rope_center_y + rope_height/2
     
     # Get rope HAB range for positioning
-    rope_start_hab = rope_element.get('calc_hab', 0)
+    rope_start_hab = rope_element.get('hab_bottom', 0)
     rope_length = float(rope_element.get('length', 0))
-    rope_end_hab = rope_start_hab + rope_length
+    rope_end_hab = rope_element.get('hab_top', rope_start_hab + rope_length)
     
     # Position instruments along the rope height using proper spacing
     # Start from bottom + bottom padding to leave space at the bottom
@@ -387,6 +426,10 @@ def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config
         # Position instrument at current_y + half its height to center it
         instrument_y = current_y + inst_height / 2
         
+        # DEBUG: Show if instrument is positioned outside reasonable bounds
+        if instrument_y > 12.0:
+            print(f"WARNING - {instrument.get('label', 'Unknown')} at y={instrument_y:.2f} is beyond normal plot bounds")
+        
         # Move current_y up by the instrument height for next iteration
         current_y += inst_height
         
@@ -421,9 +464,9 @@ def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config
                 # Draw instrument image
                 ax.imshow(img, extent=[left, right, bottom, top], aspect='equal', zorder=2)
                 
-                # DEBUG: Log RBR positions
+                # RBR positioning handled here
                 if instrument.get('instrument') == 'rbr':
-                    print(f"DEBUG RBR: {instrument.get('label', 'RBR')} pos={instrument.get('position', 'N/A')} x={instrument_x:.2f} y={instrument_y:.2f} depth={instrument.get('depth', 'N/A')} hab={instrument.get('hab', 'N/A'):.1f}")
+                    pass  # RBR instrument positioned
                 
                 # Add HAB or depth label on the left side of the instrument
                 instrument_hab = instrument.get('hab', 0)

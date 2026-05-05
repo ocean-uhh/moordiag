@@ -256,17 +256,11 @@ inline:
   length: 0.15
   image: soft_shackle.png
 - position: '11'
-  label: Dyneema* 8mm 
+  label: Dyneema 8mm 
   hardware_type: rope
   category: hardware
   component_id: 11
-  length: 100
-- position: '12'
-  label: Dyneema* 8mm 
-  hardware_type: rope
-  category: hardware
-  component_id: 11
-  length: 100
+  length: 200
 - position: '13'
   label: soft shackle
   hardware_type: shackle
@@ -305,13 +299,7 @@ inline:
   hardware_type: rope
   category: hardware
   component_id: 11
-  length: 99 # ??
-- position: '20'
-  label: Dyneema* 8mm
-  hardware_type: rope
-  category: hardware
-  component_id: 11
-  length: 99 # ??
+  length: 198
 - position: '21'
   label: soft shackle
   hardware_type: shackle
@@ -320,29 +308,11 @@ inline:
   length: 0.15
   image: soft_shackle.png
 - position: '31'
-  label: Dyneema* 8mm 
+  label: Dyneema 8mm 
   hardware_type: rope
   category: hardware
   component_id: 11
-  length: 50
-- position: '32'
-  label: Dyneema* 8mm 
-  hardware_type: rope
-  category: hardware
-  component_id: 11
-  length: 50
-- position: '33'
-  label: Dyneema* 8mm 
-  hardware_type: rope
-  category: hardware
-  component_id: 11
-  length: 50
-- position: '34'
-  label: Dyneema* 8mm 
-  hardware_type: rope
-  category: hardware
-  component_id: 11
-  length: 50
+  length: 200
 - position: '51'
   label: soft shackle
   hardware_type: shackle
@@ -365,28 +335,12 @@ inline:
   length: 0.05
   image: shackle_up.png
 - position: '54'
-  label: 2 glass + chain
-  repeat: 2
+  label: 5 glass + chain
+  repeat: 5
   hardware_type: chain
   category: hardware
   component_id: 19
-  length: 1.6
-  image: glass_sphere.png
-- position: '55'
-  label: 5/8 shackle
-  hardware_type: shackle
-  category: hardware
-  component_id: 11
-  length: 0.05
-  image: shackle_up.png
-- position: '56'
-  label: 3 glass + chain
-  hardware_type: chain
-  category: hardware
-  repeat: 3
-  component_id: 19
-  length: 2.25
-  image: glass_sphere.png
+  length: 3.55
 - position: '57'
   label: 5/8 shackle
   hardware_type: shackle
