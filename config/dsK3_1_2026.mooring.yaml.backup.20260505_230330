@@ -1,0 +1,156 @@
+name: dsK3_1_2026
+year: 2026
+waterdepth: 900
+cruise: msm142
+ship: Merian
+deployment_time: '2026-05-05T00:00:00'
+recovery_time: '2026-04-05T00:00:00'
+deployment_latitude:  
+latitude: 65 31.889 N
+deployment_longitude:  
+longitude: 29 24.762 W
+elements:
+- position: '1'
+  serial: 'M10-058'
+  label: 'Beacon'
+  image: top_float.png
+  depth: -206
+  hab: 724
+- position: '2'
+  serial: 'n/a'
+  label: '3 glass'
+  repeat: 3
+  image: glass_sphere.png
+  filename: 
+  depth: -227
+  hab: 703
+- position: '3'
+  serial: '13548'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  depth: -255
+  hab: 675
+- position: '4'
+  serial: '0000skip'
+  label: 'MicroCAT'
+  image: microcat.png
+  depth: -256
+  hab: 674
+- position: '5'
+  serial: '13552'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  depth: -407
+  hab: 523
+- position: '6'
+  serial: '26263 (600)'
+  label: 'SMP-ODO'
+  image: microcat.png
+  depth: -408
+  hab: 522
+- position: '7'
+  serial: 'n/a'
+  label: '3 glass'
+  image: glass_sphere.png
+  repeat: 3
+  depth: -447
+  hab: 483
+- position: '8'
+  serial: '13556'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  depth: -560
+  hab: 370
+- position: '9'
+  serial: '4959 (30)'
+  label: 'SM'
+  image: microcat.png
+  depth: -561
+  hab: 369
+- position: '10'
+  serial: '13587'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  depth: -661
+  hab: 269
+- position: '11'
+  serial: '13995 (600)'
+  label: 'SMP-ODO'
+  image: microcat.png
+  depth: -662
+  hab: 268
+- position: '12'
+  serial: 'n/a'
+  label: '2 glass'
+  repeat: 2
+  image: glass_sphere.png
+  depth: -753
+  hab: 177
+- position: '13'
+  serial: '13591'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  depth: -794
+  hab: 136
+- position: '14'
+  serial: '26210 (600)'
+  label: 'SMP-ODO'
+  image: microcat.png
+  depth: -795
+  hab: 135
+- position: '15'
+  serial: '14285'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  depth: -846
+  hab: 84
+- position: '16'
+  serial: '26261 (600)'
+  label: 'SMP-ODO'
+  image: microcat.png
+  depth: -847
+  hab: 83
+- position: '17'
+  serial: '16580'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  depth: -897
+  hab: 33
+- position: '18'
+  serial: '26262 (600)'
+  label: 'SMP-ODO'
+  filename:  
+  image: microcat.png
+  depth: -898
+  hab: 32
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '19'
+  serial: 'n/a'
+  label: '2 glass'
+  image: glass_sphere.png
+  repeat: 2
+  depth: -911
+  hab: 19
+- position: '20'
+  serial: 'n/a'
+  label: '3 glass'
+  image: glass_sphere.png
+  repeat: 3
+  depth: -914
+  hab: 16
+- position: '14'
+  serial: '679, 2263'
+  label: 'Releases'
+  image: release_pair.png
+  depth: -920
+  hab: 10
+- position: '15'
+  serial: '877kg' #prepared dry is 877, wet is 762kg, safe is 416kg
+  anchor_dry: 877 # kg
+  anchor_wet: 762 # kg
+  anchor_safe_wet: 416 #kg
+  label: 'Anchor'
+  image: anchor_wheel.png
+  depth: -930
+  hab: 0

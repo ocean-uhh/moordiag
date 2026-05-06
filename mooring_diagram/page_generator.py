@@ -12,7 +12,7 @@ from .drawing import (
 from .tools import calculate_subplot_layout
 
 
-def generate_single_page(page_data, config, image_metadata, page_num, total_pages, output_dir, dpi=300):
+def generate_single_page(page_data, config, image_metadata, page_num, total_pages, output_dir, dpi=300, temp_file=False):
     """Generate a single page of the mooring diagram"""
     mooring_name = config.get('name', 'mooring')
     use_hab = config.get('USE_HAB', False)
@@ -23,7 +23,10 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
     Y_LIMIT_TOP = config.get('Y_LIMIT_TOP', 10.5)
     Y_LIMIT_BOTTOM = config.get('Y_LIMIT_BOTTOM', -1.5)
     
-    if total_pages > 1:
+    if temp_file:
+        output_path = f"{output_dir}/{mooring_name}_temp_measure.png"
+        title = "temp measurement"
+    elif total_pages > 1:
         output_path = f"{output_dir}/{mooring_name}_page{page_num}.png"
         title = f'{mooring_name.replace("_", "-")} - page {page_num} of {total_pages}'
     else:
@@ -38,17 +41,17 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
     # Set up axes
     ax.set_xlim(0, PAGE_WIDTH)
     ax.set_ylim(Y_LIMIT_BOTTOM, Y_LIMIT_TOP)
-    # ax.axis('off')  # Turn off axes - commented out for debugging
+    ax.axis('off')  # Turn off axes - commented out for debugging
     ax.grid(True, alpha=0.3)  # Add grid for easier reading
     
-    # Add title with left and right justified elements
-    left_title = f'{mooring_name.replace("_", "-")} (as planned)'
-    right_title = f'page {page_num}/{total_pages}'
+    # Add title with left and right justified elements (disabled for unlimited height mode)
+    # left_title = f'{mooring_name.replace("_", "-")} (as planned)'
+    # right_title = f'page {page_num}/{total_pages}'
     
-    ax.text(0.1, Y_LIMIT_TOP + 0.5, left_title, fontsize=16, fontweight='bold', 
-            verticalalignment='bottom', horizontalalignment='left')
-    ax.text(PAGE_WIDTH - 0.1, Y_LIMIT_TOP + 0.5, right_title, fontsize=16, fontweight='bold', 
-            verticalalignment='bottom', horizontalalignment='right')
+    # ax.text(0.1, Y_LIMIT_TOP + 0.5, left_title, fontsize=16, fontweight='bold', 
+    #         verticalalignment='bottom', horizontalalignment='left')
+    # ax.text(PAGE_WIDTH - 0.1, Y_LIMIT_TOP + 0.5, right_title, fontsize=16, fontweight='bold', 
+    #         verticalalignment='bottom', horizontalalignment='right')
     
     # Check if we have a single column layout (center it)
     has_left = len(page_data['left']) > 0

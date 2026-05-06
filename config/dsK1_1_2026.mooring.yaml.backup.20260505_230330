@@ -1,0 +1,342 @@
+name: dsK1_1_2026
+year: 2026
+waterdepth: 800
+cruise: msm142
+ship: Merian
+deployment_time: '2026-05-05T00:00:00'
+recovery_time: '2026-04-05T00:00:00'
+deployment_latitude:  
+latitude: 65.56323
+deployment_longitude:  
+longitude: -29.42528
+elements:
+- position: '1'
+  serial: 'n/a'
+  label: '  line'
+  image: top_rope.png
+  depth: -205
+  hab: 625
+- position: '2'
+  serial: '16430, R01-024'
+  label: 'WH75+beacon'
+  image: ADCP_float_down.png
+  filename: 
+  depth: -205
+  hab: 625
+  instrument: ADCP
+  file_type: sbe-hex
+- position: '3'
+  serial: '7510 (15)'
+  label: 'SM-p'
+  image: microcat.png
+  filename: 
+  depth: -260
+  hab: 570
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '4'
+  serial: 'n/a'
+  label: '3 glass'
+  image: glass_sphere.png
+  repeat: 3
+  depth: -347
+  hab: 483
+- position: '5'
+  serial: '7508 (15)'
+  label: 'SM-p'
+  image: microcat.png
+  depth: -410
+  hab: 420
+- position: '6'
+  serial: '13875'
+  label: 'TR1050'
+  image: rbrsolo.png
+  filename: 
+  depth: -520
+  hab: 310
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '7'
+  serial: '13874'
+  label: 'TR1050'
+  image: rbrsolo.png
+  filename: 
+  depth: -530
+  hab: 300
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '8'
+  serial: '13876'
+  label: 'TR1050'
+  image: rbrsolo.png
+  filename: 
+  depth: -541
+  hab: 289
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '9'
+  serial: '13889'
+  label: 'TR1050'
+  image: rbrsolo.png
+  filename: 
+  depth: -551
+  hab: 279
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '10'
+  serial: '7516 (15)'
+  label: 'SM-p'
+  image: microcat.png
+  depth: -562
+  hab: 268
+- position: '11'
+  serial: '15571'
+  label: 'TR1050'
+  image: rbrsolo.png
+  filename: 
+  depth: -572
+  hab: 258
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '12'
+  serial: '15572'
+  label: 'TR1050'
+  image: rbrsolo.png
+  filename: 
+  depth: -582
+  hab: 248
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '13'
+  serial: '15573'
+  label: 'TR1050'
+  image: rbrsolo.png
+  filename: 
+  depth: -592
+  hab: 238
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '14'
+  serial: '15574'
+  label: 'TR1050'
+  image: rbrsolo.png
+  filename: 
+  depth: -602
+  hab: 228
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '15'
+  serial: '240255'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -613
+  hab: 217
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '16'
+  serial: '240256'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -623
+  hab: 207
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '17'
+  serial: '240257'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -633
+  hab: 197
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '18'
+  serial: '240258'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -643
+  hab: 187
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '19'
+  serial: '240259'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -654
+  hab: 176
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '20'
+  serial: '240260'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -664
+  hab: 166
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '21'
+  serial: '240261'
+  label: 'Thermistor'
+  image: rbrsolo.png
+  filename: 
+  depth: -674
+  hab: 156
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '21'
+  serial: '240262'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -684
+  hab: 146
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '22'
+  serial: '26271 (60)'
+  label: 'SMP-p'
+  image: microcat.png
+  instrument: sbe37
+  file_type: 'sbe-hex'
+  filename: 
+  depth: -695
+  hab: 135
+- position: '23'
+  serial: '240264'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -705
+  hab: 125
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '24'
+  serial: '240265'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -715
+  hab: 115
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '25'
+  serial: '240266'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -726
+  hab: 104
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '26'
+  serial: '101649'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -736
+  hab: 94
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '27'
+  serial: '26272 (60)'
+  label: 'SMP-p'
+  image: microcat.png
+  filename: SBE37SMP-RS232_03726202_2026_04_04.hex
+  depth: -746
+  hab: 84
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '28'
+  serial: '101647'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -757
+  hab: 73
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '29'
+  serial: '101650'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -767
+  hab: 63
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '30'
+  serial: '101646'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -777
+  hab: 53
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '31'
+  serial: '101645'
+  label: 'soloT'
+  image: rbrsolo.png
+  filename: 
+  depth: -787
+  hab: 43
+  instrument: rbr
+  file_type: rbr-rsk
+- position: '32'
+  serial: '8546'
+  label: 'Aquadopp'
+  filename: 
+  depth: -798
+  hab: 32
+  image: aquadopp_beam_up.png
+  instrument: nortek
+  file_type: nortek-asc
+- position: '33'
+  serial: '26274 (60)'
+  label: 'SMP-p'
+  filename: 
+  image: microcat.png
+  depth: -799
+  hab: 31
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '34'
+  serial: '0000'
+  label: 'Turbidity'
+  image: rbr_turbidity.png
+  depth: -800
+  hab: 30
+- position: '35'
+  serial: 'n/a'
+  label: '2 glass'
+  image: glass_sphere.png
+  repeat: 2
+  depth: -812
+  hab: 18
+- position: '36'
+  serial: 'n/a'
+  label: '3 glass'
+  image: glass_sphere.png
+  repeat: 3
+  depth: -815
+  hab: 15
+- position: '37'
+  serial: '749, 678'
+  label: 'Releases'
+  image: release_pair.png
+  depth: -822
+  hab: 8
+- position: '38'
+  serial: '932kg' # prepared dry, prepared wet is 810kg, prepared safe wet is 435kg
+  anchor_dry: 932
+  anchor_wet: 810
+  anchor_safe_wet: 435
+  label: 'Anchor'
+  image: anchor_wheel.png
+  depth: -830
+  hab: 0

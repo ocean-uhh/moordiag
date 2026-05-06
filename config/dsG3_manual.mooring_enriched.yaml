@@ -101,7 +101,7 @@ inline:
 - position: '1'
   label: Recovery float + beacon
   hardware_type: float
-  serial: R01-023
+  serial: R01-024
   category: hardware
   component_id: 17
   length: 2.0

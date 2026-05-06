@@ -1,107 +1,107 @@
-name: dsG3 
+name: dsG3
 year: 2026
-waterdepth: 
+waterdepth: null
 cruise: MSM142
 ship: MS Merian
 deployment_time: '2026-05-06T00:00:00'
 recovery_time: '2026-07-31T00:00:00'
-latitude: 
-longitude: 
+latitude: null
+longitude: null
 clamp:
-- position: '1'
-  serial: '5367 (60)'
+- serial: 5367 (60)
   label: SM-p
   image: microcat.png
   hab: 716
   instrument: sbe37
-- position: '4'
-  serial: '400115* (120)'
+  clamp_id: '1'
+- serial: 400115* (120)
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 566.5
-- position: '5'
-  serial: '25586 (15)'
+  clamp_id: '4'
+- serial: 25586 (15)
   label: SM
   image: microcat.png
   hab: 565.5
-- position: '5'
-  serial: '400123* (120)'
+  clamp_id: '5'
+- serial: 400123* (120)
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 413.3
   instrument: nortek
   file_type: TBD
-- position: '6'
-  serial: '7507 (15)'
+  clamp_id: '5'
+- serial: 7507 (15)
   label: SM-p
   image: microcat.png
   hab: 412.3
   instrument: sbe37
-- position: '7'
-  serial: '400118* (120)'
+  clamp_id: '6'
+- serial: 400118* (120)
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 317.2
   instrument: nortek
-- position: '8'
-  serial: '2941 (60)'
+  clamp_id: '7'
+- serial: 2941 (60)
   label: SM
   image: microcat.png
   hab: 316.2
   instrument: sbe37
-- position: '9'
-  serial: '400125* (120)'
+  clamp_id: '8'
+- serial: 400125* (120)
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 216.2
   instrument: nortek
-- position: '10'
-  serial: '3026 (60)'
+  clamp_id: '9'
+- serial: 3026 (60)
   label: SM-p*
   image: microcat.png
   hab: 215.7
   instrument: sbe37
-- position: '11'
-  serial: '9920* (120)'
+  clamp_id: '10'
+- serial: 9920* (120)
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 125
   instrument: nortek
-- position: '12'
-  serial: '2942 (60)'
+  clamp_id: '11'
+- serial: 2942 (60)
   label: Microcat
   image: microcat.png
   hab: 124.5
   instrument: sbe37
-- position: '13'
-  serial: '14284 (120)'
+  clamp_id: '12'
+- serial: 14284 (120)
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 76.5
   instrument: nortek
-- position: '14'
-  serial: '26202 (30)'
+  clamp_id: '13'
+- serial: 26202 (30)
   label: SMP-p
   image: microcat.png
   hab: 76
   instrument: sbe37
-- position: '15'
-  serial: '14321 (120)'
+  clamp_id: '14'
+- serial: 14321 (120)
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 26.5
   instrument: nortek
-- position: '16'
-  serial: '26269 (30)'
+  clamp_id: '15'
+- serial: 26269 (30)
   label: SMP-p
   image: microcat.png
   hab: 26
   instrument: sbe37
+  clamp_id: '16'
 inline:
 - position: '1'
   label: Recovery float + beacon
   hardware_type: float
-  serial: 'R01-023'
+  serial: R01-024
   category: hardware
   component_id: 17
   length: 2.0
@@ -128,7 +128,7 @@ inline:
   length: 0.15
   image: soft_shackle.png
 - position: '5'
-  label: dyneema 8mm 
+  label: dyneema 8mm
   hardware_type: rope
   category: hardware
   component_id: 11
@@ -202,7 +202,7 @@ inline:
   hardware_type: rope
   category: hardware
   component_id: 11
-  length: 203 # 200
+  length: 203
 - position: '16'
   label: soft shackle
   hardware_type: shackle
@@ -258,7 +258,7 @@ inline:
   hardware_type: rope
   category: hardware
   component_id: 11
-  length: 96 # 100
+  length: 96
 - position: '24'
   label: soft shackle
   hardware_type: shackle
@@ -271,7 +271,7 @@ inline:
   hardware_type: rope
   category: hardware
   component_id: 11
-  length: 191 # 200
+  length: 191
 - position: '26'
   label: soft shackle
   hardware_type: shackle
@@ -327,7 +327,7 @@ inline:
   hardware_type: rope
   category: hardware
   component_id: 11
-  length: 48 # 50
+  length: 48
 - position: '34'
   label: soft shackle
   hardware_type: shackle
@@ -340,7 +340,7 @@ inline:
   hardware_type: rope
   category: hardware
   component_id: 11
-  length: 97 # 100
+  length: 97
 - position: '36'
   label: soft shackle
   hardware_type: shackle
@@ -441,7 +441,7 @@ inline:
   image: shackle_down.png
 - position: '53'
   label: Anchor
-  serial: '914kg'  # prepared dry. prepared wet is 794kg, safe is 442kg
+  serial: 914kg
   anchor_dry: 914
   anchor_wet: 794
   anchor_safe_wet: 442

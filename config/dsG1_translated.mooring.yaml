@@ -8,8 +8,7 @@ recovery_time: '2026-12-31T00:00:00'
 latitude: 65.0
 longitude: -30.0
 clamp:
-- position: '1'
-  serial: '0000'
+- serial: '0000'
   label: Aquadopp
   image: aquadopp_beam_up.png
   filename: ''
@@ -17,8 +16,8 @@ clamp:
   hab: 430.0
   instrument: nortek
   file_type: TBD
-- position: '2'
-  serial: '0000'
+  clamp_id: '1'
+- serial: '0000'
   label: Microcat
   image: microcat.png
   filename: ''
@@ -26,8 +25,8 @@ clamp:
   hab: 429.0
   instrument: sbe37
   file_type: TBD
-- position: '3'
-  serial: '0000'
+  clamp_id: '2'
+- serial: '0000'
   label: Aquadopp
   image: aquadopp_beam_up.png
   filename: ''
@@ -35,8 +34,8 @@ clamp:
   hab: 280.0
   instrument: nortek
   file_type: TBD
-- position: '4'
-  serial: '0000'
+  clamp_id: '3'
+- serial: '0000'
   label: Microcat
   image: microcat.png
   filename: ''
@@ -44,8 +43,8 @@ clamp:
   hab: 279.0
   instrument: sbe37
   file_type: TBD
-- position: '5'
-  serial: '0000'
+  clamp_id: '4'
+- serial: '0000'
   label: Aquadopp
   image: aquadopp_beam_up.png
   filename: ''
@@ -53,8 +52,8 @@ clamp:
   hab: 130.0
   instrument: nortek
   file_type: TBD
-- position: '6'
-  serial: '0000'
+  clamp_id: '5'
+- serial: '0000'
   label: Microcat
   image: microcat.png
   filename: ''
@@ -62,8 +61,8 @@ clamp:
   hab: 129.0
   instrument: sbe37
   file_type: TBD
-- position: '7'
-  serial: '0000'
+  clamp_id: '6'
+- serial: '0000'
   label: Aquadopp
   image: aquadopp_beam_up.png
   filename: ''
@@ -71,8 +70,8 @@ clamp:
   hab: 80.0
   instrument: nortek
   file_type: TBD
-- position: '8'
-  serial: '0000'
+  clamp_id: '7'
+- serial: '0000'
   label: Microcat
   image: microcat.png
   filename: ''
@@ -80,8 +79,8 @@ clamp:
   hab: 79.0
   instrument: sbe37
   file_type: TBD
-- position: '9'
-  serial: '0000'
+  clamp_id: '8'
+- serial: '0000'
   label: Aquadopp
   image: aquadopp_beam_up.png
   filename: ''
@@ -89,8 +88,8 @@ clamp:
   hab: 30.0
   instrument: nortek
   file_type: TBD
-- position: '10'
-  serial: '0000'
+  clamp_id: '9'
+- serial: '0000'
   label: Microcat
   image: microcat.png
   filename: ''
@@ -98,6 +97,7 @@ clamp:
   hab: 29.0
   instrument: sbe37
   file_type: TBD
+  clamp_id: '10'
 inline:
 - position: '1'
   label: Recovery float + pole

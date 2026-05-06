@@ -8,178 +8,178 @@ recovery_time: '2026-07-31T00:00:00'
 latitude: 
 longitude: 
 clamp:
-- position: '1'
+- clamp_id: '1'
   serial: '7512 (15)'
   label: SM-p
   image: microcat.png
   hab: 722
   instrument: sbe37
-- position: '2'
+- clamp_id: '2'
   serial: '16648 (120)'
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 572.8
-- position: '3'
+- clamp_id: '3'
   serial: '7514 (15)'
   label: SM-p
   image: microcat.png
   hab: 571.8
-- position: '4'
+- clamp_id: '4'
   serial: '7515 (15)'
   label: SM-p
   image: microcat.png
   hab: 420.1
-- position: '5'
+- clamp_id: '5'
   serial: '26201 (30)'
   label: SMP-p
   image: microcat.png
   hab: 320
-- position: '6'
+- clamp_id: '6'
   serial: '15581 (3)'
   label: TR1050
   image: rbrsolo.png
   hab: 300
-- position: '7'
+- clamp_id: '7'
   serial: '15580 (3)'
   label: TR1050
   image: rbrsolo.png
   hab: 290
-- position: '8'
+- clamp_id: '8'
   serial: '15579 (3)'
   label: TR1050
   image: rbrsolo.png
   hab: 280
-- position: '9'
+- clamp_id: '9'
   serial: '15578 (3)'
   label: TR1050
   image: rbrsolo.png
   hab: 270
-- position: '10'
+- clamp_id: '10'
   serial: '13890 (3)'
   label: TR1050
   image: rbrsolo.png
   hab: 260
-- position: '11'
+- clamp_id: '11'
   serial: '15575 (3)'
   label: TR1050
   image: rbrsolo.png
   hab: 250
-- position: '12'
+- clamp_id: '12'
   serial: '15576 (3)'
   label: TR1050
   image: rbrsolo.png
   hab: 240
-- position: '13'
+- clamp_id: '13'
   serial: '15577 (3)'
   label: TR1050
   image: rbrsolo.png
   hab: 230
-- position: '14'
+- clamp_id: '14'
   serial: '14626 (30)'
   label: SMP-p
   image: microcat.png
   hab: 220
-- position: '15'
+- clamp_id: '15'
   serial: '240254 (1)'
   label: Thermistor
   image: rbrsolo.png
   hab: 209.5
-- position: '16'
+- clamp_id: '16'
   serial: '240252 (1)'
   label: Thermistor
   image: rbrsolo.png
   hab: 199.5
-- position: '17'
+- clamp_id: '17'
   serial: '240251 (1)'
   label: Thermistor
   image: rbrsolo.png
   hab: 189.5
-- position: '18'
+- clamp_id: '18'
   serial: '240249 (1)'
   label: Thermistor
   image: rbrsolo.png
   hab: 179.5
-- position: '22'
+- clamp_id: '22'
   serial: '240248 (1)'
   label: Thermistor
   image: rbrsolo.png
   hab: 169.5
-- position: '23'
+- clamp_id: '23'
   serial: '240247 (1)'
   label: Thermistor
   image: rbrsolo.png
   hab: 159.5
-- position: '24'
+- clamp_id: '24'
   serial: '240246 (1)'
   label: Thermistor
   image: rbrsolo.png
   hab: 149.5
-- position: '25'
+- clamp_id: '25'
   serial: '240245 (1)'
   label: Thermistor
   image: rbrsolo.png
   hab: 139.5
-- position: '26'
+- clamp_id: '26'
   serial: '7511 (15)'
   label: SM-p
   image: microcat.png
   hab: 129.5
-- position: '27'
+- clamp_id: '27'
   serial: '240244 (1)'
   label: Thermistor
   image: rbrsolo.png
   hab: 119.5
-- position: '28'
+- clamp_id: '28'
   serial: '240237 (1)'
   label: soloT
   image: rbrsolo.png
   hab: 109.5
-- position: '29'
+- clamp_id: '29'
   serial: '101652 (2)'
   label: soloT
   image: rbrsolo.png
   hab: 99.5
-- position: '30'
+- clamp_id: '30'
   serial: '101654 (2)'
   label: soloT
   image: rbrsolo.png
   hab: 89.5
-- position: '31'
+- clamp_id: '31'
   serial: '26268 (30)'
   label: SMP-p
   image: microcat.png
   hab: 79.5
-- position: '32'
+- clamp_id: '32'
   serial: '101651 (2)'
   label: soloT
   image: rbrsolo.png
   hab: 69.5
-- position: '33'
+- clamp_id: '33'
   serial: '101653 (2)'
   label: soloT
   image: rbrsolo.png
   hab: 59.5
-- position: '34'
+- clamp_id: '34'
   serial: '101655 (2)'
   label: soloT
   image: rbrsolo.png
   hab: 49.5
-- position: '35'
+- clamp_id: '35'
   serial: '101657 (2)'
   label: soloT
   image: rbrsolo.png
   hab: 39.5
-- position: '36'
+- clamp_id: '36'
   serial: '400107* (120)'
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 31.5
-- position: '37'
+- clamp_id: '37'
   serial: '15175 (30)'
   label: SMP-p
   image: microcat.png
   hab: 30.5
-- position: '38'
+- clamp_id: '38'
   serial: '241618'
   label: Turbidity
   image: rbr_turbidity.png
@@ -275,39 +275,45 @@ inline:
   image: ADCP_float_down.png
   length: 1.6 # correct?
 - position: '15'
+  label: Dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 2
+- position: '16'
   label: soft shackle
   hardware_type: shackle
   category: hardware
   component_id: 12
   length: 0.15
   image: soft_shackle.png
-- position: '16'
+- position: '17'
   label: Dyneema 8mm  
   hardware_type: rope
   category: hardware
   component_id: 11
   length: 50
-- position: '17'
+- position: '18'
   label: soft shackle
   hardware_type: shackle
   category: hardware
   component_id: 12
   length: 0.15
   image: soft_shackle.png
-- position: '18'
+- position: '19'
   label: Dyneema* 8mm
   hardware_type: rope
   category: hardware
   component_id: 11
   length: 198
-- position: '21'
+- position: '20'
   label: soft shackle
   hardware_type: shackle
   category: hardware
   component_id: 12
   length: 0.15
   image: soft_shackle.png
-- position: '31'
+- position: '30'
   label: Dyneema 8mm 
   hardware_type: rope
   category: hardware
@@ -339,6 +345,7 @@ inline:
   repeat: 5
   hardware_type: chain
   category: hardware
+  image: glass_sphere.png
   component_id: 19
   length: 3.55
 - position: '57'

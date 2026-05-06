@@ -23,6 +23,7 @@ python generate_hardware_diagram.py config/dsG3_manual.mooring.yaml --use-hab
 #python generate_hardware_diagram.py config/dsK1_translated.mooring.yaml --use-depth
 #python generate_hardware_diagram.py config/dsK2_translated.mooring.yaml --use-depth
 #python generate_hardware_diagram.py config/dsK3_translated.mooring.yaml --use-depth
+python generate_hardware_diagram_unlimited.py config/dsG2_manual.mooring_enriched.yaml --use-hab
 
 echo ""
 echo "=== Generating Hardware Diagrams with Enriched YAML ==="

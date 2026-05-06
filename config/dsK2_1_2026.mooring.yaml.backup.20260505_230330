@@ -1,0 +1,147 @@
+name: dsK2_1_2026
+year: 2026
+waterdepth: 900
+cruise: msm142
+ship: Merian
+deployment_time: '2026-05-05T00:00:00'
+recovery_time: '2026-04-05T00:00:00'
+deployment_latitude:  
+latitude: 65 33.411 N
+deployment_longitude:  
+longitude: 29 20.960 W
+elements:
+- position: '1'
+  serial: 'n/a'
+  label: '  line'
+  image: top_rope.png
+  depth: -225
+  hab: 705
+- position: '2'
+  serial: '16975, R01-025'
+  label: 'WH75+beacon'
+  image: ADCP_float_down.png
+  filename: 
+  depth: -225
+  hab: 705
+  instrument: ADCP
+  file_type: sbe-hex
+- position: '3'
+  serial: '7518 (15)'
+  label: 'SM-p'
+  image: microcat.png
+  filename: 
+  depth: -283
+  hab: 647
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '4'
+  serial: '7509 (15)'
+  label: 'SM-p'
+  image: microcat.png
+  filename: 
+  depth: -434
+  hab: 496
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '5'
+  serial: 'n/a'
+  label: '3 glass'
+  image: glass_sphere.png
+  repeat: 3
+  depth: -476
+  hab: 454
+- position: '6'
+  serial: '4051 (60)'
+  label: 'SM-p'
+  image: microcat.png
+  filename: 
+  depth: -586
+  hab: 344
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '7'
+  serial: '7517 (15)'
+  label: 'SM-p'
+  image: microcat.png
+  filename: 
+  depth: -686
+  hab: 244
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '8'
+  serial: 'n/a'
+  label: '2 glass'
+  repeat: 2
+  image: glass_sphere.png
+  filename: 
+  depth: -775
+  hab: 155
+- position: '9'
+  serial: '3529 (30)'
+  label: 'SM'
+  image: microcat.png
+  filename: 
+  depth: -818
+  hab: 112
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '10'
+  serial: '15203 (60)'
+  label: 'SMP-p'
+  image: microcat.png
+  filename: 
+  depth: -849
+  hab: 81
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '11'
+  serial: '9994'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  filename: 
+  depth: -900
+  hab: 30
+- position: '11'
+  serial: '26275 (60)'
+  label: 'SMP-p'
+  filename:  
+  image: microcat.png
+  depth: -901
+  hab: 29
+  instrument: sbe37
+  file_type: sbe-hex
+- position: '12'
+  serial: '0000'
+  label: 'Turbidity'
+  image: rbr_turbidity.png
+  depth: -902
+  hab: 28
+- position: '13'
+  serial: 'n/a'
+  label: '2 glass'
+  image: glass_sphere.png
+  repeat: 2
+  depth: -911
+  hab: 19
+- position: '14'
+  serial: 'n/a'
+  label: '3 glass'
+  image: glass_sphere.png
+  repeat: 3
+  depth: -914
+  hab: 16
+- position: '15'
+  serial: '815, 207'
+  label: 'Releases'
+  image: release_pair.png
+  depth: -920
+  hab: 10
+- position: '16'
+  serial: '954kg' #prepared weight dry, wet is 829kg, safe is 502kg
+  anchor_dry: 954
+  anchor_wet: 829
+  anchor_safe_wet: 502
+  label: 'Anchor'
+  image: anchor_wheel.png
+  depth: -930
+  hab: 0

@@ -178,9 +178,12 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
         if hardware_type == 'rope':
             # Skip rope elements - no left-side labels for ropes
             continue
-        elif hardware_type in ['flotation', 'chain', 'shackle', 'link', 'release', 'anchor_weight', 'unknown'] or element_type == 'inline':
+        
+        # Process both clamp instruments and hardware elements for HAB labeling
+        if element.get('category') == 'clamp' or hardware_type in ['flotation', 'chain', 'shackle', 'link', 'release', 'anchor_weight', 'unknown'] or element_type == 'inline':
             # Hardware elements grouped by cumulative height/depth
             cumulative_height = element.get('cumulative_height', 0)
+            
             
             # Glass elements processed here
             
@@ -193,7 +196,6 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
                     rounded_hab = round(element['hab_bottom'])
                     depth_text = f"{rounded_hab}m"
                     group_key = f"hab_{rounded_hab}"
-                    pass  # Using hab_bottom for HAB labeling
                 elif 'hab' in element and element['hab'] is not None:
                     # Use the original HAB value directly from the element (for clamp instruments)
                     rounded_hab = round(element['hab'])
@@ -294,7 +296,8 @@ def add_continuation_indicator(ax, layout, subplot_type):
 
 
 def place_images(ax, layout, image_metadata, config=None):
-    """Place PNG images at calculated positions using imshow with exact extent"""
+    """Place element images with continuous y-positioning for rope instruments"""
+    current_plot_y = 0.0  # Track current y-position for continuous rope positioning
     for item in layout['elements']:
         element = item['element']
         img_file = element.get('image')
@@ -348,11 +351,21 @@ def place_images(ax, layout, image_metadata, config=None):
                 
                 ax.plot([center_x, center_x], [bottom, top], 'k-', linewidth=1.5, zorder=1)
                 
-                # Draw instruments on this rope if any
-                draw_instruments_on_rope(ax, element, item, image_metadata, config)
+                # Update current plot position
+                element_bottom = item['y'] - item.get('height_inches', 0) / 2
+                element_top = item['y'] + item.get('height_inches', 0) / 2
+                current_plot_y = max(current_plot_y, element_top)
+                
+                print(f"  DEBUG ROPE-START: After {element.get('label', 'Unknown')} at y={item['y']:.2f}\", current_plot_y={current_plot_y:.2f}\"")
+                
+                # Draw instruments on this rope if any, continuing from current position
+                final_y = draw_instruments_on_rope(ax, element, item, image_metadata, config, current_plot_y)
+                if final_y is not None:
+                    current_plot_y = final_y
+                    print(f"  DEBUG ROPE-END: After rope instruments, current_plot_y={current_plot_y:.2f}\"")
 
 
-def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config=None):
+def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config=None, current_plot_y=None):
     """Draw instruments positioned on an extended rope section"""
     # Find instruments associated with this rope
     rope_associations = rope_element.get('rope_associations', [])
@@ -389,10 +402,7 @@ def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config
     rope_length = float(rope_element.get('length', 0))
     rope_end_hab = rope_element.get('hab_top', rope_start_hab + rope_length)
     
-    # Position instruments along the rope height using proper spacing
-    # Start from bottom + bottom padding to leave space at the bottom
-    bottom_padding = 0.4  # Should match the padding in get_hardware_plot_height
-    current_y = rope_bottom + bottom_padding
+    # Position instruments based on their HAB position relative to the rope
     scale_factor = 0.008  # From config
     image_dpi = 3.0
     
@@ -400,38 +410,32 @@ def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config
     instrument_positions = []
     
     for i, instrument in enumerate(associated_instruments):
-        # Get instrument image dimensions
+        # Position instrument based on its HAB position within the rope range
+        instrument_hab = instrument.get('hab', 0)
+        
+        # Calculate relative position within rope (0.0 = bottom, 1.0 = top)
+        if rope_end_hab > rope_start_hab:
+            hab_fraction = (instrument_hab - rope_start_hab) / (rope_end_hab - rope_start_hab)
+        else:
+            hab_fraction = 0.0
+        
+        # Position within the rope height, with some padding
+        padding = 0.1  # 0.1" padding from rope edges
+        available_height = rope_height - 2 * padding
+        instrument_y = rope_bottom + padding + (hab_fraction * available_height)
+        
+        # Get instrument image dimensions for proper centering
         img_file = instrument.get('image')
         if img_file and img_file in image_metadata:
             height_px = image_metadata[img_file]['height']
             inst_height = (height_px * scale_factor) / image_dpi
+            # Center the instrument image at the calculated position
+            instrument_y += inst_height / 2
         else:
             inst_height = 0.1
         
-        # Add spacing before this instrument (except for first one)
-        if i > 0:
-            # Calculate spacing based on HAB difference
-            prev_instrument = associated_instruments[i-1]
-            hab_diff = abs(instrument.get('hab', 0) - prev_instrument.get('hab', 0))
-            
-            # Use same spacing logic as in calculate_instrument_stack_height
-            if hab_diff <= 5:  # INSTRUMENT_CLOSE_THRESHOLD_M
-                spacing_px = 50  # INSTRUMENT_CLOSE_SPACING_PX
-            else:
-                spacing_px = 200  # INSTRUMENT_SPACING_PX
-                
-            spacing_inches = (spacing_px * scale_factor) / image_dpi
-            current_y += spacing_inches
-        
-        # Position instrument at current_y + half its height to center it
-        instrument_y = current_y + inst_height / 2
-        
-        # DEBUG: Show if instrument is positioned outside reasonable bounds
-        if instrument_y > 12.0:
-            print(f"WARNING - {instrument.get('label', 'Unknown')} at y={instrument_y:.2f} is beyond normal plot bounds")
-        
-        # Move current_y up by the instrument height for next iteration
-        current_y += inst_height
+        # DEBUG: Show instrument positioning relative to rope
+        print(f"  DEBUG ROPE: HAB {instrument_hab:6.1f}m -> y={instrument_y:6.2f}\" : {instrument.get('label', 'Unknown')} (hab_fraction: {hab_fraction:.3f})")
         
         # Get instrument image
         img_file = instrument.get('image')
@@ -501,10 +505,19 @@ def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config
                     'y_pos': instrument_y,
                     'x_pos': instrument_x
                 })
+                
+                print(f"  DEBUG ROPE: HAB {instrument_hab:6.1f}m -> y={instrument_y:6.2f}\" : {instrument.get('label', 'Unknown')} (on rope)")
     
     # Add rope distance markers in blue
     if instrument_positions:
         add_rope_distance_markers(ax, instrument_positions, rope_start_hab, rope_end_hab, rope_center_x)
+    
+    # Return the top position of the highest instrument for continuous positioning
+    if instrument_positions:
+        max_y = max(pos['y_pos'] for pos in instrument_positions)  # Get highest y position
+        return max_y + 0.15  # Add small spacing after the top instrument
+    else:
+        return None
 
 
 def add_rope_distance_markers(ax, instrument_positions, rope_start_hab, rope_end_hab, rope_center_x):

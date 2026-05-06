@@ -1,0 +1,137 @@
+name: dsG1_1_2026
+year: 2026
+waterdepth: 700
+cruise: msm142
+ship: Merian
+deployment_time: '2026-05-05T00:00:00'
+recovery_time: '2026-04-05T00:00:00'
+deployment_latitude:  65.58376
+latitude: 65 35.679 N
+deployment_longitude:   -29.46328
+longitude: 29 28.008 W
+elements:
+- position: '1'
+  serial: 'M09-004'
+  label: 'Beacon'
+  image: top_float.png
+  depth: -200
+  hab: 500
+- position: '2'
+  serial: 'n/a'
+  label: '3 glass'
+  repeat: 3
+  image: glass_sphere.png
+  filename: 
+  depth: -220
+  hab: 480
+- position: '3'
+  serial: '9415'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  filename: 
+  depth: -260
+  hab: 440
+  instrument: nortek
+  file_type: nortek-asc
+- position: '4'
+  serial: '4049 (60)'
+  label: 'SM-p'
+  image: microcat.png
+  depth: -261
+  hab: 439
+- position: '5'
+  serial: '13560*'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  depth: -410
+  hab: 290
+  instrument: nortek
+  file_type: nortek-asc
+- position: '6'
+  serial: '4295 (60)'
+  label: 'SM-p*'
+  image: microcat.png
+  depth: -411
+  hab: 289
+- position: '7'
+  serial: 'n/a'
+  label: '3 glass'
+  repeat: 3
+  image: glass_sphere.png
+  depth: -510
+  hab: 190
+- position: '8'
+  serial: '9445'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  filename: 
+  depth: -560
+  hab: 140
+  instrument: nortek
+  file_type: nortek-asc
+- position: '9'
+  serial: '15202 (60)'
+  label: 'SMP-p'
+  image: microcat.png
+  depth: -561
+  hab: 139
+- position: '10'
+  serial: '9447'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  filename: 
+  depth: -615
+  hab: 85
+  instrument: nortek
+  file_type: nortek-asc
+- position: '11'
+  serial: '26270 (60)'
+  label: 'SMP-p'
+  image: microcat.png
+  depth: -616
+  hab: 84
+- position: '12'
+  serial: '9449'
+  label: 'Aquadopp'
+  image: aquadopp_beam_up.png
+  filename: 
+  depth: -670
+  hab: 30
+  instrument: nortek
+  file_type: nortek-asc
+- position: '13'
+  serial: '16385 (60)'
+  label: 'SMP-p'
+  image: microcat.png
+  depth: -671
+  hab: 29
+- position: '14'
+  serial: 'n/a'
+  label: '2 glass'
+  repeat: 2
+  image: glass_sphere.png
+  depth: -680
+  hab: 20
+- position: '15'
+  serial: 'n/a'
+  label: '3 glass'
+  repeat: 3
+  image: glass_sphere.png
+  depth: -684.9
+  hab: 15.1
+- position: '16'
+  serial: '100425, 100430'
+  label: 'Releases'
+  image: release_pair.png
+  depth: -690
+  hab: 10
+- position: '17'
+  serial: '730kg' # dry weight kg as prepared-->wet is 634 kg
+  anchor_dry: 730
+  anchor_wet: 634
+  anchor_safe_wet: 361
+  label: 'Anchor'
+  image: anchor_wheel.png
+  depth: -700
+  hab: 0
+

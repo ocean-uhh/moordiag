@@ -8,8 +8,7 @@ recovery_time: '2026-12-31T00:00:00'
 latitude: 65.0
 longitude: -30.0
 clamp:
-- position: '1'
-  serial: '0000'
+- serial: '0000'
   label: Microcat
   image: microcat.png
   filename: ''
@@ -17,8 +16,8 @@ clamp:
   hab: 430.0
   instrument: sbe37
   file_type: TBD
-- position: '2'
-  serial: '0000'
+  clamp_id: '1'
+- serial: '0000'
   label: Microcat
   image: microcat.png
   filename: ''
@@ -26,8 +25,8 @@ clamp:
   hab: 10.5
   instrument: sbe37
   file_type: TBD
-- position: '3'
-  serial: '0000'
+  clamp_id: '2'
+- serial: '0000'
   label: Microcat
   image: microcat.png
   filename: ''
@@ -35,8 +34,8 @@ clamp:
   hab: 10.0
   instrument: sbe37
   file_type: TBD
-- position: '4'
-  serial: '0000'
+  clamp_id: '3'
+- serial: '0000'
   label: Microcat
   image: microcat.png
   filename: ''
@@ -44,8 +43,8 @@ clamp:
   hab: 7.9
   instrument: sbe37
   file_type: TBD
-- position: '5'
-  serial: '0000'
+  clamp_id: '4'
+- serial: '0000'
   label: Microcat
   image: microcat.png
   filename: ''
@@ -53,8 +52,8 @@ clamp:
   hab: 7.4
   instrument: sbe37
   file_type: TBD
-- position: '6'
-  serial: '0000'
+  clamp_id: '5'
+- serial: '0000'
   label: Aquadopp
   image: aquadopp_beam_up.png
   filename: ''
@@ -62,8 +61,8 @@ clamp:
   hab: -100.0
   instrument: nortek
   file_type: TBD
-- position: '7'
-  serial: '0000'
+  clamp_id: '6'
+- serial: '0000'
   label: Microcat
   image: microcat.png
   filename: ''
@@ -71,6 +70,7 @@ clamp:
   hab: -101.0
   instrument: sbe37
   file_type: TBD
+  clamp_id: '7'
 inline:
 - position: '1'
   label: Floating rope 10m 0
