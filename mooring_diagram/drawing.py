@@ -402,40 +402,55 @@ def draw_instruments_on_rope(ax, rope_element, rope_item, image_metadata, config
     rope_length = float(rope_element.get('length', 0))
     rope_end_hab = rope_element.get('hab_top', rope_start_hab + rope_length)
     
-    # Position instruments based on their HAB position relative to the rope
+    # Position instruments using pixel-based spacing while maintaining HAB order
     scale_factor = 0.008  # From config
     image_dpi = 3.0
+    
+    # Spacing constants (from your config)
+    INSTRUMENT_SPACING_PX = 100        # Normal spacing between instruments
+    INSTRUMENT_CLOSE_SPACING_PX = 25   # Spacing for closely spaced instruments  
+    INSTRUMENT_CLOSE_THRESHOLD_M = 5   # HAB threshold for "close" instruments
     
     # Store instrument positions for distance markers
     instrument_positions = []
     
+    # Start positioning from bottom of rope with padding
+    padding = 0.1  # 0.1" padding from rope edges
+    current_y = rope_bottom + padding
+    
     for i, instrument in enumerate(associated_instruments):
-        # Position instrument based on its HAB position within the rope range
         instrument_hab = instrument.get('hab', 0)
         
-        # Calculate relative position within rope (0.0 = bottom, 1.0 = top)
-        if rope_end_hab > rope_start_hab:
-            hab_fraction = (instrument_hab - rope_start_hab) / (rope_end_hab - rope_start_hab)
-        else:
-            hab_fraction = 0.0
-        
-        # Position within the rope height, with some padding
-        padding = 0.1  # 0.1" padding from rope edges
-        available_height = rope_height - 2 * padding
-        instrument_y = rope_bottom + padding + (hab_fraction * available_height)
-        
-        # Get instrument image dimensions for proper centering
+        # Get instrument image dimensions
         img_file = instrument.get('image')
         if img_file and img_file in image_metadata:
             height_px = image_metadata[img_file]['height']
             inst_height = (height_px * scale_factor) / image_dpi
-            # Center the instrument image at the calculated position
-            instrument_y += inst_height / 2
         else:
             inst_height = 0.1
         
-        # DEBUG: Show instrument positioning relative to rope
-        print(f"  DEBUG ROPE: HAB {instrument_hab:6.1f}m -> y={instrument_y:6.2f}\" : {instrument.get('label', 'Unknown')} (hab_fraction: {hab_fraction:.3f})")
+        # Add spacing before this instrument (except for first one)
+        if i > 0:
+            prev_instrument = associated_instruments[i-1]
+            hab_diff = abs(instrument_hab - prev_instrument.get('hab', 0))
+            
+            # Use close spacing for instruments within threshold
+            if hab_diff <= INSTRUMENT_CLOSE_THRESHOLD_M:
+                spacing_px = INSTRUMENT_CLOSE_SPACING_PX
+            else:
+                spacing_px = INSTRUMENT_SPACING_PX
+                
+            spacing_inches = (spacing_px * scale_factor) / image_dpi
+            current_y += spacing_inches
+        
+        # Position instrument at current_y + half its height to center it
+        instrument_y = current_y + inst_height / 2
+        
+        # Move current_y up by the instrument height for next iteration
+        current_y += inst_height
+        
+        # DEBUG: Show instrument positioning
+        print(f"  DEBUG ROPE: HAB {instrument_hab:6.1f}m -> y={instrument_y:6.2f}\" : {instrument.get('label', 'Unknown')} (pixel-spaced)")
         
         # Get instrument image
         img_file = instrument.get('image')
