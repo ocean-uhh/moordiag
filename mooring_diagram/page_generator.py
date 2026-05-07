@@ -5,6 +5,8 @@ Page generation and layout functions for mooring diagram generator.
 
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+import os
+from datetime import datetime
 from .drawing import (
     draw_mooring_line, place_images, add_depth_labels, 
     add_element_labels, add_continuation_indicator, add_metadata_box
@@ -12,7 +14,7 @@ from .drawing import (
 from .tools import calculate_subplot_layout
 
 
-def generate_single_page(page_data, config, image_metadata, page_num, total_pages, output_dir, dpi=300, temp_file=False):
+def generate_single_page(page_data, config, image_metadata, page_num, total_pages, output_dir, dpi=300, temp_file=False, skip_metadata=False, debug_mode=False):
     """Generate a single page of the mooring diagram"""
     mooring_name = config.get('name', 'mooring')
     use_hab = config.get('USE_HAB', False)
@@ -24,8 +26,15 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
     Y_LIMIT_BOTTOM = config.get('Y_LIMIT_BOTTOM', -1.5)
     
     if temp_file:
-        output_path = f"{output_dir}/{mooring_name}_temp_measure.png"
-        title = "temp measurement"
+        if debug_mode:
+            output_path = f"{output_dir}/{mooring_name}_temp_measure.png"
+            title = "temp measurement"
+        else:
+            # In non-debug mode, use a temporary file that will be cleaned up
+            import tempfile
+            temp_fd, output_path = tempfile.mkstemp(suffix='.png', prefix='temp_measure_')
+            os.close(temp_fd)  # Close the file descriptor, we'll overwrite with matplotlib
+            title = "temp measurement"
     elif total_pages > 1:
         output_path = f"{output_dir}/{mooring_name}_page{page_num}.png"
         title = f'{mooring_name.replace("_", "-")} - page {page_num} of {total_pages}'
@@ -48,10 +57,10 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
     # left_title = f'{mooring_name.replace("_", "-")} (as planned)'
     # right_title = f'page {page_num}/{total_pages}'
     
-    # ax.text(0.1, Y_LIMIT_TOP + 0.5, left_title, fontsize=16, fontweight='bold', 
-    #         verticalalignment='bottom', horizontalalignment='left')
-    # ax.text(PAGE_WIDTH - 0.1, Y_LIMIT_TOP + 0.5, right_title, fontsize=16, fontweight='bold', 
-    #         verticalalignment='bottom', horizontalalignment='right')
+    # ax.text(0.1, Y_LIMIT_TOP - 0.5, left_title, fontsize=16, fontweight='bold', 
+    #         verticalalignment='top', horizontalalignment='left')
+    # ax.text(PAGE_WIDTH - 0.1, Y_LIMIT_TOP - 0.5, right_title, fontsize=16, fontweight='bold', 
+    #         verticalalignment='top', horizontalalignment='right')
     
     # Check if we have a single column layout (center it)
     has_left = len(page_data['left']) > 0
@@ -145,8 +154,12 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
         if page_num < total_pages:
             add_continuation_indicator(ax, center_layout, 'left')
     
-    # Add metadata box to all pages
-    add_metadata_box(ax, config)
+    # Add mooring backbone line (thin black line from anchor to top)
+    add_mooring_backbone_line(ax, center_layout)
+    
+    # Add metadata box to all pages (unless skipped)
+    if not skip_metadata:
+        add_metadata_box(ax, config)
     
     # Save diagram as PNG
     plt.savefig(output_path, dpi=dpi, bbox_inches='tight', 
@@ -160,5 +173,49 @@ def generate_single_page(page_data, config, image_metadata, page_num, total_page
     print(f"Page {page_num} saved to: {output_path}")
     print(f"Page {page_num} PDF saved to: {pdf_path}")
     return output_path
+
+
+def add_mooring_backbone_line(ax, layout):
+    """Add a thin black vertical line representing the mooring backbone from anchor to top."""
+    if not layout or 'elements' not in layout or not layout['elements']:
+        return
+    
+    # Find the y-range of all elements
+    elements = layout['elements']
+    y_positions = [elem['y'] for elem in elements if 'y' in elem]
+    
+    if not y_positions:
+        return
+    
+    # Get the full range from bottom (anchor) to top (surface)
+    min_y = min(y_positions)
+    max_y = max(y_positions)
+    
+    # Draw thin black line at center x position (typically around 3.25" for center column)
+    center_x = layout.get('center_x', 3.25)
+    
+    # Draw the backbone line behind all other elements
+    ax.plot([center_x, center_x], [min_y, max_y], 
+           color='black', linewidth=0.5, alpha=0.7, zorder=0)
+
+
+def add_timestamp(ax):
+    """Add a small timestamp in the lower right corner."""
+    # Get current timestamp
+    now = datetime.now()
+    timestamp_str = now.strftime("%Y-%m-%d %H:%M")
+    
+    # Get axis limits to position in lower right
+    xlim = ax.get_xlim()
+    ylim = ax.get_ylim()
+    
+    # Position timestamp in lower right with small offset
+    x_pos = xlim[1] - 0.1  # Slightly left of right edge
+    y_pos = ylim[0] + 0.1  # Slightly up from bottom edge
+    
+    # Add timestamp text
+    ax.text(x_pos, y_pos, timestamp_str, 
+           fontsize=6, ha='right', va='bottom', 
+           color='gray', alpha=0.8, zorder=100)
 
 

@@ -25,8 +25,8 @@ from mooring_diagram.page_generator import generate_single_page
 # === USER EDITABLE PARAMETERS ===
 # Image scaling and spacing for hardware diagrams
 SCALE_FACTOR = 0.008        # Image scaling factor
-SPACING_PX = 100           # Normal spacing between hardware components
-REPEAT_SPACING_PX = 30      # Spacing within repeat groups
+SPACING_PX = 90           # Normal spacing between hardware components
+REPEAT_SPACING_PX = 20      # Spacing within repeat groups
 CLAMP_OFFSET_PX = 80        # Horizontal offset for clamp instruments
 
 # Instrument spacing (reuse mooring diagram logic)
@@ -929,8 +929,8 @@ def generate_hardware_diagram(config_path, output_path=None, dpi=300, use_depth=
     clamp_elements = config.get('clamp', [])
     enriched_yaml_path = create_enriched_yaml(config_path, elements, clamp_elements, config)
     
-    # Update the YAML file with calculated calc_hab values
-    update_yaml_with_calc_hab(config_path, elements)
+    # Don't modify the original YAML file - keep it pristine
+    # update_yaml_with_calc_hab(config_path, elements)
     
     # Now load and use the enriched YAML for diagram generation
     enriched_config = load_mooring_config(enriched_yaml_path)
@@ -1005,7 +1005,10 @@ def generate_hardware_diagram(config_path, output_path=None, dpi=300, use_depth=
     
     # Generate single continuous page
     output_paths = []
-    mooring_name = enriched_config.get('name', 'hardware_mooring')
+    # Use config filename base instead of YAML name field for consistent naming
+    from pathlib import Path
+    config_base = Path(config_path).stem.replace('_manual.mooring', '')
+    mooring_name = config_base
     
     # Two-pass plotting: first measure, then plot with exact size
     print("First pass: measuring content bounds...")
@@ -1019,7 +1022,9 @@ def generate_hardware_diagram(config_path, output_path=None, dpi=300, use_depth=
         1,  # total_pages = 1
         output_dir, 
         dpi,
-        temp_file=True
+        temp_file=True,
+        skip_metadata=True,  # Skip metadata for measurement pass
+        debug_mode=False  # Don't keep temp measurement files by default
     )
     
     # Calculate content bounds from actual element positions
@@ -1030,6 +1035,13 @@ def generate_hardware_diagram(config_path, output_path=None, dpi=300, use_depth=
     
     print(f"Calculated content from element positions: {content_width:.2f}\" x {content_height:.2f}\"")
     print(f"Element y-range: {min_y:.2f}\" to {max_y:.2f}\"")
+    
+    # Clean up temp measurement file if it exists and is not a debug file
+    if temp_page_path and '_temp_measure' not in temp_page_path and os.path.exists(temp_page_path):
+        try:
+            os.remove(temp_page_path)
+        except:
+            pass  # Ignore cleanup errors
     
     # Update config with exact sizing for second pass
     exact_config = {**config, **current_config}
@@ -1048,7 +1060,8 @@ def generate_hardware_diagram(config_path, output_path=None, dpi=300, use_depth=
         1,  # page_num = 1 
         1,  # total_pages = 1
         output_dir, 
-        dpi
+        dpi,
+        skip_metadata=True  # Skip metadata box - will be added in PDF assembly
     )
     
     output_paths.append(page_path)

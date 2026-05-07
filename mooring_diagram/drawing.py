@@ -12,6 +12,8 @@ try:
 except ImportError:
     from importlib_resources import files
 
+from .coordinates import CoordConverter
+
 
 def get_element_image_path(image_filename):
     """Get the path to an element image file from the package resources."""
@@ -595,8 +597,8 @@ def add_rope_distance_markers(ax, instrument_positions, rope_start_hab, rope_end
         # Distance from rope start to marker
         distance_from_start = marker['hab'] - rope_start_hab
         if distance_from_start > 0:
-            # Position label halfway between rope start and marker
-            label_y = (rope_start_hab + marker['hab']) / 2
+            # Position label closer to the tick mark (75% toward tick mark, 25% toward rope start)
+            label_y = rope_start_hab * 0.25 + marker['hab'] * 0.75
             label_y_pos = marker_y - (marker['hab'] - label_y) * y_offset_per_hab
             
             marker_x = rope_center_x - 0.2
@@ -607,8 +609,8 @@ def add_rope_distance_markers(ax, instrument_positions, rope_start_hab, rope_end
         # Distance from marker to rope end
         distance_to_end = rope_end_hab - marker['hab']
         if distance_to_end > 0:
-            # Position label halfway between marker and rope end
-            label_y = (marker['hab'] + rope_end_hab) / 2
+            # Position label closer to the tick mark (75% toward tick mark, 25% toward rope end)
+            label_y = marker['hab'] * 0.75 + rope_end_hab * 0.25
             label_y_pos = marker_y + (label_y - marker['hab']) * y_offset_per_hab
             
             marker_x = rope_center_x - 0.2
@@ -685,8 +687,16 @@ def add_metadata_box(ax, config):
     ship = config.get('ship', 'Unknown')
     cruise = config.get('cruise', 'Unknown') 
     # Handle blank/missing values for latitude, longitude, and water depth
-    latitude = config.get('latitude', '')
-    longitude = config.get('longitude', '')
+    # Check for deployed status and use seabed coordinates if available
+    status = config.get('status', '')
+    if (status.lower() == 'deployed') and \
+       config.get('seabed_latitude') is not None and config.get('seabed_longitude') is not None:
+        latitude = config.get('seabed_latitude', '')
+        longitude = config.get('seabed_longitude', '')
+    else:
+        latitude = config.get('latitude', '')
+        longitude = config.get('longitude', '')
+    
     water_depth = config.get('waterdepth', '')
     
     # Convert None or "none" values to empty strings
@@ -744,10 +754,31 @@ def add_metadata_box(ax, config):
     row_height = 0.25  # Smaller spacing between rows
     
     # Table data: 3 rows, 2 columns (switched lat and depth positions)
+    # Format coordinates using decimal minutes if they are numeric
+    if latitude:
+        try:
+            lat_decimal = float(latitude)
+            lat_formatted = CoordConverter.format_latitude_decmin(lat_decimal)
+            lat_text = f"Lat: {lat_formatted}"
+        except (ValueError, TypeError):
+            # Already formatted or invalid - use as is
+            lat_text = f"Lat: {latitude}"
+    else:
+        lat_text = "Lat:"
+        
+    if longitude:
+        try:
+            lon_decimal = float(longitude)
+            lon_formatted = CoordConverter.format_longitude_decmin(lon_decimal)
+            long_text = f"Long: {lon_formatted}"
+        except (ValueError, TypeError):
+            # Already formatted or invalid - use as is
+            long_text = f"Long: {longitude}"
+    else:
+        long_text = "Long:"
+    
     # Format depth with 'm' suffix only if value exists
     depth_text = f"Depth: {water_depth}m" if water_depth else "Depth:"
-    lat_text = f"Lat: {latitude}" if latitude else "Lat:"
-    long_text = f"Long: {longitude}" if longitude else "Long:"
     
     table_data = [
         [f"Ship: FS {ship}", f"Cruise: {cruise.upper()}"],
