@@ -156,7 +156,7 @@ inline:
   image: shackle_down.png
 - position: '9'
   label: 3 glass on chain
-  hardware_type: chain
+  hardware_type: float
   serial: '0000'
   category: hardware
   component_id: 19
@@ -226,7 +226,7 @@ inline:
   image: shackle_down.png
 - position: '19'
   label: 3 glass on chain
-  hardware_type: chain
+  hardware_type: float
   category: hardware
   component_id: 19
   length: 2.25
@@ -295,7 +295,7 @@ inline:
   image: shackle_down.png
 - position: '29'
   label: 3 glass on chain
-  hardware_type: chain
+  hardware_type: float
   category: hardware
   component_id: 19
   length: 2.25
@@ -364,7 +364,7 @@ inline:
   image: shackle_down.png
 - position: '39'
   label: 5 glass on chain
-  hardware_type: chain
+  hardware_type: float
   category: hardware
   component_id: 19
   length: 3.55

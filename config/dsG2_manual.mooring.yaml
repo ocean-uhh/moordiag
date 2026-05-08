@@ -1,12 +1,14 @@
 name: dsG2 
 year: 2026
-waterdepth: 1000
+waterdepth: 
 cruise: MSM142
 ship: MS Merian
-deployment_time: '2026-05-07T00:00:00'
+deployment_time: '2026-05-07T11:03:09'
 recovery_time: '2026-07-31T00:00:00'
-latitude: 
-longitude: 
+deployment_latitude: 65 33.490 N
+deployment_longitude: 27 14.90 W
+seabed_latitude: 65 33.43 N
+seabed_longitude: 29 14.72 W
 clamp:
 - clamp_id: '1'
   serial: '7512 (15)'
@@ -81,42 +83,42 @@ clamp:
   hab: 220
 - clamp_id: '15'
   serial: '240254 (1)'
-  label: Thermistor
+  label: soloT
   image: rbrsolo.png
   hab: 209.5
 - clamp_id: '16'
   serial: '240252 (1)'
-  label: Thermistor
+  label: soloT
   image: rbrsolo.png
   hab: 199.5
 - clamp_id: '17'
   serial: '240251 (1)'
-  label: Thermistor
+  label: soloT
   image: rbrsolo.png
   hab: 189.5
 - clamp_id: '18'
   serial: '240249 (1)'
-  label: Thermistor
+  label: soloT
   image: rbrsolo.png
   hab: 179.5
 - clamp_id: '22'
   serial: '240248 (1)'
-  label: Thermistor
+  label: soloT
   image: rbrsolo.png
   hab: 169.5
 - clamp_id: '23'
   serial: '240247 (1)'
-  label: Thermistor
+  label: soloT
   image: rbrsolo.png
   hab: 159.5
 - clamp_id: '24'
   serial: '240246 (1)'
-  label: Thermistor
+  label: soloT
   image: rbrsolo.png
   hab: 149.5
 - clamp_id: '25'
   serial: '240245 (1)'
-  label: Thermistor
+  label: soloT
   image: rbrsolo.png
   hab: 139.5
 - clamp_id: '26'
@@ -126,7 +128,7 @@ clamp:
   hab: 129.5
 - clamp_id: '27'
   serial: '240244 (1)'
-  label: Thermistor
+  label: soloT
   image: rbrsolo.png
   hab: 119.5
 - clamp_id: '28'
@@ -212,7 +214,7 @@ inline:
   category: hardware
   component_id: 11
   length: 0.05
-  image: shackle_up.png
+  image: shackle_down.png
 - position: '5'
   label: 3 glass + chain
   hardware_type: flotation
@@ -288,11 +290,12 @@ inline:
   length: 0.15
   image: soft_shackle.png
 - position: '17'
-  label: Dyneema 8mm  
-  hardware_type: rope
+  label: ring
+  hardware_type: link
   category: hardware
-  component_id: 11
-  length: 50
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
 - position: '18'
   label: soft shackle
   hardware_type: shackle
@@ -301,12 +304,25 @@ inline:
   length: 0.15
   image: soft_shackle.png
 - position: '19'
-  label: Dyneema* 8mm
+  label: Dyneema 8mm  
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 50
+- position: '20'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+- position: '21'
+  label: Dyneema 8mm
   hardware_type: rope
   category: hardware
   component_id: 11
   length: 198
-- position: '20'
+- position: '22'
   label: soft shackle
   hardware_type: shackle
   category: hardware
@@ -339,7 +355,7 @@ inline:
   category: hardware
   component_id: 11
   length: 0.05
-  image: shackle_up.png
+  image: shackle_down.png
 - position: '54'
   label: 5 glass + chain
   repeat: 5
@@ -381,7 +397,7 @@ inline:
   category: hardware
   component_id: 11
   length: 0.05
-  image: shackle_up.png
+  image: shackle_down.png
 - position: '62'
   serial: '2262, 1874'
   label: Releases
@@ -398,7 +414,7 @@ inline:
   length: 0.05
   image: shackle_down.png
 - position: '65'
-  label: Dyneema 8mm 5.0
+  label: Dyneema 8mm
   hardware_type: rope
   category: hardware
   component_id: 11

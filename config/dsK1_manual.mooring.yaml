@@ -1,0 +1,476 @@
+name: dsK1
+year: 2026
+waterdepth: 815
+cruise: MSM142
+ship: MS Merian
+deployment_time: '2026-05-08T11:00:00'
+recovery_time: '2026-12-31T00:00:00'
+latitude: 65 33.919 N
+longitude: 029 24.586 W
+clamp:
+- clamp_id: '1'
+  serial: '7510 (15)'
+  label: 'SM-p'
+  image: microcat.png
+  hab: 553.9
+  instrument: sbe37
+- clamp_id: '2'
+  serial: '7508 (15)'
+  label: 'SM-p'
+  image: microcat.png
+  hab: 405.7
+  instrument: sbe37
+- clamp_id: '3'
+  serial: '13874 (3)'
+  label: 'TR1050'
+  image: rbrsolo.png
+  hab: 295.7
+  instrument: rbr
+- clamp_id: '4'
+  serial: '13876 (3)'
+  label: 'TR1050'
+  image: rbrsolo.png
+  hab: 285.7
+- clamp_id: '5'
+  serial: '13889 (3)'
+  label: 'TR1050'
+  image: rbrsolo.png
+  hab: 275.7
+  instrument: rbr
+  file_type: TBD
+- clamp_id: '6'
+  serial: '15571 (3)'
+  label: 'TR1050'
+  image: rbrsolo.png
+  hab: 265.7
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '7'
+  serial: '7516 (15)'
+  label: 'SM-p'
+  image: microcat.png
+  hab: 255.7
+- clamp_id: '8'
+  serial: '15572 (3)'
+  label: 'TR1050'
+  image: rbrsolo.png
+  hab: 245.7
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '9'
+  serial: '15573 (3)'
+  label: 'TR1050'
+  image: rbrsolo.png
+  hab: 235.7
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '10'
+  serial: '15574 (3)'
+  label: 'TR1050'
+  image: rbrsolo.png
+  hab: 225.7
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '11'
+  serial: '240255 (1)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 215.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '12'
+  serial: '240256 (1)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 205.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '13'
+  serial: '240257 (1)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 195.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '14'
+  serial: '240258 (1)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 185.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '15'
+  serial: '240259 (1)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 175.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '16'
+  serial: '240260 (1)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 165.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '17'
+  serial: '240261 (1)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 155.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '18'
+  serial: '240262 (1)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 145.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '19'
+  serial: '26271 (30)'
+  label: 'SMP-p'
+  image: microcat.png
+  instrument: sbe37
+  file_type: 'sbe-hex'
+  hab: 135.5
+- clamp_id: '20'
+  serial: '240264 (1)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 125.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '21'
+  serial: '240265 (1)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 115.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '22'
+  serial: '240266 (1)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 105.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '23'
+  serial: '101649 (2)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 95.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '24'
+  serial: '26272 (30)'
+  label: 'SMP-p'
+  image: microcat.png
+  hab: 85.5
+  instrument: sbe37
+  file_type: sbe-hex
+- clamp_id: '25'
+  serial: '101647 (2)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 75.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '26'
+  serial: '101650 (2)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 65.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '27'
+  serial: '101646 (2)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 55.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '28'
+  serial: '101645 (2)'
+  label: 'soloT'
+  image: rbrsolo.png
+  hab: 45.5
+  instrument: rbr
+  file_type: rbr-rsk
+- clamp_id: '29'
+  serial: '8546 (120)'
+  label: 'Aquadopp'
+  hab: 37.5
+  image: aquadopp_beam_up.png
+  instrument: nortek
+  file_type: nortek-asc
+- clamp_id: '30'
+  serial: '26274 (30)'
+  label: 'SMP-p'
+  image: microcat.png
+  hab: 36.5
+  instrument: sbe37
+  file_type: sbe-hex
+- clamp_id: '31'
+  serial: '241616'
+  label: 'Turbidity'
+  image: rbr_turbidity.png
+  depth: -800
+  hab: 35.5
+
+inline:
+- position: '1'
+  label: Floating rope 
+  serial: 'n/a'
+  hardware_type: unknown
+  category: hardware
+  component_id: 17
+  length: 10
+  image: top_rope.png
+- position: '2'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+- position: '3'
+  label:  44''WH75, beacon
+  serial: '16975, R01-022'
+  hardware_type: unknown
+  category: hardware
+  image: ADCP_float_down.png
+  component_id: 22
+  length: 1.6
+- position: '4'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+- position: '5'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 2
+- position: '6'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+- position: '7'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 10
+- position: '7'
+  label: REMOVE dyneema 
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 20
+- position: '8'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+- position: '9'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 100
+- position: '10'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+- position: '11'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+- position: '12'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_down.png
+- position: '13'
+  label: 3 glass on chain
+  hardware_type: float
+  category: hardware
+  component_id: 19
+  length: 2.25
+  repeat: 3
+  image: glass_sphere.png
+- position: '14'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_down.png
+- position: '15'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+- position: '16'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+- position: '17'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 50
+- position: '18'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+- position: '19'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 192
+- position: '28'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+- position: '29'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 204
+- position: '46'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+- position: '47'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+- position: '48'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_down.png
+- position: '49'
+  label: 5 glass on chain
+  hardware_type: float
+  category: hardware
+  component_id: 19
+  length: 3.55
+  repeat: 5
+  image: glass_sphere.png
+- position: '52'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_down.png
+- position: '53'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+- position: '54'
+  label: soft shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 12
+  length: 0.15
+  image: soft_shackle.png
+- position: '55'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 5
+- position: '56'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_down.png
+- position: '57'
+  label: Releases
+  serial: '749, 678'
+  hardware_type: release
+  category: hardware
+  component_id: 10
+  length: 1.2
+  image: release_pair.png
+- position: '59'
+  label: 3/4 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_up.png
+- position: '60'
+  label: dyneema 8mm
+  hardware_type: rope
+  category: hardware
+  component_id: 11
+  length: 5
+- position: '61'
+  label: 5/8 shackle
+  hardware_type: shackle
+  category: hardware
+  component_id: 11
+  length: 0.05
+  image: shackle_down.png
+- position: '62'
+  label: ring
+  hardware_type: link
+  category: hardware
+  component_id: 19
+  length: 0.19
+  image: oval_link.png
+- position: '63'
+  label: Anchor
+  hardware_type: anchor_weight
+  category: hardware
+  component_id: 12
+  length: 1.0
+  image: anchor_wheel.png
