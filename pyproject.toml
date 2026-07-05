@@ -29,6 +29,9 @@ dynamic = [
 ]
 
 
+[project.scripts]
+moordiag = "mooring_diagram.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["mooring_diagram"]
