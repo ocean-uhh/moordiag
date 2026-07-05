@@ -31,6 +31,7 @@ source_suffix = [".rst", ".md"]
 
 html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
+html_css_files = ["css/custom.css"]
 html_logo = "_static/mooring_diagram_icon.png"
 
 pygments_style = "sphinx"

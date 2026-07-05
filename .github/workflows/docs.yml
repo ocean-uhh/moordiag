@@ -29,13 +29,14 @@ jobs:
         init-shell: bash
         create-args: >-
           python=3.12 pip
-          --file requirements-dev.txt
           --channel conda-forge
 
     - name: Install mooring-diagram
       shell: bash -l {0}
       run: |
-        pip install --only-binary=matplotlib -e .
+        python -m pip install --upgrade pip
+        python -m pip install -r requirements-dev.txt
+        python -m pip install --only-binary=matplotlib -e .
 
     - name: Build documentation
       shell: bash -l {0}

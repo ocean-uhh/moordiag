@@ -4,9 +4,8 @@ sphinx-rtd-theme>=3.1.0
 pypandoc>=1.17  # optional, confirm usage
 myst-parser>=4.0.1
 
-# Testing
-pytest>=9.1.1
-pytest-cov>=7.1.0  # optional, if you use coverage
+# Testing (requirements-test.txt is the single source of truth)
+-r requirements-test.txt
 
 # Code quality
 black>=26.5.1

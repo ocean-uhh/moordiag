@@ -25,21 +25,21 @@ recovery_time: '2027-05-05T00:00:00'
 latitude: 65.594
 longitude: -29.467
 elements:
-- position: '1'
-  serial: 'n/a'
-  label: 'Recovery float'
-  image: top_float.png
-  hab: 500
-- position: '2'
-  serial: '0001 + 0002'
-  label: '2 Releases'
-  image: release_pair.png
-  hab: 10
-- position: '3'
-  serial: 'n/a'
-  label: 'Anchor'
-  image: anchor_wheel.png
-  hab: 0
+  - position: '1'
+    serial: 'n/a'
+    label: 'Recovery float'
+    image: top_float.png
+    hab: 500
+  - position: '2'
+    serial: '0001 + 0002'
+    label: '2 Releases'
+    image: release_pair.png
+    hab: 10
+  - position: '3'
+    serial: 'n/a'
+    label: 'Anchor'
+    image: anchor_wheel.png
+    hab: 0
 ```
 
 Elements require either `hab` (height above bottom in metres) or `depth`

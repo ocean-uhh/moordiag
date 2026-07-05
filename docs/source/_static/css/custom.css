@@ -47,7 +47,7 @@
   /* or another brand accent */
 }
 
-/* Copyright footer disabled via html_show_copyright = False in conf.py */
+/* To disable the copyright footer, set html_show_copyright = False in conf.py */
 
 /* Add version display to sidebar */
 .wy-side-nav-search .version {
