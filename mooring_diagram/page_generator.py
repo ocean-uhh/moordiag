@@ -67,17 +67,22 @@ def generate_single_page(
     # Set up axes
     ax.set_xlim(0, PAGE_WIDTH)
     ax.set_ylim(Y_LIMIT_BOTTOM, Y_LIMIT_TOP)
-    ax.axis("off")  # Turn off axes - commented out for debugging
-    ax.grid(True, alpha=0.3)  # Add grid for easier reading
+    ax.axis("off")
 
-    # Add title with left and right justified elements (disabled for unlimited height mode)
-    # left_title = f'{mooring_name.replace("_", "-")} (as planned)'
-    # right_title = f'page {page_num}/{total_pages}'
-
-    # ax.text(0.1, Y_LIMIT_TOP - 0.5, left_title, fontsize=16, fontweight='bold',
-    #         verticalalignment='top', horizontalalignment='left')
-    # ax.text(PAGE_WIDTH - 0.1, Y_LIMIT_TOP - 0.5, right_title, fontsize=16, fontweight='bold',
-    #         verticalalignment='top', horizontalalignment='right')
+    # Page title: mooring name (left) and page number (right)
+    if not skip_metadata:
+        left_title = f'{mooring_name.replace("_", "-")} (as planned)'
+        right_title = f"page {page_num}/{total_pages}"
+        ax.text(
+            0.1, Y_LIMIT_TOP - 0.5, left_title,
+            fontsize=16, fontweight="bold",
+            verticalalignment="top", horizontalalignment="left",
+        )
+        ax.text(
+            PAGE_WIDTH - 0.1, Y_LIMIT_TOP - 0.5, right_title,
+            fontsize=16, fontweight="bold",
+            verticalalignment="top", horizontalalignment="right",
+        )
 
     # Check if we have a single column layout (center it)
     has_left = len(page_data["left"]) > 0
@@ -167,6 +172,9 @@ def generate_single_page(
         add_depth_labels(ax, right_layout, use_hab, config)
         add_element_labels(ax, right_layout)
 
+        add_mooring_backbone_line(ax, left_layout)
+        add_mooring_backbone_line(ax, right_layout)
+
     elif has_right:
         # Single right column - center it
         center_layout = calculate_subplot_layout(
@@ -189,6 +197,8 @@ def generate_single_page(
         # Add continuation indicator if not the last page
         if page_num < total_pages:
             add_continuation_indicator(ax, center_layout, "left")
+
+        add_mooring_backbone_line(ax, center_layout)
 
     elif has_left:
         # Single left column - center it
@@ -213,8 +223,7 @@ def generate_single_page(
         if page_num < total_pages:
             add_continuation_indicator(ax, center_layout, "left")
 
-    # Add mooring backbone line (thin black line from anchor to top)
-    add_mooring_backbone_line(ax, center_layout)
+        add_mooring_backbone_line(ax, center_layout)
 
     # Add metadata box to all pages (unless skipped)
     if not skip_metadata:

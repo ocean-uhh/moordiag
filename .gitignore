@@ -10,7 +10,8 @@ __pycache__/
 # Output files
 diagrams/
 
-# Cruise-specific config data (lives in per-cruise repo)
+# Cruise-specific config data (lives in per-cruise repo); untrack with:
+#   git rm -r --cached config-msm142/
 config-msm142/
 
 # Timestamped backup files
