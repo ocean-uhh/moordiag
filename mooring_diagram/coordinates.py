@@ -1,5 +1,4 @@
-"""
-Coordinate formatting utilities for scientific and maritime applications.
+"""Coordinate formatting utilities for scientific and maritime applications.
 
 This module provides functions to format coordinates in various standard formats
 used in oceanographic and maritime contexts, including decimal degrees, degrees
@@ -11,6 +10,7 @@ Notes
 All coordinate functions expect input in decimal degrees and handle both
 northern/eastern (positive) and southern/western (negative) coordinates.
 The CoordConverter class provides static methods for coordinate conversions.
+
 """
 
 import math
@@ -18,8 +18,7 @@ from typing import Any, Optional
 
 
 class CoordConverter:
-    """
-    Utility class for coordinate unit conversions.
+    """Utility class for coordinate unit conversions.
 
     This class provides static methods for converting between different
     coordinate representations commonly used in maritime and scientific contexts.
@@ -27,8 +26,7 @@ class CoordConverter:
 
     @staticmethod
     def decimal_degrees_to_ddm(decimal_degrees: float) -> tuple[float, float]:
-        """
-        Convert decimal degrees to degrees and decimal minutes.
+        """Convert decimal degrees to degrees and decimal minutes.
 
         Parameters
         ----------
@@ -44,6 +42,7 @@ class CoordConverter:
         --------
         >>> CoordConverter.decimal_degrees_to_ddm(65.7458)
         (65.0, 44.75)
+
         """
         degrees = int(abs(decimal_degrees))
         minutes = (abs(decimal_degrees) - degrees) * 60
@@ -51,8 +50,7 @@ class CoordConverter:
 
     @staticmethod
     def format_latitude_decmin(decimal_degrees: float) -> str:
-        """
-        Convert latitude to decimal minutes format.
+        """Convert latitude to decimal minutes format.
 
         Parameters
         ----------
@@ -70,6 +68,7 @@ class CoordConverter:
         "65 14.640 N"
         >>> CoordConverter.format_latitude_decmin(-65.244)
         "65 14.640 S"
+
         """
         degrees, minutes = CoordConverter.decimal_degrees_to_ddm(decimal_degrees)
         direction = "N" if decimal_degrees >= 0 else "S"
@@ -77,8 +76,7 @@ class CoordConverter:
 
     @staticmethod
     def format_longitude_decmin(decimal_degrees: float) -> str:
-        """
-        Convert longitude to decimal minutes format.
+        """Convert longitude to decimal minutes format.
 
         Parameters
         ----------
@@ -96,6 +94,7 @@ class CoordConverter:
         "031 19.062 W"
         >>> CoordConverter.format_longitude_decmin(31.3177)
         "031 19.062 E"
+
         """
         degrees, minutes = CoordConverter.decimal_degrees_to_ddm(decimal_degrees)
         direction = "E" if decimal_degrees >= 0 else "W"
@@ -103,8 +102,7 @@ class CoordConverter:
 
 
 def format_ddm_comment(lat: float, lon: float) -> str:
-    """
-    Format coordinates as degrees/decimal minutes comment for validator compliance.
+    """Format coordinates as degrees/decimal minutes comment for validator compliance.
 
     This function generates ddm format that passes the strict validator requirements:
     - DD MM.MM'N, DDD MM.MM'W format (degrees and decimal minutes)
@@ -128,6 +126,7 @@ def format_ddm_comment(lat: float, lon: float) -> str:
     --------
     >>> format_ddm_comment(65.7458, -24.4792)
     "65 44.75'N, 024 28.75'W"
+
     """
     # Convert to degrees and decimal minutes
     lat_deg, lat_min = CoordConverter.decimal_degrees_to_ddm(lat)
@@ -145,8 +144,7 @@ def format_ddm_comment(lat: float, lon: float) -> str:
 
 
 def format_position_latex(lat: float, lon: float) -> str:
-    r"""
-    Format coordinates for LaTeX output with proper symbols.
+    r"""Format coordinates for LaTeX output with proper symbols.
 
     Parameters
     ----------
@@ -164,6 +162,7 @@ def format_position_latex(lat: float, lon: float) -> str:
     --------
     >>> format_position_latex(65.7458, -24.4792)
     "65$^\\circ$44.75'N, 024$^\\circ$28.75'W"
+
     """
     # Convert to degrees and decimal minutes
     lat_deg, lat_min = CoordConverter.decimal_degrees_to_ddm(lat)
@@ -181,8 +180,7 @@ def format_position_latex(lat: float, lon: float) -> str:
 
 
 def _extract_port_info(port: Any) -> Optional[tuple[float, float, str]]:
-    """
-    Extract port information from a port object.
+    """Extract port information from a port object.
 
     Parameters
     ----------
@@ -193,6 +191,7 @@ def _extract_port_info(port: Any) -> Optional[tuple[float, float, str]]:
     -------
     Optional[Tuple[float, float, str]]
         (latitude, longitude, name) tuple or None if port is invalid
+
     """
     if port is None:
         return None
@@ -214,8 +213,7 @@ def extract_coordinates_from_cruise(
     Optional[tuple[float, ...]],
     Optional[tuple[float, ...]],
 ]:
-    """
-    Extract coordinates from cruise configuration.
+    """Extract coordinates from cruise configuration.
 
     Parameters
     ----------
@@ -227,6 +225,7 @@ def extract_coordinates_from_cruise(
     tuple
         (all_lats, all_lons, station_names, departure_port, arrival_port)
         departure_port and arrival_port are tuples of (lat, lon, name) or None
+
     """
     all_lats = []
     all_lons = []
@@ -287,8 +286,7 @@ def calculate_map_bounds(
     apply_aspect_ratio: bool = True,
     round_to_degrees: bool = True,
 ) -> tuple[float, float, float, float]:
-    """
-    Calculate map bounds with flexible padding and aspect ratio correction.
+    """Calculate map bounds with flexible padding and aspect ratio correction.
 
     Parameters
     ----------
@@ -309,6 +307,7 @@ def calculate_map_bounds(
     -------
     tuple
         (final_min_lon, final_max_lon, final_min_lat, final_max_lat)
+
     """
     if not all_lats or not all_lons:
         raise ValueError("No coordinates provided")
@@ -358,8 +357,7 @@ def calculate_map_bounds(
 def compute_final_limits(
     lon_min: float, lon_max: float, lat_min: float, lat_max: float
 ) -> tuple[float, float, float, float]:
-    """
-    Compute final map limits accounting for geographic aspect ratio.
+    """Compute final map limits accounting for geographic aspect ratio.
 
     Parameters
     ----------
@@ -372,6 +370,7 @@ def compute_final_limits(
     -------
     tuple
         (final_lon_min, final_lon_max, final_lat_min, final_lat_max)
+
     """
     mid_lat_deg = (lat_min + lat_max) / 2
     mid_lat_deg = max(-85.0, min(85.0, mid_lat_deg))
@@ -413,8 +412,7 @@ def compute_final_limits(
 def _validate_coordinate_bounds(
     lat_bounds: list[float], lon_bounds: list[float]
 ) -> tuple[float, float, float, float]:
-    """
-    Validate and normalize coordinate bounds with sophisticated longitude format checking.
+    """Validate and normalize coordinate bounds with sophisticated longitude format checking.
 
     # NOTE: This sophisticated validation is now used by validation/base_models.py
     # and core/validation_old.py for consistent coordinate validation across the codebase.
@@ -447,6 +445,7 @@ def _validate_coordinate_bounds(
     (-10.0, 50.0, 10.0, 60.0)
     >>> _validate_coordinate_bounds([50.0, 60.0], [350.0, 360.0])
     (350.0, 50.0, 360.0, 60.0)
+
     """
     # Validate input format
     if not isinstance(lat_bounds, list) or len(lat_bounds) != 2:
@@ -520,8 +519,7 @@ def _validate_coordinate_bounds(
 
 
 def _validate_latitude(value: float) -> float:
-    """
-    Validate a single latitude coordinate.
+    """Validate a single latitude coordinate.
 
     Parameters
     ----------
@@ -545,6 +543,7 @@ def _validate_latitude(value: float) -> float:
     >>> _validate_latitude(-91.0)  # doctest: +IGNORE_EXCEPTION_DETAIL
     Traceback (most recent call last):
     ValueError: Latitude -91.0 must be between -90 and 90
+
     """
     if not (-90 <= value <= 90):
         raise ValueError(f"Latitude {value} must be between -90 and 90")
@@ -552,8 +551,7 @@ def _validate_latitude(value: float) -> float:
 
 
 def _validate_longitude(value: float) -> float:
-    """
-    Validate a single longitude coordinate.
+    """Validate a single longitude coordinate.
 
     Accepts both -180/180 and 0/360 longitude formats for individual coordinates.
     For coordinate bounds validation with format consistency checking, use
@@ -585,6 +583,7 @@ def _validate_longitude(value: float) -> float:
     >>> _validate_longitude(400.0)  # doctest: +IGNORE_EXCEPTION_DETAIL
     Traceback (most recent call last):
     ValueError: Longitude 400.0 must be between -180 and 360
+
     """
     # Individual point check: Must be valid in at least one system (-180..360 covers both)
     if not (-180 <= value <= 360):

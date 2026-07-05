@@ -10,5 +10,11 @@ __pycache__/
 # Output files
 diagrams/
 
+# Cruise-specific config data (lives in per-cruise repo)
+config-msm142/
+
+# Timestamped backup files
+*.backup.*
+
 # macOS
 .DS_Store

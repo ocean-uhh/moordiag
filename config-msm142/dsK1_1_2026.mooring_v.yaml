@@ -18,7 +18,7 @@ elements:
   hab: 581.4
 - position: '2'
   serial: '16975, R01-022 (600)'
-    label: 'WH75+beacon'
+  label: 'WH75+beacon'
   image: ADCP_float_down.png
   filename: 
   depth: -205

@@ -10,6 +10,9 @@ aquadopp_beam_up.png:
 glass_sphere.png:
   height: 82
   width: 82
+glass_sphere_orange.png:
+  height: 82
+  width: 82
 microcat.png:
   height: 110
   width: 64
