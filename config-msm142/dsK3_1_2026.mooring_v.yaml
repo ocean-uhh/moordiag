@@ -66,7 +66,7 @@ elements:
   file_type: 'rbr-rsk'
 - position: '9'
   serial: '13587 (120)'
-  label: 'Aquadopp '
+  label: 'Aquadopp'
   image: aquadopp_beam_up.png
   depth: -661
   hab: 263
