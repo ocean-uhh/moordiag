@@ -49,6 +49,9 @@ tag_regex = "^(?P<prefix>v)?(?P<version>[^\\+]+)(?P<suffix>.*)?$"
 version_scheme = "no-guess-dev"
 local_scheme = "no-local-version"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [tool.check-manifest]
 ignore = [
   "docs",
@@ -89,3 +92,6 @@ ignore = [
   "PLR0913", # too many arguments
   "C901",    # complexity
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN", "D", "ARG"]

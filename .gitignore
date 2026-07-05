@@ -17,5 +17,9 @@ config-msm142/
 # Timestamped backup files
 *.backup.*
 
+# Documentation build output
+docs/build/
+docs/source/__pycache__/
+
 # macOS
 .DS_Store

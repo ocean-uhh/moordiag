@@ -1,0 +1,13 @@
+# Documentation
+sphinx>=8.1.3
+sphinx-rtd-theme>=3.1.0
+pypandoc>=1.17  # optional, confirm usage
+myst-parser>=4.0.1
+
+# Testing (requirements-test.txt is the single source of truth)
+-r requirements-test.txt
+
+# Code quality
+black>=26.5.1
+ruff>=0.15.20
+codespell
