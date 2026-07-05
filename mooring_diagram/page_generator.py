@@ -74,14 +74,22 @@ def generate_single_page(
         left_title = f'{mooring_name.replace("_", "-")} (as planned)'
         right_title = f"page {page_num}/{total_pages}"
         ax.text(
-            0.1, Y_LIMIT_TOP - 0.5, left_title,
-            fontsize=16, fontweight="bold",
-            verticalalignment="top", horizontalalignment="left",
+            0.1,
+            Y_LIMIT_TOP - 0.5,
+            left_title,
+            fontsize=16,
+            fontweight="bold",
+            verticalalignment="top",
+            horizontalalignment="left",
         )
         ax.text(
-            PAGE_WIDTH - 0.1, Y_LIMIT_TOP - 0.5, right_title,
-            fontsize=16, fontweight="bold",
-            verticalalignment="top", horizontalalignment="right",
+            PAGE_WIDTH - 0.1,
+            Y_LIMIT_TOP - 0.5,
+            right_title,
+            fontsize=16,
+            fontweight="bold",
+            verticalalignment="top",
+            horizontalalignment="right",
         )
 
     # Check if we have a single column layout (center it)

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "mooring-diagram: Python package for generating oceanographic mooring diagrams from YAML"
+authors:
+- family-names: Frajka-Williams
+  given-names: Eleanor
+  orcid: https://orcid.org/0000-0001-8773-7838
+  affiliation: University of Hamburg, Bundesstraße 53, 20146 Hamburg, Germany
+version: 0.1.0
+date-released: 2026-07-05
+url: https://github.com/eleanorfrajka/mooring_diagram
+repository-code: https://github.com/eleanorfrajka/mooring_diagram
