@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Array-specific calculation and processing tools for mooring diagram generator."""
 
-from .readers import load_mooring_config
-from .tools import expand_repeats, calculate_layout_positions, sort_elements_by_depth
+from .tools import calculate_layout_positions
 
 
 def load_array_config(array_config_path):
@@ -19,35 +18,6 @@ def load_array_config(array_config_path):
     except FileNotFoundError:
         print(f"Error: Array configuration file {array_config_path} not found")
         raise
-
-
-def load_moorings_with_depths(array_config):
-    """Load all mooring configs and extract water depths for ordering"""
-    moorings_data = []
-
-    for mooring_entry in array_config.get("moorings", []):
-        config_path = f"config/{mooring_entry['config']}"
-        mooring_config = load_mooring_config(config_path)
-
-        moorings_data.append(
-            {
-                "position": int(mooring_entry["position"]),
-                "name": mooring_entry["mooring"],
-                "config_path": config_path,
-                "config": mooring_config,
-                "waterdepth": mooring_config.get("waterdepth", 0),
-                "vocab": mooring_entry.get("vocab", []),  # Mooring-level vocabulary
-                "y_offset": mooring_entry.get(
-                    "y_offset", mooring_entry.get("x_offset", 0)
-                ),  # Optional Y offset for positioning
-                "plot_config": mooring_entry.get(
-                    "plot_config", []
-                ),  # Per-mooring config overrides
-            }
-        )
-
-    # Sort by water depth (shallow to deep, left to right)
-    return sorted(moorings_data, key=lambda x: x["waterdepth"])
 
 
 def filter_elements(elements, filter_config=None):
@@ -233,69 +203,3 @@ def calculate_array_layout_positions(
                     array_config[key] = value
 
     return calculate_layout_positions(elements, image_metadata, array_config)
-
-
-def calculate_mooring_dimensions(elements, image_metadata, config):
-    """Calculate the total height and width needed for a mooring in array layout"""
-    positions = calculate_array_layout_positions(elements, image_metadata, config)
-
-    if not positions:
-        return {"height": 0, "width": 0}
-
-    # Calculate height span
-    max_y = max(pos["y"] + pos["height_inches"] / 2 for pos in positions)
-    min_y = min(pos["y"] - pos["height_inches"] / 2 for pos in positions)
-    height = max_y - min_y
-
-    # Calculate width (maximum element width)
-    max_width = 0
-    scale_factor = config.get("ARRAY_SCALE_FACTOR", 0.003)
-    image_dpi = config.get("IMAGE_DPI", 3.0)
-
-    for pos in positions:
-        img_file = pos["element"]["image"]
-        if img_file in image_metadata:
-            img_width_px = image_metadata[img_file]["width"]
-            img_width_inches = (img_width_px * scale_factor) / image_dpi
-            max_width = max(max_width, img_width_inches)
-
-    return {"height": height, "width": max_width}
-
-
-def prepare_mooring_for_array(mooring_data, array_config, filter_config=None):
-    """Complete processing of a single mooring for array display
-
-    Args:
-        mooring_data: Dict with mooring config and metadata
-        array_config: Array-level configuration
-        filter_config: Filtering rules to apply
-
-    Returns:
-        Dict with processed elements, positions, vocab, etc.
-
-    """
-    # Get vocabularies with proper precedence
-    array_vocab = array_config.get("vocab", [])
-    mooring_vocab = mooring_data.get("vocab", [])
-    effective_vocab = get_effective_vocabulary(array_vocab, mooring_vocab)
-
-    # Expand repeats and sort by depth
-    elements = mooring_data["config"]["elements"]
-    expanded_elements = expand_repeats(elements)
-    sorted_elements = sort_elements_by_depth(expanded_elements)
-
-    # Apply filtering
-    filtered_elements = filter_elements(sorted_elements, filter_config)
-
-    # Apply vocabulary substitutions
-    labeled_elements = apply_vocabulary_substitution(filtered_elements, effective_vocab)
-
-    return {
-        "name": mooring_data["name"],
-        "waterdepth": mooring_data["waterdepth"],
-        "config": mooring_data["config"],
-        "elements": labeled_elements,
-        "vocab": effective_vocab,
-        "y_offset": mooring_data.get("y_offset", 0),
-        "plot_config": mooring_data.get("plot_config", []),
-    }

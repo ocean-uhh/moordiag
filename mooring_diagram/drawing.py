@@ -146,7 +146,7 @@ def add_element_labels(ax, layout, show_sample_interval=False):
                 label_text += f" ({length}m)"
 
             # Add serial number if it's not 'n/a' or '0000'
-            serial = str(element.get("serial", "n/a"))
+            serial = str(element.get("serial", "n/a") or "n/a")
             if (
                 show_sample_interval
                 and serial
@@ -186,7 +186,7 @@ def add_element_labels(ax, layout, show_sample_interval=False):
                 label_text += f" ({length}m)"
 
             # Add serial number if it's not 'n/a' or '0000'
-            serial = str(element.get("serial", "n/a"))
+            serial = str(element.get("serial", "n/a") or "n/a")
             if (
                 show_sample_interval
                 and serial

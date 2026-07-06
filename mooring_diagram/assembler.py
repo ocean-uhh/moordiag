@@ -422,7 +422,12 @@ def assemble_chunks_to_a4(
         header_margin_x = margin_px + 30
         header_margin_y = margin_px + 15
 
-        header_left = f"{mooring_name.replace('_', '-')} (as planned)"
+        deploy_status = (
+            "as deployed"
+            if (yaml_data and yaml_data.get("seabed_latitude"))
+            else "as planned"
+        )
+        header_left = f"{mooring_name.replace('_', '-')} ({deploy_status})"
         draw.text(
             (header_margin_x, header_margin_y),
             header_left,

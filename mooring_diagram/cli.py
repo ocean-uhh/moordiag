@@ -9,6 +9,7 @@ Usage:
 
 import argparse
 import os
+import sys
 from pathlib import Path
 
 
@@ -318,7 +319,14 @@ def main():
     en.set_defaults(func=cmd_enrich)
 
     args = parser.parse_args()
-    return args.func(args)
+    try:
+        return args.func(args)
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    except ValueError as exc:
+        print(f"Config error: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

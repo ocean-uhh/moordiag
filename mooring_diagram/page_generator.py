@@ -57,7 +57,8 @@ def generate_single_page(
         title = f"{mooring_name.replace('_', '-')} - page {page_num} of {total_pages}"
     else:
         output_path = f"{output_dir}/{mooring_name}.png"
-        title = f"{mooring_name.replace('_', '-')} - as planned"
+        deploy_status = "as deployed" if config.get("seabed_latitude") else "as planned"
+        title = f"{mooring_name.replace('_', '-')} - {deploy_status}"
 
     # Create figure
     fig, ax = plt.subplots(figsize=(PAGE_WIDTH, PAGE_HEIGHT))
@@ -71,7 +72,8 @@ def generate_single_page(
 
     # Page title: mooring name (left) and page number (right)
     if not skip_metadata:
-        left_title = f"{mooring_name.replace('_', '-')} (as planned)"
+        deploy_status = "as deployed" if config.get("seabed_latitude") else "as planned"
+        left_title = f"{mooring_name.replace('_', '-')} ({deploy_status})"
         right_title = f"page {page_num}/{total_pages}"
         ax.text(
             0.1,
