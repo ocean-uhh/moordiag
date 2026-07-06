@@ -4,11 +4,11 @@ waterdepth: 700
 cruise: msm142
 ship: Merian
 deployment_time: '2026-05-05T00:00:00'
-recovery_time: '2026-04-05T00:00:00'
+recovery_time: '2026-07-15T00:00:00'
 deployment_latitude:  65.58376
-latitude: 65 35.679 N
+planned_latitude: 65 35.679 N
 deployment_longitude:   -29.46328
-longitude: 29 28.008 W
+planned_longitude: 29 28.008 W
 elements:
 - position: '1'
   serial: 'M09-004'

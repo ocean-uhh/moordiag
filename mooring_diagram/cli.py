@@ -94,16 +94,11 @@ def main():
         help="Output resolution in DPI (default: 300)",
     )
     hw.add_argument(
-        "--use-hab",
-        action="store_true",
-        default=True,
-        help="Show height-above-bottom labels (default: on)",
-    )
-    hw.add_argument(
-        "--no-hab",
+        "--hab",
         dest="use_hab",
-        action="store_false",
-        help="Show depth labels instead of HAB",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Show height-above-bottom labels (default: on); use --no-hab for depth labels",
     )
     hw.add_argument(
         "--debug",
