@@ -257,16 +257,24 @@ def add_mooring_backbone_line(ax, layout):
     if not layout or "elements" not in layout or not layout["elements"]:
         return
 
-    # Find the y-range of all elements
     elements = layout["elements"]
-    y_positions = [elem["y"] for elem in elements if "y" in elem]
-
-    if not y_positions:
+    if not elements:
         return
 
-    # Get the full range from bottom (anchor) to top (surface)
-    min_y = min(y_positions)
-    max_y = max(y_positions)
+    sorted_elems = sorted(elements, key=lambda e: e["y"])
+    bottom_elem = sorted_elems[0]
+    top_elem = sorted_elems[-1]
+
+    # Backbone starts at center of anchor
+    min_y = bottom_elem["y"]
+
+    # Backbone stops at top edge of second-highest element so it doesn't
+    # overlap with the recovery_line image (which has a transparent background)
+    if len(sorted_elems) >= 2:
+        second_top = sorted_elems[-2]
+        max_y = second_top["y"] + second_top.get("height_inches", 0) / 2
+    else:
+        max_y = top_elem["y"] - top_elem.get("height_inches", 0) / 2
 
     # Draw thin black line at center x position (typically around 3.25" for center column)
     center_x = layout.get("center_x", 3.25)

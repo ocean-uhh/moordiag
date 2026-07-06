@@ -76,7 +76,7 @@ inline:
 - position: '1'
   label: ' line'
   serial: n/a
-  hardware_type: unknown
+  hardware_type: recovery_line
   category: hardware
   component_id: 17
   length: 10
@@ -175,7 +175,7 @@ inline:
 - position: '14'
   label: 40'' WH75 + beacon
   serial: 13287, R01-025
-  hardware_type: unknown
+  hardware_type: float
   category: hardware
   image: ADCP_float_down.png
   component_id: 22
