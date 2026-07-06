@@ -4,77 +4,100 @@ Generate oceanographic mooring diagrams from YAML configuration files.
 
 ## Setup
 
-1. Install dependencies:
 ```bash
 pip install -r requirements.txt
+pip install -e .          # install the moordiag CLI
+source venv/bin/activate  # always activate the venv before running
 ```
 
 ## Usage
 
-### Individual Mooring Diagrams
+The package installs a `moordiag` command with two subcommands.
 
-Generate a diagram from a mooring configuration:
-```bash
-python3 generate_mooring_diagram.py config/test_simple.mooring.yaml
-```
+### `moordiag hardware` — detailed hardware diagram
 
-### Array Diagrams
-
-Generate an array diagram showing multiple moorings horizontally ordered by water depth:
-```bash
-# Default (keeps glass spheres, removes n/a serials)
-python3 generate_array_diagram.py config/dsTriangles_2026.array.yaml
-
-# Remove glass spheres
-python3 generate_array_diagram.py config/dsTriangles_2026.array.yaml --remove-glass
-
-# Keep all elements including n/a serials
-python3 generate_array_diagram.py config/dsTriangles_2026.array.yaml --keep-na-serial
-
-# Custom filtering
-python3 generate_array_diagram.py config/dsTriangles_2026.array.yaml --remove-labels thermistor
-```
-
-### Command Line Options
-
-- `-o, --output`: Specify output file path (default: `diagrams/{mooring_name}_diagram.png`)
-- `--line-width`: Mooring line width in points (default: 2.0)
-- `--dpi`: Output resolution in DPI (default: 300)
-
-### Example
+Shows every component (shackles, ropes, floats, instruments, anchor) with
+HAB-based spacing so vertical positions reflect actual depths.
 
 ```bash
-# Basic usage
-python3 generate_mooring_diagram.py config/test_simple.mooring.yaml
-
-# Custom output and line width
-python3 generate_mooring_diagram.py config/test_simple.mooring.yaml -o my_diagram.png --line-width 3.0
-
-# High resolution output
-python3 generate_mooring_diagram.py config/test_simple.mooring.yaml --dpi 600
+moordiag hardware config/dsK2_manual.mooring.yaml
+moordiag hardware config/dsK2_manual.mooring.yaml -o output_dir
+moordiag hardware config/dsK2_manual.mooring.yaml --use-hab
+moordiag hardware config/dsK2_manual.mooring.yaml --dpi 150
 ```
 
-## File Structure
+Options:
 
-- `config/`: Mooring configuration files (*.mooring.yaml)
-- `config/images.yaml`: Auto-generated image metadata (dimensions)
-- `elements/`: PNG images for mooring elements
-- `diagrams/`: Generated diagram outputs
-- `generate_mooring_diagram.py`: Main script
+| Flag | Default | Description |
+|---|---|---|
+| `-o, --output-dir` | `diagrams/` | Output directory |
+| `--use-hab` | off | Label by height-above-bottom instead of depth |
+| `--dpi` | 300 | Output resolution |
+| `--debug` | off | Print layout debug info |
 
-## Configuration Format
+Output: `<output_dir>/<mooring_name>.pdf` (A4 pages assembled from sliced chunks)
 
-Mooring YAML files should contain:
-- Metadata: name, cruise, coordinates, dates
-- `elements`: List of mooring components with position, depth, image filename, label, and serial number
+### `moordiag single` — streamlined single diagram
 
-See `config/test_simple.mooring.yaml` for an example.
+Shows instruments, floats, release, and anchor stacked by image size.
+Rope lengths do not affect spacing — useful for a compact at-a-glance view.
 
-## How It Works
+```bash
+moordiag single config/dsK2_manual.mooring.yaml
+moordiag single config/dsK2_manual.mooring.yaml -o output_dir
+moordiag single config/dsK2_manual.mooring.yaml --no-hab
+```
 
-1. Loads mooring configuration and image metadata
-2. Sorts elements by depth (shallow to deep)
-3. Calculates layout with even spacing regardless of actual depth values
-4. Draws continuous mooring line behind all images
-5. Places PNG images along the line in depth order
-6. Outputs high-quality A4-sized diagram
+Options:
+
+| Flag | Default | Description |
+|---|---|---|
+| `-o, --output-dir` | `diagrams/` | Output directory |
+| `--hab / --no-hab` | on | Show height-above-bottom labels |
+| `--dpi` | 300 | Output resolution |
+| `--debug` | off | Print layout debug info |
+
+Output: `<output_dir>/<mooring_name>_single.pdf`
+
+## Configuration format
+
+Hardware YAML files use an `inline` / `clamp` structure:
+
+```yaml
+name: dsK2
+year: 2026
+waterdepth: 925
+cruise: MSM142
+
+clamp:          # instruments clamped to the mooring rope
+- clamp_id: '1'
+  label: SM-p
+  image: microcat.png
+  hab: 633.9
+
+inline:         # hardware components in-line on the rope (bottom → top)
+- position: '47'
+  label: Anchor
+  hardware_type: anchor_weight
+  image: anchor_wheel.png
+  length: 1.0
+```
+
+See `config/test_simple.mooring.yaml` for a minimal example.
+
+## File structure
+
+```
+mooring_diagram/    # Python package
+  cli.py            # moordiag entry point
+  hardware.py       # hardware diagram generator
+  single.py         # streamlined diagram generator
+  drawing.py        # matplotlib drawing primitives
+  page_generator.py # per-page layout and rendering
+  tools.py          # layout calculation utilities
+  slicer.py         # tall-diagram → page-height chunks
+  assembler.py      # chunks → A4 PDF
+config/             # mooring YAML configs (MSM142 cruise data)
+elements/           # PNG images for mooring hardware/instruments
+diagrams/           # generated output (gitignored)
+```
