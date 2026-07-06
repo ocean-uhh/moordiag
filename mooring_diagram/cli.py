@@ -24,7 +24,7 @@ def cmd_hardware(args):
         args.config,
         output_path=os.path.join(output_dir, "temp.png"),
         dpi=args.dpi,
-        use_depth=False,
+        use_depth=not args.use_hab,  # depth labels not yet fully implemented
         use_hab=args.use_hab,
     )
 

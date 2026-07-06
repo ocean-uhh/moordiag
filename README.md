@@ -5,9 +5,10 @@ Generate oceanographic mooring diagrams from YAML configuration files.
 ## Setup
 
 ```bash
+python -m venv venv
+source venv/bin/activate  # activate before installing or running
 pip install -r requirements.txt
 pip install -e .          # install the moordiag CLI
-source venv/bin/activate  # always activate the venv before running
 ```
 
 ## Usage
@@ -22,7 +23,7 @@ HAB-based spacing so vertical positions reflect actual depths.
 ```bash
 moordiag hardware config/dsK2_manual.mooring.yaml
 moordiag hardware config/dsK2_manual.mooring.yaml -o output_dir
-moordiag hardware config/dsK2_manual.mooring.yaml --use-hab
+moordiag hardware config/dsK2_manual.mooring.yaml --hab
 moordiag hardware config/dsK2_manual.mooring.yaml --dpi 150
 ```
 
@@ -31,7 +32,7 @@ Options:
 | Flag | Default | Description |
 |---|---|---|
 | `-o, --output-dir` | `diagrams/` | Output directory |
-| `--use-hab` | off | Label by height-above-bottom instead of depth |
+| `--hab / --no-hab` | on | Show height-above-bottom labels (use --no-hab for depth) |
 | `--dpi` | 300 | Output resolution |
 | `--debug` | off | Print layout debug info |
 
