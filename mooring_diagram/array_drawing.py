@@ -221,7 +221,7 @@ def add_array_depth_labels(ax, layout, label_offset=0.3, use_hab=True, waterdept
                 # Prefer explicit depth field; otherwise compute from waterdepth - hab
                 if element.get("depth") is not None:
                     return round(abs(element["depth"]))
-                if hab is not None and waterdepth:
+                if hab is not None and isinstance(waterdepth, (int, float)):
                     return round(waterdepth - hab)
             val = hab if hab is not None else element.get("depth", 0)
             return round(abs(val))

@@ -135,10 +135,12 @@ def cmd_enrich(args):
     if output_dir:
         os.makedirs(output_dir, exist_ok=True)
 
+    had_errors = False
     for config_path in args.configs:
         config_path = Path(config_path)
         if not config_path.exists():
             print(f"Error: {config_path} not found")
+            had_errors = True
             continue
         config = load_mooring_config(str(config_path))
         elements = process_hardware_config(config)
@@ -147,7 +149,7 @@ def cmd_enrich(args):
             str(config_path), elements, clamp_elements, config, output_dir=output_dir
         )
         print(f"Enriched: {out}")
-    return 0
+    return 1 if had_errors else 0
 
 
 def cmd_array(args):
@@ -235,11 +237,6 @@ def main():
         action=argparse.BooleanOptionalAction,
         default=True,
         help="Show height-above-bottom labels (default: on); use --no-hab for depth labels",
-    )
-    sg.add_argument(
-        "--enrich",
-        action="store_true",
-        help="Re-run HAB enrichment even if an enriched file already exists",
     )
     sg.add_argument(
         "--debug",

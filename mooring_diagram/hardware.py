@@ -71,7 +71,8 @@ def create_enriched_yaml(
 ):
     """Create an enriched YAML file with calculated HAB ranges"""
     base_path = Path(config_path)
-    filename = f"{base_path.stem}_enriched{base_path.suffix}"
+    base_stem = base_path.with_suffix("").stem  # e.g. dsK1_manual (drops .mooring)
+    filename = f"{base_stem}_enriched.mooring.yaml"
     out_dir = Path(output_dir) if output_dir else base_path.parent
     enriched_path = out_dir / filename
 

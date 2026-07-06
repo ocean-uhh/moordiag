@@ -108,7 +108,7 @@ Options:
 |---|---|---|
 | `-o, --output-dir` | same dir as source | Write enriched files here instead of alongside source |
 
-Output: `<source_dir>/<mooring_name>_enriched.yaml` (always overwrites)
+Output: `<source_dir>/<config_stem>_enriched.mooring.yaml` (e.g. `dsK1_manual_enriched.mooring.yaml`; always overwrites)
 
 > **Note:** `moordiag hardware` and `moordiag single` re-enrich automatically on
 > every run. `moordiag array` reuses existing enriched files unless `--enrich` is

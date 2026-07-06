@@ -60,9 +60,8 @@ def _expand_combined(combined):
 def _load_enriched_config(config_path, force_enrich=False):
     """Load mooring config, running HAB enrichment if the enriched file doesn't exist."""
     config_path = Path(config_path)
-    enriched_path = config_path.parent / config_path.name.replace(
-        ".mooring.yaml", ".mooring_enriched.yaml"
-    )
+    base_stem = config_path.with_suffix("").stem  # e.g. dsK1_manual
+    enriched_path = config_path.parent / f"{base_stem}_enriched.mooring.yaml"
     if not force_enrich and enriched_path.exists():
         return load_mooring_config(str(enriched_path))
     config = load_mooring_config(str(config_path))
