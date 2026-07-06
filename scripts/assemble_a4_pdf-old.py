@@ -259,7 +259,7 @@ def assemble_chunks_to_a4(
 
     if debug:
         print(
-            f'A4 page: {a4_width}x{a4_height}px ({a4_width/dpi:.2f}" x {a4_height/dpi:.2f}")'
+            f'A4 page: {a4_width}x{a4_height}px ({a4_width / dpi:.2f}" x {a4_height / dpi:.2f}")'
         )
         print(f"Content area: {content_width}x{content_height}px")
 
@@ -313,9 +313,9 @@ def assemble_chunks_to_a4(
 
         if debug:
             print(
-                f"Chunk {i+1}: {chunk_name} - {chunk_img.width}x{chunk_img.height}px "
+                f"Chunk {i + 1}: {chunk_name} - {chunk_img.width}x{chunk_img.height}px "
                 f"-> {trimmed_img.width}x{trimmed_img.height}px (trimmed) "
-                f'({trimmed_img.width/dpi:.2f}" x {trimmed_img.height/dpi:.2f}")'
+                f'({trimmed_img.width / dpi:.2f}" x {trimmed_img.height / dpi:.2f}")'
             )
 
     # Calculate optimal scaling and layout
@@ -335,7 +335,7 @@ def assemble_chunks_to_a4(
     if debug:
         print(f"Scale factor: {max_scale_factor:.3f}")
         print(
-            f'Scaled chunk width: {scaled_chunk_width}px ({scaled_chunk_width/dpi:.2f}")'
+            f'Scaled chunk width: {scaled_chunk_width}px ({scaled_chunk_width / dpi:.2f}")'
         )
 
     # Create A4 pages
@@ -546,7 +546,7 @@ def assemble_chunks_to_a4(
             page_chunks = []
             if i == 0:
                 page_chunks = chunks_on_page if "chunks_on_page" in locals() else []
-            print(f"  Page {i+1}: Side-by-side layout")
+            print(f"  Page {i + 1}: Side-by-side layout")
 
     return output_pdf_path
 

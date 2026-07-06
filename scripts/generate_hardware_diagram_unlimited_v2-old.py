@@ -245,7 +245,7 @@ def split_rope_manually(rope_element, instruments, split_lengths, start_position
             new_rope["position"] = str(start_position + i)
             new_rope["length"] = length
             new_rope["calc_hab"] = current_hab
-            new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i+1})"
+            new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i + 1})"
             rope_segments.append(new_rope)
             current_hab += length
 
@@ -290,13 +290,13 @@ def split_rope_manually(rope_element, instruments, split_lengths, start_position
         new_rope["position"] = str(start_position + i)
         new_rope["length"] = segment_length
         new_rope["calc_hab"] = current_hab
-        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i+1})"
+        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i + 1})"
 
         rope_segments.append(new_rope)
         current_hab += segment_length
 
         print(
-            f"  Segment {i+1}: {segment_length:.1f}m, HAB {segment_start_hab:.1f}-{segment_end_hab:.1f}, {len(segment_instruments)} instruments"
+            f"  Segment {i + 1}: {segment_length:.1f}m, HAB {segment_start_hab:.1f}-{segment_end_hab:.1f}, {len(segment_instruments)} instruments"
         )
 
     return rope_segments
@@ -352,7 +352,7 @@ def split_elements_for_columns(
         ):
             # This rope element is too tall for target column height, need to split it
             print(
-                f"Splitting rope at position {element.get('position')} (height: {element_height:.2f}\" > target: {target_height_per_column:.2f}\")"
+                f'Splitting rope at position {element.get("position")} (height: {element_height:.2f}" > target: {target_height_per_column:.2f}")'
             )
 
             # Find instruments for this rope
@@ -464,7 +464,7 @@ def split_rope_for_target_height(
         new_rope["position"] = str(start_position + i)
         new_rope["length"] = segment_length
         new_rope["calc_hab"] = current_hab
-        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i+1})"
+        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i + 1})"
 
         # Update instrument HABs to be within this segment
         segment_start_hab = current_hab
@@ -481,7 +481,7 @@ def split_rope_for_target_height(
         rope_segments.append(new_rope)
         current_hab += segment_length
 
-    segment_lengths_str = [f'{seg.get("length"):.1f}m' for seg in rope_segments]
+    segment_lengths_str = [f"{seg.get('length'):.1f}m" for seg in rope_segments]
     print(f"  Split into {len(rope_segments)} segments: {segment_lengths_str}")
     return rope_segments
 
@@ -521,7 +521,7 @@ def split_oversized_rope_sections(
             else:
                 # Rope is too tall, need to split it
                 print(
-                    f"Splitting rope at position {element.get('position')} (height: {current_height:.2f}\" > {max_height}\")"
+                    f'Splitting rope at position {element.get("position")} (height: {current_height:.2f}" > {max_height}")'
                 )
 
                 # Find instruments for this rope
@@ -640,7 +640,7 @@ def split_rope_with_instruments(
         new_rope["position"] = str(current_position + i)
         new_rope["length"] = segment_length
         new_rope["calc_hab"] = current_hab
-        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (segment {i+1})"
+        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (segment {i + 1})"
 
         # Update instrument HABs to be within this segment
         segment_start_hab = current_hab
@@ -657,7 +657,7 @@ def split_rope_with_instruments(
         rope_segments.append(new_rope)
         current_hab += segment_length
 
-    segment_lengths_str = [f'{seg.get("length"):.1f}m' for seg in rope_segments]
+    segment_lengths_str = [f"{seg.get('length'):.1f}m" for seg in rope_segments]
     print(f"  Split into {len(rope_segments)} segments: {segment_lengths_str}")
     return rope_segments
 
@@ -793,7 +793,6 @@ def update_yaml_with_calc_hab(config_path, elements):
             and stripped.startswith("length:")
             and current_position in calc_hab_lookup
         ):
-
             new_lines.append(line)
             # Add calc_hab line with same indentation as length
             indent = line[: len(line) - len(line.lstrip())]

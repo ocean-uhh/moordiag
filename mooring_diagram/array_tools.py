@@ -68,7 +68,7 @@ def filter_elements(elements, filter_config=None):
 
     for element in elements:
         should_keep = True
-        label = element.get("label", "").lower()
+        label = (element.get("label") or "").lower()
         serial = element.get("serial", "")
         instrument = element.get("instrument", "")
 
@@ -132,7 +132,7 @@ def apply_vocabulary_substitution(elements, vocab_list):
     substituted_elements = []
     for element in elements:
         new_element = element.copy()
-        label = element.get("label", "")
+        label = element.get("label") or ""
 
         # Check for exact matches first, then partial matches
         label_lower = label.lower()

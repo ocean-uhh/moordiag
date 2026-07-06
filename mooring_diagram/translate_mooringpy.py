@@ -348,7 +348,6 @@ def build_hardware_diagram(hardware, components):
                     next_item["hardware_type"] == "rope"
                     and "dyneema" in next_item["name"].lower()
                 ):
-
                     # Check if there were instruments between these rope segments in original order
                     current_component_index = hw_item.get("component_index", 0)
                     next_component_index = next_item.get("component_index", 0)
@@ -771,7 +770,6 @@ def create_mooring_yaml(
                     next_item["hardware_type"] == "rope"
                     and "dyneema" in next_item["name"].lower()
                 ):
-
                     # Check if there were instruments between these rope segments in original order
                     current_component_index = hw_item.get("component_index", 0)
                     next_component_index = next_item.get("component_index", 0)

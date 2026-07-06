@@ -66,10 +66,14 @@ def calculate_cumulative_heights(elements):
     return elements
 
 
-def create_enriched_yaml(config_path, inline_elements, clamp_elements, config):
+def create_enriched_yaml(
+    config_path, inline_elements, clamp_elements, config, output_dir=None
+):
     """Create an enriched YAML file with calculated HAB ranges"""
     base_path = Path(config_path)
-    enriched_path = base_path.parent / f"{base_path.stem}_enriched{base_path.suffix}"
+    filename = f"{base_path.stem}_enriched{base_path.suffix}"
+    out_dir = Path(output_dir) if output_dir else base_path.parent
+    enriched_path = out_dir / filename
 
     enriched_config = deepcopy(config)
 
@@ -199,7 +203,7 @@ def split_rope_manually(rope_element, instruments, split_lengths, start_position
             new_rope["position"] = str(start_position + i)
             new_rope["length"] = length
             new_rope["calc_hab"] = current_hab
-            new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i+1})"
+            new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i + 1})"
             rope_segments.append(new_rope)
             current_hab += length
 
@@ -237,13 +241,13 @@ def split_rope_manually(rope_element, instruments, split_lengths, start_position
         new_rope["position"] = str(start_position + i)
         new_rope["length"] = segment_length
         new_rope["calc_hab"] = current_hab
-        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i+1})"
+        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i + 1})"
 
         rope_segments.append(new_rope)
         current_hab += segment_length
 
         print(
-            f"  Segment {i+1}: {segment_length:.1f}m, HAB {segment_start_hab:.1f}-{segment_end_hab:.1f}, {len(segment_instruments)} instruments"
+            f"  Segment {i + 1}: {segment_length:.1f}m, HAB {segment_start_hab:.1f}-{segment_end_hab:.1f}, {len(segment_instruments)} instruments"
         )
 
     return rope_segments
@@ -296,7 +300,7 @@ def split_elements_for_columns(
             and element_height > target_height_per_column
         ):
             print(
-                f"Splitting rope at position {element.get('position')} (height: {element_height:.2f}\" > target: {target_height_per_column:.2f}\")"
+                f'Splitting rope at position {element.get("position")} (height: {element_height:.2f}" > target: {target_height_per_column:.2f}")'
             )
 
             rope_position = element.get("position", "")
@@ -392,7 +396,7 @@ def split_rope_for_target_height(
         new_rope["position"] = str(start_position + i)
         new_rope["length"] = segment_length
         new_rope["calc_hab"] = current_hab
-        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i+1})"
+        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i + 1})"
 
         segment_start_hab = current_hab
         segment_end_hab = current_hab + segment_length
@@ -407,7 +411,7 @@ def split_rope_for_target_height(
         rope_segments.append(new_rope)
         current_hab += segment_length
 
-    segment_lengths_str = [f'{seg.get("length"):.1f}m' for seg in rope_segments]
+    segment_lengths_str = [f"{seg.get('length'):.1f}m" for seg in rope_segments]
     print(f"  Split into {len(rope_segments)} segments: {segment_lengths_str}")
     return rope_segments
 
@@ -441,7 +445,7 @@ def split_oversized_rope_sections(
                 new_elements.append(element)
             else:
                 print(
-                    f"Splitting rope at position {element.get('position')} (height: {current_height:.2f}\" > {max_height}\")"
+                    f'Splitting rope at position {element.get("position")} (height: {current_height:.2f}" > {max_height}")'
                 )
 
                 rope_position = element.get("position", "")
@@ -543,7 +547,7 @@ def split_rope_with_instruments(
         new_rope["position"] = str(current_position + i)
         new_rope["length"] = segment_length
         new_rope["calc_hab"] = current_hab
-        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (segment {i+1})"
+        new_rope["label"] = f"{rope_element.get('label', 'Rope')} (segment {i + 1})"
 
         segment_start_hab = current_hab
         segment_end_hab = current_hab + segment_length
@@ -558,7 +562,7 @@ def split_rope_with_instruments(
         rope_segments.append(new_rope)
         current_hab += segment_length
 
-    segment_lengths_str = [f'{seg.get("length"):.1f}m' for seg in rope_segments]
+    segment_lengths_str = [f"{seg.get('length'):.1f}m" for seg in rope_segments]
     print(f"  Split into {len(rope_segments)} segments: {segment_lengths_str}")
     return rope_segments
 
@@ -739,7 +743,7 @@ def calculate_hab_based_positions(elements, image_metadata, config):
         )
 
         print(
-            f"  DEBUG MAIN: HAB {element_hab:6.1f}m -> y={element_y:6.2f}\" : {element.get('label', 'Unknown')}"
+            f'  DEBUG MAIN: HAB {element_hab:6.1f}m -> y={element_y:6.2f}" : {element.get("label", "Unknown")}'
         )
         current_y_inches = element_y
 
@@ -788,7 +792,7 @@ def crop_png_whitespace(png_path, margin=20):
             cropped_img.save(png_path)
 
             print(
-                f"Cropped {png_path}: {width}x{height} -> {right-left}x{bottom-top} ({((right-left)*(bottom-top))//(width*height)*100:.1f}% of original)"
+                f"Cropped {png_path}: {width}x{height} -> {right - left}x{bottom - top} ({((right - left) * (bottom - top)) // (width * height) * 100:.1f}% of original)"
             )
             return True
         else:

@@ -75,7 +75,7 @@ def find_text_regions(image_path, debug=False):
     if debug:
         print(f"Found {len(merged_regions)} text regions:")
         for i, (y_min, y_max) in enumerate(merged_regions):
-            print(f"  Region {i+1}: y={y_min}-{y_max} (height: {y_max-y_min}px)")
+            print(f"  Region {i + 1}: y={y_min}-{y_max} (height: {y_max - y_min}px)")
 
     return merged_regions
 
@@ -393,7 +393,7 @@ def slice_diagram(
     crop_left, _, crop_right, _ = content_bounds
 
     print(
-        f'Content width bounds: x={crop_left}-{crop_right} ({(crop_right-crop_left)/dpi:.2f}")'
+        f'Content width bounds: x={crop_left}-{crop_right} ({(crop_right - crop_left) / dpi:.2f}")'
     )
 
     for i, (start_y, end_y) in enumerate(slice_points):
