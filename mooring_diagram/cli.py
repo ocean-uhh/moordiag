@@ -3,6 +3,8 @@
 Usage:
     moordiag hardware config.yaml [options]
     moordiag single config.yaml [options]
+    moordiag array array_config.yaml [options]
+    moordiag enrich config.yaml [config2.yaml ...]
 """
 
 import argparse
@@ -118,6 +120,55 @@ def cmd_single(args):
     return 0
 
 
+def cmd_enrich(args):
+    """Walk inline elements from anchor upward, compute hab_bottom/hab_top, write *_enriched.yaml.
+
+    Enrichment accumulates the physical length of each inline component (shackles,
+    ropes, floats, etc.) to determine where each element sits relative to the seabed.
+    Clamp instruments already carry explicit hab: values and pass through unchanged.
+    The enriched file is what all diagram generators use for vertical positioning.
+    """
+    from .hardware import process_hardware_config, create_enriched_yaml
+    from .readers import load_mooring_config
+
+    output_dir = args.output_dir
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
+
+    had_errors = False
+    for config_path in args.configs:
+        config_path = Path(config_path)
+        if not config_path.exists():
+            print(f"Error: {config_path} not found")
+            had_errors = True
+            continue
+        config = load_mooring_config(str(config_path))
+        elements = process_hardware_config(config)
+        clamp_elements = config.get("clamp", [])
+        out = create_enriched_yaml(
+            str(config_path), elements, clamp_elements, config, output_dir=output_dir
+        )
+        print(f"Enriched: {out}")
+    return 1 if had_errors else 0
+
+
+def cmd_array(args):
+    """Generate A3 landscape array diagram from an array YAML config."""
+    from .array import generate_array_diagram
+
+    output_dir = args.output_dir
+    os.makedirs(output_dir, exist_ok=True)
+
+    generate_array_diagram(
+        args.config,
+        output_dir=output_dir,
+        dpi=args.dpi,
+        use_hab=args.use_hab,
+        force_enrich=args.enrich,
+    )
+    return 0
+
+
 def main():
     """Entry point for the moordiag command."""
     parser = argparse.ArgumentParser(
@@ -193,6 +244,62 @@ def main():
         help="Print debug information during processing",
     )
     sg.set_defaults(func=cmd_single)
+
+    # moordiag array
+    ar = subparsers.add_parser(
+        "array",
+        help="Array diagram: all moorings on A3 landscape",
+    )
+    ar.add_argument("config", help="Path to array YAML config file")
+    ar.add_argument(
+        "--output-dir",
+        "-o",
+        default="diagrams",
+        help="Output directory (default: diagrams)",
+    )
+    ar.add_argument(
+        "--dpi",
+        type=int,
+        default=300,
+        help="Output resolution in DPI (default: 300)",
+    )
+    ar.add_argument(
+        "--hab",
+        dest="use_hab",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Show height-above-bottom labels (default: on); use --no-hab for depth labels",
+    )
+    ar.add_argument(
+        "--enrich",
+        action="store_true",
+        help="Re-run HAB enrichment even if enriched files already exist",
+    )
+    ar.set_defaults(func=cmd_array)
+
+    # moordiag enrich
+    en = subparsers.add_parser(
+        "enrich",
+        help="Pre-compute HAB values and write *_enriched.yaml alongside each config",
+        description=(
+            "Walk the inline: elements from anchor upward, accumulating component lengths "
+            "to compute hab_bottom and hab_top for each element. Clamp instruments already "
+            "carry explicit hab: values and pass through unchanged. The enriched file is what "
+            "all diagram generators use for vertical positioning. Always overwrites."
+        ),
+    )
+    en.add_argument(
+        "configs",
+        nargs="+",
+        help="One or more mooring YAML config files to enrich",
+    )
+    en.add_argument(
+        "--output-dir",
+        "-o",
+        default=None,
+        help="Write enriched files to this directory instead of alongside source (default: same dir as source)",
+    )
+    en.set_defaults(func=cmd_enrich)
 
     args = parser.parse_args()
     return args.func(args)

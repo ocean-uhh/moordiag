@@ -235,7 +235,7 @@ def assemble_chunks_to_a4(
 
     if debug:
         print(
-            f'A4 page: {a4_width}x{a4_height}px ({a4_width/dpi:.2f}" x {a4_height/dpi:.2f}")'
+            f'A4 page: {a4_width}x{a4_height}px ({a4_width / dpi:.2f}" x {a4_height / dpi:.2f}")'
         )
         print(f"Content area: {content_width}x{content_height}px")
 
@@ -287,9 +287,9 @@ def assemble_chunks_to_a4(
 
         if debug:
             print(
-                f"Chunk {i+1}: {chunk_name} - {chunk_img.width}x{chunk_img.height}px "
+                f"Chunk {i + 1}: {chunk_name} - {chunk_img.width}x{chunk_img.height}px "
                 f"-> {trimmed_img.width}x{trimmed_img.height}px (trimmed) "
-                f'({trimmed_img.width/dpi:.2f}" x {trimmed_img.height/dpi:.2f}")'
+                f'({trimmed_img.width / dpi:.2f}" x {trimmed_img.height / dpi:.2f}")'
             )
 
     max_chunk_width = (content_width - gap_px) // 2
@@ -305,7 +305,7 @@ def assemble_chunks_to_a4(
     if debug:
         print(f"Scale factor: {max_scale_factor:.3f}")
         print(
-            f'Scaled chunk width: {scaled_chunk_width}px ({scaled_chunk_width/dpi:.2f}")'
+            f'Scaled chunk width: {scaled_chunk_width}px ({scaled_chunk_width / dpi:.2f}")'
         )
 
     pdf_pages = []

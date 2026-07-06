@@ -13,7 +13,7 @@ pip install -e .          # install the moordiag CLI
 
 ## Usage
 
-The package installs a `moordiag` command with two subcommands.
+The package installs a `moordiag` command with four subcommands.
 
 ### `moordiag hardware` — detailed hardware diagram
 
@@ -59,6 +59,61 @@ Options:
 | `--debug` | off | Print layout debug info |
 
 Output: `<output_dir>/<mooring_name>_single.pdf`
+
+### `moordiag array` — multi-mooring array diagram
+
+Renders all moorings in an array config side-by-side on an A3 landscape page,
+with a metadata table (coordinates, waterdepth, instrument counts) below each.
+
+```bash
+moordiag array config/dsTriangles_2026.array.yaml
+moordiag array config/dsTriangles_2026.array.yaml -o output_dir
+moordiag array config/dsTriangles_2026.array.yaml --no-hab
+moordiag array config/dsTriangles_2026.array.yaml --enrich
+```
+
+Options:
+
+| Flag | Default | Description |
+|---|---|---|
+| `-o, --output-dir` | `diagrams/` | Output directory |
+| `--hab / --no-hab` | on | Show HAB labels; `--no-hab` shows depth (waterdepth − hab) |
+| `--dpi` | 300 | Output resolution |
+| `--enrich` | off | Re-run enrichment even if enriched files already exist |
+
+Output: `<output_dir>/<array_name>_array.pdf`
+
+### `moordiag enrich` — pre-compute HAB values
+
+Walks the `inline:` elements of a mooring config from anchor upward, accumulating
+the physical length of each component (shackles, ropes, floats, etc.) to compute
+where each element sits relative to the seabed. Adds `hab_bottom` and `hab_top` to
+every inline element and writes the result as `*_enriched.yaml`.
+
+`clamp:` instruments already carry explicit `hab:` values and pass through unchanged.
+
+The enriched file is what all diagram generators use — the drawing code needs
+absolute vertical positions to place elements correctly, and those only exist
+after enrichment.
+
+```bash
+moordiag enrich config/dsK1_manual.mooring.yaml
+moordiag enrich config/ds*_manual.mooring.yaml        # multiple files
+moordiag enrich config/dsK1_manual.mooring.yaml -o enriched_dir
+```
+
+Options:
+
+| Flag | Default | Description |
+|---|---|---|
+| `-o, --output-dir` | same dir as source | Write enriched files here instead of alongside source |
+
+Output: `<source_dir>/<config_stem>_enriched.mooring.yaml` (e.g. `dsK1_manual_enriched.mooring.yaml`; always overwrites)
+
+> **Note:** `moordiag hardware` and `moordiag single` re-enrich automatically on
+> every run. `moordiag array` reuses existing enriched files unless `--enrich` is
+> passed. Running `moordiag enrich` lets you pre-generate or refresh enriched files
+> without producing a diagram.
 
 ## Configuration format
 

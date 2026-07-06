@@ -145,53 +145,61 @@ def add_array_element_labels(ax, layout, vocab=None, label_offset=0.3):
     # Add element labels for each group (more compact than full diagrams)
     for group_items in element_groups.values():
         if len(group_items) == 1:
-            # Single element - label at its center
             item = group_items[0]
             element = item["element"]
-            label_text = element["label"]
-
-            # Add serial number if it's not 'n/a' or '0000'
-            serial = element.get("serial", "n/a")
-            if serial and serial.lower() != "n/a" and serial != "0000":
-                label_text += f"  {serial}"
-            elif serial and serial.lower() != "n/a":
-                label_text += "  _______"
-
             label_x = item["x"] + label_offset
             label_y = item["y"]
         else:
-            # Repeat group - label at middle of the group
             min_y = min(item["y"] - item["height_inches"] / 2 for item in group_items)
             max_y = max(item["y"] + item["height_inches"] / 2 for item in group_items)
-            middle_y = (min_y + max_y) / 2
-
             element = group_items[0]["element"]
-            label_text = element["label"]
-
-            # Add serial number if it's not 'n/a' or '0000'
-            serial = element.get("serial", "n/a")
-            if serial and serial.lower() != "n/a" and serial != "0000":
-                label_text += f"  {serial}"
-            elif serial and serial.lower() != "n/a":
-                label_text += "  _______"
-
             label_x = group_items[0]["x"] + label_offset
-            label_y = middle_y
+            label_y = (min_y + max_y) / 2
 
-        # Add compact text label (smaller font for arrays)
-        ax.text(
-            label_x,
-            label_y,
-            label_text,
-            horizontalalignment="left",
-            verticalalignment="center",
-            fontsize=8,
-            color="black",
-        )
+        label_only = element.get("label") or ""
+        raw_serial = element.get("serial", "n/a") or "n/a"
+        if raw_serial.lower() != "n/a" and raw_serial != "0000":
+            serial_str = raw_serial
+        elif raw_serial.lower() != "n/a":
+            serial_str = "_______"
+        else:
+            serial_str = ""
+
+        combined = f"{label_only}  {serial_str}" if serial_str else label_only
+
+        if len(combined) > 20 and serial_str:
+            ax.text(
+                label_x,
+                label_y,
+                label_only,
+                horizontalalignment="left",
+                verticalalignment="bottom",
+                fontsize=8,
+                color="black",
+            )
+            ax.text(
+                label_x,
+                label_y,
+                serial_str,
+                horizontalalignment="left",
+                verticalalignment="top",
+                fontsize=8,
+                color="black",
+            )
+        else:
+            ax.text(
+                label_x,
+                label_y,
+                combined,
+                horizontalalignment="left",
+                verticalalignment="center",
+                fontsize=8,
+                color="black",
+            )
 
 
-def add_array_depth_labels(ax, layout, label_offset=0.3):
-    """Add depth labels for array display (left side)
+def add_array_depth_labels(ax, layout, label_offset=0.3, use_hab=True, waterdepth=None):
+    """Add depth/HAB labels for array display (left side)
 
     More compact than individual mooring diagrams
     """
@@ -206,21 +214,29 @@ def add_array_depth_labels(ax, layout, label_offset=0.3):
 
     # Add depth labels for each group
     for group_items in element_groups.values():
+
+        def _hab_or_depth(element):
+            hab = element.get("hab")
+            if not use_hab:
+                # Prefer explicit depth field; otherwise compute from waterdepth - hab
+                if element.get("depth") is not None:
+                    return round(abs(element["depth"]))
+                if hab is not None and isinstance(waterdepth, (int, float)):
+                    return round(waterdepth - hab)
+            val = hab if hab is not None else element.get("depth", 0)
+            return round(abs(val))
+
         if len(group_items) == 1:
-            # Single element - label at its center
             item = group_items[0]
-            depth_text = (
-                f"{round(abs(item['element']['depth']))}"  # No 'm' for compactness
-            )
+            depth_text = str(_hab_or_depth(item["element"]))
             label_x = item["x"] - label_offset
             label_y = item["y"]
         else:
-            # Repeat group - label at middle of the group
             min_y = min(item["y"] - item["height_inches"] / 2 for item in group_items)
             max_y = max(item["y"] + item["height_inches"] / 2 for item in group_items)
             middle_y = (min_y + max_y) / 2
 
-            depth_text = f"{round(abs(group_items[0]['element']['depth']))}"
+            depth_text = str(_hab_or_depth(group_items[0]["element"]))
             label_x = group_items[0]["x"] - label_offset
             label_y = middle_y
 
@@ -249,11 +265,11 @@ def count_instruments_by_type(elements):
     counts = {"MC": 0, "Aqd": 0, "TR": 0, "ADCP": 0}
 
     for element in elements:
-        label = element.get("label", "").strip()
-        instrument = element.get("instrument", "").strip()
+        label = (element.get("label") or "").strip()
+        instrument = (element.get("instrument") or "").strip()
 
-        # Count ADCPs based on instrument field
-        if instrument == "ADCP":
+        # Count ADCPs based on instrument field or WH75 label
+        if instrument == "ADCP" or "ADCP" in label or "WH75" in label:
             counts["ADCP"] += 1
         # Count other instruments based on label content (after vocabulary substitution)
         elif "MC" in label or label.startswith("SM"):
@@ -262,8 +278,6 @@ def count_instruments_by_type(elements):
             counts["Aqd"] += 1
         elif "TR" in label or label.startswith("TR") or label.startswith("soloT"):
             counts["TR"] += 1
-        elif "ADCP" in label:
-            counts["ADCP"] += 1
 
     return counts
 
@@ -283,8 +297,14 @@ def add_array_metadata_table(ax, config, elements, x_center, y_bottom, table_wid
     # Extract key metadata
     mooring_name = config.get("name", "Unknown")
     waterdepth = config.get("waterdepth", "N/A")
-    latitude = config.get("latitude", "N/A")
-    longitude = config.get("longitude", "N/A")
+    latitude = config.get(
+        "seabed_latitude",
+        config.get("deployment_latitude", config.get("latitude", "N/A")),
+    )
+    longitude = config.get(
+        "seabed_longitude",
+        config.get("deployment_longitude", config.get("longitude", "N/A")),
+    )
 
     # Count instruments
     instrument_counts = count_instruments_by_type(elements)
@@ -403,7 +423,7 @@ def add_array_metadata_table(ax, config, elements, x_center, y_bottom, table_wid
     # Row 6: Anchor wet weight - find anchor element
     anchor_wet = None
     for element in elements:
-        if element.get("label", "").lower() == "anchor":
+        if (element.get("label") or "").lower() == "anchor":
             anchor_wet = element.get("anchor_wet")
             break
 
@@ -493,7 +513,12 @@ def draw_array_mooring(ax, mooring_data, x_center, image_metadata, config, y_bot
     draw_array_mooring_line(ax, layout)
     place_array_images(ax, layout, image_metadata)
     add_array_element_labels(ax, layout, mooring_data.get("vocab"))
-    add_array_depth_labels(ax, layout)
+    add_array_depth_labels(
+        ax,
+        layout,
+        use_hab=config.get("USE_HAB", True),
+        waterdepth=mooring_data["config"].get("waterdepth"),
+    )
 
     # Add metadata table below mooring (in negative space)
     metadata_y = -0.2  # In negative y space below the anchor

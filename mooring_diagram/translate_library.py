@@ -92,7 +92,6 @@ def convert_library_to_yaml(df, output_path):
 
     # Process each row in the DataFrame
     for index, row in df.iterrows():
-
         # Skip completely empty rows
         if row.isna().all():
             continue

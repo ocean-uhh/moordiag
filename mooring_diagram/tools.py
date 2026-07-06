@@ -394,7 +394,7 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
             else 0
         )
         height = max_y - min_y
-        print(f'  Column {i+1}: {len(positions)} elements, height {height:.2f}"')
+        print(f'  Column {i + 1}: {len(positions)} elements, height {height:.2f}"')
 
     # Group columns into pages (2 columns per page)
     # Note: For proper anchor placement, we need to ensure anchor (deepest elements) end up on right column of last page
@@ -457,7 +457,7 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
     print(f"Created {len(pages)} pages")
     for i, page in enumerate(pages):
         print(
-            f"  Page {i+1}: {len(page['left'])} left, {len(page['right'])} right, has_anchor: {page['has_anchor']}"
+            f"  Page {i + 1}: {len(page['left'])} left, {len(page['right'])} right, has_anchor: {page['has_anchor']}"
         )
 
     # DEBUG: Compare breaking heights vs final positioning heights
@@ -474,7 +474,7 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
             breaking_height = calculate_plotted_height(elements, image_metadata, config)
 
             print(
-                f'  Column {i+1}: Breaking calc: {breaking_height:.2f}", Final calc: {final_height:.2f}", Diff: {final_height - breaking_height:+.2f}"'
+                f'  Column {i + 1}: Breaking calc: {breaking_height:.2f}", Final calc: {final_height:.2f}", Diff: {final_height - breaking_height:+.2f}"'
             )
 
     return pages

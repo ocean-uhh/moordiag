@@ -137,7 +137,7 @@ def add_element_labels(ax, layout):
             # Single element - label at its center
             item = group_items[0]
             element = item["element"]
-            label_text = element["label"]
+            label_text = element.get("label") or ""
 
             # For rope elements, add length in parentheses
             hardware_type = element.get("hardware_type", "")
@@ -169,7 +169,7 @@ def add_element_labels(ax, layout):
             middle_y = (min_y + max_y) / 2
 
             element = group_items[0]["element"]
-            label_text = element["label"]
+            label_text = element.get("label") or ""
 
             # For rope elements, add length in parentheses
             hardware_type = element.get("hardware_type", "")
@@ -192,7 +192,7 @@ def add_element_labels(ax, layout):
             else:
                 label_y = middle_y  # Middle for other elements
 
-        if not label_text.strip():
+        if not (label_text or "").strip():
             continue
 
         # Add text label (blue for ropes, black for others)
@@ -449,7 +449,7 @@ def place_images(ax, layout, image_metadata, config=None):
                 current_plot_y = max(current_plot_y, element_top)
 
                 print(
-                    f"  DEBUG ROPE-START: After {element.get('label', 'Unknown')} at y={item['y']:.2f}\", current_plot_y={current_plot_y:.2f}\""
+                    f'  DEBUG ROPE-START: After {element.get("label", "Unknown")} at y={item["y"]:.2f}", current_plot_y={current_plot_y:.2f}"'
                 )
 
                 # Draw instruments on this rope if any, continuing from current position
@@ -551,7 +551,7 @@ def draw_instruments_on_rope(
 
         # DEBUG: Show instrument positioning
         print(
-            f"  DEBUG ROPE: HAB {instrument_hab:6.1f}m -> y={instrument_y:6.2f}\" : {instrument.get('label', 'Unknown')} (pixel-spaced)"
+            f'  DEBUG ROPE: HAB {instrument_hab:6.1f}m -> y={instrument_y:6.2f}" : {instrument.get("label", "Unknown")} (pixel-spaced)'
         )
 
         # Get instrument image
@@ -648,7 +648,7 @@ def draw_instruments_on_rope(
                 )
 
                 print(
-                    f"  DEBUG ROPE: HAB {instrument_hab:6.1f}m -> y={instrument_y:6.2f}\" : {instrument.get('label', 'Unknown')} (on rope)"
+                    f'  DEBUG ROPE: HAB {instrument_hab:6.1f}m -> y={instrument_y:6.2f}" : {instrument.get("label", "Unknown")} (on rope)'
                 )
 
     # Add rope distance markers in blue
