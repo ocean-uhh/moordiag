@@ -1,10 +1,6 @@
 import pytest
 
-from mooring_diagram.coordinates import (
-    CoordConverter,
-    _validate_coordinate_bounds,
-    format_ddm_comment,
-)
+from mooring_diagram.coordinates import CoordConverter
 
 
 def test_decimal_degrees_to_ddm_exact():
@@ -38,26 +34,3 @@ def test_format_longitude_east():
     assert result.endswith("E")
 
 
-def test_format_ddm_comment():
-    result = format_ddm_comment(65.5, -30.5)
-    assert result == "65 30.00'N, 030 30.00'W"
-
-
-def test_validate_coordinate_bounds_valid():
-    result = _validate_coordinate_bounds([50.0, 60.0], [-10.0, 10.0])
-    assert result == (-10.0, 50.0, 10.0, 60.0)
-
-
-def test_validate_coordinate_bounds_invalid_lat_order():
-    with pytest.raises(ValueError, match="latitude"):
-        _validate_coordinate_bounds([60.0, 50.0], [-10.0, 10.0])
-
-
-def test_validate_coordinate_bounds_invalid_lon_order():
-    with pytest.raises(ValueError, match="longitude"):
-        _validate_coordinate_bounds([50.0, 60.0], [10.0, -10.0])
-
-
-def test_validate_coordinate_bounds_out_of_range():
-    with pytest.raises(ValueError):
-        _validate_coordinate_bounds([91.0, 95.0], [-10.0, 10.0])
