@@ -27,5 +27,5 @@ def test_load_depth_order_mooring():
 
 
 def test_missing_file_raises(tmp_path):
-    with pytest.raises(SystemExit):
+    with pytest.raises(FileNotFoundError):
         load_mooring_config(tmp_path / "does_not_exist.yaml")

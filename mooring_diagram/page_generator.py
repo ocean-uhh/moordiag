@@ -57,7 +57,8 @@ def generate_single_page(
         title = f"{mooring_name.replace('_', '-')} - page {page_num} of {total_pages}"
     else:
         output_path = f"{output_dir}/{mooring_name}.png"
-        title = f"{mooring_name.replace('_', '-')} - as planned"
+        deploy_status = "as deployed" if config.get("seabed_latitude") else "as planned"
+        title = f"{mooring_name.replace('_', '-')} - {deploy_status}"
 
     # Create figure
     fig, ax = plt.subplots(figsize=(PAGE_WIDTH, PAGE_HEIGHT))
@@ -71,7 +72,8 @@ def generate_single_page(
 
     # Page title: mooring name (left) and page number (right)
     if not skip_metadata:
-        left_title = f"{mooring_name.replace('_', '-')} (as planned)"
+        deploy_status = "as deployed" if config.get("seabed_latitude") else "as planned"
+        left_title = f"{mooring_name.replace('_', '-')} ({deploy_status})"
         right_title = f"page {page_num}/{total_pages}"
         ax.text(
             0.1,
@@ -164,7 +166,11 @@ def generate_single_page(
         )
         place_images(ax, left_layout, image_metadata, config)
         add_depth_labels(ax, left_layout, use_hab, config)
-        add_element_labels(ax, left_layout)
+        add_element_labels(
+            ax,
+            left_layout,
+            show_sample_interval=config.get("SHOW_SAMPLE_INTERVAL", False),
+        )
 
         # Add continuation indicator on left column for all pages
         add_continuation_indicator(ax, left_layout, "left")
@@ -178,7 +184,11 @@ def generate_single_page(
         )
         place_images(ax, right_layout, image_metadata, config)
         add_depth_labels(ax, right_layout, use_hab, config)
-        add_element_labels(ax, right_layout)
+        add_element_labels(
+            ax,
+            right_layout,
+            show_sample_interval=config.get("SHOW_SAMPLE_INTERVAL", False),
+        )
 
         add_mooring_backbone_line(ax, left_layout)
         add_mooring_backbone_line(ax, right_layout)
@@ -200,7 +210,11 @@ def generate_single_page(
         )
         place_images(ax, center_layout, image_metadata, config)
         add_depth_labels(ax, center_layout, use_hab, config)
-        add_element_labels(ax, center_layout)
+        add_element_labels(
+            ax,
+            center_layout,
+            show_sample_interval=config.get("SHOW_SAMPLE_INTERVAL", False),
+        )
 
         # Add continuation indicator if not the last page
         if page_num < total_pages:
@@ -225,7 +239,11 @@ def generate_single_page(
         )
         place_images(ax, center_layout, image_metadata, config)
         add_depth_labels(ax, center_layout, use_hab, config)
-        add_element_labels(ax, center_layout)
+        add_element_labels(
+            ax,
+            center_layout,
+            show_sample_interval=config.get("SHOW_SAMPLE_INTERVAL", False),
+        )
 
         # Add continuation indicator if not the last page
         if page_num < total_pages:

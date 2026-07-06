@@ -120,7 +120,7 @@ def draw_mooring_line(
             )
 
 
-def add_element_labels(ax, layout):
+def add_element_labels(ax, layout, show_sample_interval=False):
     """Add element labels to the right of each image or repeat group"""
     # Group elements by their original element ID to handle repeats
     element_groups = {}
@@ -146,7 +146,15 @@ def add_element_labels(ax, layout):
                 label_text += f" ({length}m)"
 
             # Add serial number if it's not 'n/a' or '0000'
-            serial = element.get("serial", "n/a")
+            serial = str(element.get("serial", "n/a") or "n/a")
+            if (
+                show_sample_interval
+                and serial
+                and serial.lower() not in ("n/a", "0000")
+            ):
+                rate = element.get("sample_interval_seconds")
+                if rate is not None:
+                    serial = f"{serial} ({rate})"
             if serial and serial.lower() != "n/a" and serial != "0000":
                 label_text += f"  {serial}"
             elif serial and serial.lower() != "n/a":
@@ -178,7 +186,15 @@ def add_element_labels(ax, layout):
                 label_text += f" ({length}m)"
 
             # Add serial number if it's not 'n/a' or '0000'
-            serial = element.get("serial", "n/a")
+            serial = str(element.get("serial", "n/a") or "n/a")
+            if (
+                show_sample_interval
+                and serial
+                and serial.lower() not in ("n/a", "0000")
+            ):
+                rate = element.get("sample_interval_seconds")
+                if rate is not None:
+                    serial = f"{serial} ({rate})"
             if serial and serial.lower() != "n/a" and serial != "0000":
                 label_text += f"  {serial}"
             elif serial and serial.lower() != "n/a":
@@ -620,7 +636,7 @@ def draw_instruments_on_rope(
                 # Add instrument label on the right side
                 instrument_label = instrument.get("label", "Unknown")
                 # Add serial number if available
-                serial = instrument.get("serial", "n/a")
+                serial = str(instrument.get("serial", "n/a") or "n/a")
                 if serial and serial.lower() != "n/a" and serial != "0000":
                     instrument_label += f"  {serial}"
 

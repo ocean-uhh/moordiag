@@ -1,6 +1,107 @@
 #!/usr/bin/env python3
 """Calculation and data processing tools for mooring diagram generator."""
 
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+def validate_mooring_config(config):
+    """Validate a mooring config dict. Raises ValueError for fatal errors, logs warnings for minor ones."""
+    if not isinstance(config, dict):
+        raise ValueError(
+            "Mooring config must be a mapping/dict (is the YAML file empty or malformed?)"
+        )
+    name = config.get("name") or ""
+    year_val = config.get("year")
+    year = str(year_val) if year_val is not None else ""
+    waterdepth = config.get("waterdepth")
+
+    if not name:
+        raise ValueError("Mooring config is missing 'name' field")
+
+    if year and year not in name:
+        logger.warning(
+            "Mooring '%s': year '%s' not found in name — possible typo?", name, year
+        )
+
+    if (
+        waterdepth is None
+        or not isinstance(waterdepth, (int, float))
+        or waterdepth <= 0
+    ):
+        raise ValueError(
+            f"Mooring '{name}': waterdepth is '{waterdepth}' — expected a positive number"
+        )
+
+    for section in ("inline", "clamp"):
+        elems = config.get(section) or []
+        if not isinstance(elems, list):
+            logger.warning("Mooring '%s': '%s' is not a list", name, section)
+            continue
+        for elem in elems:
+            hab = elem.get("hab")
+            if hab is None:
+                continue
+            if not isinstance(hab, (int, float)):
+                logger.warning(
+                    "Mooring '%s': %s element '%s' has non-numeric hab=%r",
+                    name,
+                    section,
+                    elem.get("label")
+                    or elem.get("clamp_id")
+                    or elem.get("position", "?"),
+                    hab,
+                )
+                continue
+            if not (0 <= hab <= waterdepth):
+                logger.warning(
+                    "Mooring '%s': %s element '%s' has hab=%.1f outside [0, %.1f]",
+                    name,
+                    section,
+                    elem.get("label")
+                    or elem.get("clamp_id")
+                    or elem.get("position", "?"),
+                    hab,
+                    waterdepth,
+                )
+
+
+def validate_array_config(config):
+    """Validate an array config dict. Logs warnings for missing or malformed entries."""
+    if not isinstance(config, dict):
+        logger.warning("Array config is not a mapping/dict: %r", type(config).__name__)
+        return
+    name = config.get("name") or ""
+    moorings = config.get("moorings") or []
+    if not isinstance(moorings, list):
+        logger.warning("Array config '%s': 'moorings' is not a list", name)
+        return
+
+    if not name:
+        logger.warning("Array config is missing 'name' field")
+
+    if not moorings:
+        logger.warning("Array config '%s' has no moorings", name)
+
+    for entry in moorings:
+        if not entry.get("mooring"):
+            logger.warning(
+                "Array config '%s': mooring entry missing 'mooring' key: %s",
+                name,
+                entry,
+            )
+        if not entry.get("config"):
+            logger.warning(
+                "Array config '%s': mooring entry missing 'config' key: %s", name, entry
+            )
+        if not entry.get("position"):
+            logger.warning(
+                "Array config '%s': mooring '%s' missing 'position'",
+                name,
+                entry.get("mooring", "?"),
+            )
+
 
 def calculate_missing_depth_or_hab(element, waterdepth):
     """Calculate missing depth or HAB values based on waterdepth, or recalculate depth from HAB"""
@@ -47,27 +148,6 @@ def sort_elements_by_depth(elements, use_hab=False):
             key=lambda x: (x["depth"], int(x.get("position", 0))),
             reverse=True,
         )
-
-
-def expand_repeats(elements):
-    """Expand elements that have 'repeat' field into multiple elements"""
-    expanded = []
-    for orig_index, element in enumerate(elements):
-        repeat_count = element.get("repeat", 1)
-        for i in range(repeat_count):
-            expanded_element = element.copy()
-            if repeat_count > 1:
-                expanded_element["is_repeat"] = True
-                expanded_element["repeat_index"] = i
-                expanded_element["original_element_id"] = orig_index
-                # Assign slightly different depths/HAB to repeat elements so they use repeat spacing
-                expanded_element["depth"] = element["depth"] + (i * 0.01)
-                if "hab" in element:
-                    expanded_element["hab"] = element["hab"] + (i * 0.01)
-            else:
-                expanded_element["original_element_id"] = orig_index
-            expanded.append(expanded_element)
-    return expanded
 
 
 def calculate_element_spacing(element, prev_element, config):

@@ -1,6 +1,5 @@
 from mooring_diagram.tools import (
     calculate_missing_depth_or_hab,
-    expand_repeats,
     sort_elements_by_depth,
 )
 
@@ -45,25 +44,3 @@ def test_sort_by_hab_low_to_high():
     assert habs == [100, 200, 400]
 
 
-def test_expand_repeats_no_repeat():
-    elements = [{"position": "1", "label": "Single", "depth": -100}]
-    result = expand_repeats(elements)
-    assert len(result) == 1
-    assert "is_repeat" not in result[0]
-
-
-def test_expand_repeats_creates_copies():
-    elements = [{"position": "1", "label": "Float", "repeat": 3, "depth": -100}]
-    result = expand_repeats(elements)
-    assert len(result) == 3
-    assert all(r["is_repeat"] for r in result)
-    assert [r["repeat_index"] for r in result] == [0, 1, 2]
-
-
-def test_expand_repeats_mixed():
-    elements = [
-        {"position": "1", "label": "Single", "depth": -50},
-        {"position": "2", "label": "Triple", "repeat": 3, "depth": -200},
-    ]
-    result = expand_repeats(elements)
-    assert len(result) == 4

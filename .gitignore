@@ -1,3 +1,5 @@
+example_output/chunks/*
+example_output/*png
 *_enrich*yaml
 
 # Virtual environment
@@ -25,3 +27,4 @@ docs/source/__pycache__/
 
 # macOS
 .DS_Store
+CLAUDE-instructions.md

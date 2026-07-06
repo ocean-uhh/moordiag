@@ -14,79 +14,105 @@ seabed_latitude: 65 31.76 N
 seabed_longitude: 029 23.44 W
 clamp:
 - clamp_id: '2'
-  serial: '26210 (600)'
+  serial: 26210
+
+  sample_interval_seconds: 600
   label: 'SMP-ODO'
   image: microcat.png
   hab: 649
   instrument: sbe37
 - clamp_id: '3'
-  serial: '13552 (120)'
+  serial: 13552
+
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 499.2
   instrument: nortek
 - clamp_id: '6'
-  serial: '13995 (600)'
+  serial: 13995
+
+  sample_interval_seconds: 600
   label: 'SMP-ODO'
   image: microcat.png
   hab: 498.6
   instrument: sbe37
   file_type: TBD
 - clamp_id: '7'
-  serial: '13556 (120)'
+  serial: 13556
+
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 363
   instrument: nortek
 - clamp_id: '8'
-  serial: '13875 (3)'
+  serial: 13875
+
+  sample_interval_seconds: 3
   label: 'TR1050'
   image: rbrsolo.png
   hab: 362
   instrument: 'rbr'
 - clamp_id: '9'
-  serial: '13587 (120)'
+  serial: 13587
+
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 262.5
   instrument: nortek
 - clamp_id: '10'
-  serial: '26263 (600)'
+  serial: 26263
+
+  sample_interval_seconds: 600
   label: 'SMP-ODO'
   image: microcat.png
   hab: 261.5
   instrument: sbe37
 - clamp_id: '11'
-  serial: '13591 (120)'
+  serial: 13591
+
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 127
   instrument: nortek
 - clamp_id: '12'
-  serial: '4959 (60)'
+  serial: 4959
+
+  sample_interval_seconds: 60
   label: 'SM'
   image: microcat.png
   hab: 126.5
   instrument: sbe37
 - clamp_id: '13'
-  serial: '14285 (120)'
+  serial: 14285
+
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 77.5
   instrument: nortek
 - clamp_id: '14'
-  serial: '26262 (600)'
+  serial: 26262
+
+  sample_interval_seconds: 600
   label: 'SMP-ODO'
   image: microcat.png
   hab: 76.5
   instrument: sbe37
 - clamp_id: '16'
-  serial: '16580 (120)'
+  serial: 16580
+
+  sample_interval_seconds: 120
   label: 'Aquadopp'
   image: aquadopp_beam_up.png
   hab: 27
 - clamp_id: '17'
-  serial: '26261 (600)'
+  serial: 26261
+
+  sample_interval_seconds: 600
   label: 'SMP-ODO'
   image: microcat.png
   hab: 26

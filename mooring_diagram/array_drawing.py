@@ -123,7 +123,9 @@ def place_array_images(ax, layout, image_metadata):
             print(f"Warning: Image {img_path} not found")
 
 
-def add_array_element_labels(ax, layout, vocab=None, label_offset=0.3):
+def add_array_element_labels(
+    ax, layout, vocab=None, label_offset=0.3, show_sample_interval=False
+):
     """Add compact element labels for array display
 
     Args:
@@ -157,9 +159,13 @@ def add_array_element_labels(ax, layout, vocab=None, label_offset=0.3):
             label_y = (min_y + max_y) / 2
 
         label_only = element.get("label") or ""
-        raw_serial = element.get("serial", "n/a") or "n/a"
+        raw_serial = str(element.get("serial", "n/a") or "n/a")
         if raw_serial.lower() != "n/a" and raw_serial != "0000":
             serial_str = raw_serial
+            if show_sample_interval:
+                rate = element.get("sample_interval_seconds")
+                if rate is not None:
+                    serial_str = f"{serial_str} ({rate})"
         elif raw_serial.lower() != "n/a":
             serial_str = "_______"
         else:
@@ -512,7 +518,12 @@ def draw_array_mooring(ax, mooring_data, x_center, image_metadata, config, y_bot
     # Draw mooring components
     draw_array_mooring_line(ax, layout)
     place_array_images(ax, layout, image_metadata)
-    add_array_element_labels(ax, layout, mooring_data.get("vocab"))
+    add_array_element_labels(
+        ax,
+        layout,
+        mooring_data.get("vocab"),
+        show_sample_interval=config.get("SHOW_SAMPLE_INTERVAL", False),
+    )
     add_array_depth_labels(
         ax,
         layout,

@@ -9,6 +9,7 @@ Usage:
 
 import argparse
 import os
+import sys
 from pathlib import Path
 
 
@@ -83,6 +84,7 @@ def cmd_single(args):
         dpi=args.dpi,
         use_depth=False,
         use_hab=args.use_hab,
+        show_sample_interval=args.sample_interval,
     )
 
     if not png_path:
@@ -165,6 +167,7 @@ def cmd_array(args):
         dpi=args.dpi,
         use_hab=args.use_hab,
         force_enrich=args.enrich,
+        show_sample_interval=args.sample_interval,
     )
     return 0
 
@@ -239,6 +242,13 @@ def main():
         help="Show height-above-bottom labels (default: on); use --no-hab for depth labels",
     )
     sg.add_argument(
+        "--sample-interval",
+        dest="sample_interval",
+        action="store_true",
+        default=False,
+        help="Append sample interval in seconds to serial numbers, e.g. '7512 (15)'",
+    )
+    sg.add_argument(
         "--debug",
         action="store_true",
         help="Print debug information during processing",
@@ -275,6 +285,13 @@ def main():
         action="store_true",
         help="Re-run HAB enrichment even if enriched files already exist",
     )
+    ar.add_argument(
+        "--sample-interval",
+        dest="sample_interval",
+        action="store_true",
+        default=False,
+        help="Append sample interval in seconds to serial numbers, e.g. '7512 (15)'",
+    )
     ar.set_defaults(func=cmd_array)
 
     # moordiag enrich
@@ -302,7 +319,14 @@ def main():
     en.set_defaults(func=cmd_enrich)
 
     args = parser.parse_args()
-    return args.func(args)
+    try:
+        return args.func(args)
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    except ValueError as exc:
+        print(f"Config error: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
