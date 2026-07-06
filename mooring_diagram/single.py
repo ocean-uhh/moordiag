@@ -43,7 +43,7 @@ SINGLE_KEEP_INLINE = {"recovery_line", "float", "release", "anchor_weight"}
 SINGLE_CONFIG = {
     **CONFIG,
     "HARDWARE_MODE": False,
-    "SPACING_PX": 50,       # Reduced from hardware default (90)
+    "SPACING_PX": 50,  # Reduced from hardware default (90)
     "CLOSE_SPACING_PX": 15,  # Tight spacing for instruments within CLOSE_THRESHOLD_M
     "CLOSE_THRESHOLD_M": 5,  # Instruments within 5m share close spacing
     "USE_HAB": True,
@@ -67,6 +67,7 @@ def generate_single_diagram(
 
     Returns:
         Path to the generated PNG file.
+
     """
     config = load_mooring_config(config_path)
     image_metadata = load_image_metadata()
