@@ -27,3 +27,4 @@ docs/source/__pycache__/
 
 # macOS
 .DS_Store
+CLAUDE-instructions.md
