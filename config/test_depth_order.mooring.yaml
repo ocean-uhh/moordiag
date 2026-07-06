@@ -5,8 +5,8 @@ cruise: test
 ship: TestShip
 deployment_time: '2026-01-01T00:00:00'
 recovery_time: '2026-01-02T00:00:00'
-latitude: 65.0
-longitude: -30.0
+planned_latitude: 65.0
+planned_longitude: -30.0
 elements:
 - position: '1'
   serial: 'test1'

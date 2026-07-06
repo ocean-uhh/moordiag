@@ -120,13 +120,14 @@ def find_safe_slice_points(
             best_slice = int((best_zone[0] + best_zone[1]) / 2)
 
         slice_points.append((best_slice - overlap_px, current_top))
-        current_top = best_slice
 
         if debug:
             print(
                 f"Middle section: y={best_slice - overlap_px}-{current_top} "
                 f"(height: {current_top - (best_slice - overlap_px)}px)"
             )
+
+        current_top = best_slice
 
     if current_top > 200:
         slice_points.append((0, current_top))

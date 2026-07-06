@@ -7,8 +7,8 @@ ship: TestShip
 project: Test Depth Order
 deployment_time: '2026-01-01T'
 recovery_time: '2026-01-02T'
-latitude: 65.0
-longitude: -30.0
+planned_latitude: 65.0
+planned_longitude: -30.0
 moorings:
 - position: '1'
   mooring: test_depth_order_1

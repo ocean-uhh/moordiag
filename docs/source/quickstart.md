@@ -22,8 +22,8 @@ cruise: MSM142
 ship: Merian
 deployment_time: '2026-05-05T00:00:00'
 recovery_time: '2027-05-05T00:00:00'
-latitude: 65.594
-longitude: -29.467
+planned_latitude: 65.594
+planned_longitude: -29.467
 elements:
   - position: '1'
     serial: 'n/a'

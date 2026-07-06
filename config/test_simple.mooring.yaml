@@ -7,8 +7,8 @@ deployment_time: '2026-05-05T00:00:00'
 recovery_time: '2026-04-05T00:00:00'
 deployment_latitude:  65 35.679 N
 deployment_longitude:  29 28.008 W
-latitude: 65 35.679 N
-longitude: 29 28.008 W
+planned_latitude: 65 35.679 N
+planned_longitude: 29 28.008 W
 seabed_latitude: 65 35.679 N
 seabed_longitude: 29 28.008 W
 elements:
