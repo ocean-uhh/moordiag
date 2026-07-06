@@ -50,16 +50,20 @@ def draw_mooring_line(
         if config and config.get("HARDWARE_MODE", False):
             pass  # Don't draw any line above anchor in hardware mode
         else:
-            # Original behavior for non-hardware diagrams
+            # Non-hardware diagrams: draw from top of anchor to bottom of top element
             bottom_element = min(
                 layout["elements"], key=lambda x: x["y"] - x["height_inches"] / 2
             )
             bottom_element_top = (
                 bottom_element["y"] + bottom_element["height_inches"] / 2
             )
+            top_element = max(
+                layout["elements"], key=lambda x: x["y"] + x["height_inches"] / 2
+            )
+            top_element_bottom = top_element["y"] - top_element["height_inches"] / 2
             ax.plot(
                 [center_x, center_x],
-                [bottom_element_top, extended_top],
+                [bottom_element_top, top_element_bottom],
                 "k-",
                 linewidth=0.5,
                 zorder=0,
@@ -137,7 +141,7 @@ def add_element_labels(ax, layout):
 
             # For rope elements, add length in parentheses
             hardware_type = element.get("hardware_type", "")
-            if hardware_type == "rope":
+            if hardware_type == "rope" and label_text:
                 length = element.get("length", 0)
                 label_text += f" ({length}m)"
 
@@ -169,7 +173,7 @@ def add_element_labels(ax, layout):
 
             # For rope elements, add length in parentheses
             hardware_type = element.get("hardware_type", "")
-            if hardware_type == "rope":
+            if hardware_type == "rope" and label_text:
                 length = element.get("length", 0)
                 label_text += f" ({length}m)"
 
@@ -187,6 +191,9 @@ def add_element_labels(ax, layout):
                 label_y = max_y - 0.2  # Near top but 0.2" lower
             else:
                 label_y = middle_y  # Middle for other elements
+
+        if not label_text.strip():
+            continue
 
         # Add text label (blue for ropes, black for others)
         element = group_items[0]["element"] if len(group_items) > 1 else item["element"]
@@ -274,8 +281,11 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
                 depth_text = f"{rounded_depth}m"
                 group_key = f"depth_{rounded_depth}"
             else:
-                # Show HAB (cumulative height from anchor)
-                rounded_height = round(cumulative_height)
+                # Show HAB: prefer explicit hab field, fall back to cumulative_height
+                if "hab" in element and element["hab"] is not None:
+                    rounded_height = round(element["hab"])
+                else:
+                    rounded_height = round(cumulative_height)
                 depth_text = f"{rounded_height}m"
                 group_key = f"hab_{rounded_height}"
 
@@ -287,8 +297,9 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
                 depth_text = f"-{round(abs(value))} m"
                 group_key = f"mooring_depth_{round(abs(value))}"
             elif "hab" in element:
-                depth_text = "N/A (no depth)"
-                group_key = "no_depth"
+                rounded_hab = round(element["hab"])
+                depth_text = f"{rounded_hab}m"
+                group_key = f"hab_{rounded_hab}"
             else:
                 # For hardware mode, skip elements without depth/HAB rather than showing N/A
                 if config and config.get("HARDWARE_MODE", False):
