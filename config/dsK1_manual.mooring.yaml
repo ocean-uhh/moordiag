@@ -11,203 +11,263 @@ seabed_latitude: 65 33.92 N
 seabed_longitude: 029 24.70 W
 clamp:
 - clamp_id: '1'
-  serial: '7510 (15)'
+  serial: 7510
+
+  sample_interval_seconds: 15
   label: 'SM-p'
   image: microcat.png
   hab: 553.9
   instrument: sbe37
 - clamp_id: '2'
-  serial: '7508 (15)'
+  serial: 7508
+
+  sample_interval_seconds: 15
   label: 'SM-p'
   image: microcat.png
   hab: 405.7
   instrument: sbe37
 - clamp_id: '3'
-  serial: '13874 (3)'
+  serial: 13874
+
+  sample_interval_seconds: 3
   label: 'TR1050'
   image: rbrsolo.png
   hab: 295.7
   instrument: rbr
 - clamp_id: '4'
-  serial: '13876 (3)'
+  serial: 13876
+
+  sample_interval_seconds: 3
   label: 'TR1050'
   image: rbrsolo.png
   hab: 285.7
 - clamp_id: '5'
-  serial: '13889 (3)'
+  serial: 13889
+
+  sample_interval_seconds: 3
   label: 'TR1050'
   image: rbrsolo.png
   hab: 275.7
   instrument: rbr
   file_type: TBD
 - clamp_id: '6'
-  serial: '15571 (3)'
+  serial: 15571
+
+  sample_interval_seconds: 3
   label: 'TR1050'
   image: rbrsolo.png
   hab: 265.7
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '7'
-  serial: '7516 (15)'
+  serial: 7516
+
+  sample_interval_seconds: 15
   label: 'SM-p'
   image: microcat.png
   hab: 255.7
 - clamp_id: '8'
-  serial: '15572 (3)'
+  serial: 15572
+
+  sample_interval_seconds: 3
   label: 'TR1050'
   image: rbrsolo.png
   hab: 245.7
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '9'
-  serial: '15573 (3)'
+  serial: 15573
+
+  sample_interval_seconds: 3
   label: 'TR1050'
   image: rbrsolo.png
   hab: 235.7
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '10'
-  serial: '15574 (3)'
+  serial: 15574
+
+  sample_interval_seconds: 3
   label: 'TR1050'
   image: rbrsolo.png
   hab: 225.7
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '11'
-  serial: '240255 (1)'
+  serial: 240255
+
+  sample_interval_seconds: 1
   label: 'soloT'
   image: rbrsolo.png
   hab: 215.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '12'
-  serial: '240256 (1)'
+  serial: 240256
+
+  sample_interval_seconds: 1
   label: 'soloT'
   image: rbrsolo.png
   hab: 205.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '13'
-  serial: '240257 (1)'
+  serial: 240257
+
+  sample_interval_seconds: 1
   label: 'soloT'
   image: rbrsolo.png
   hab: 195.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '14'
-  serial: '240258 (1)'
+  serial: 240258
+
+  sample_interval_seconds: 1
   label: 'soloT'
   image: rbrsolo.png
   hab: 185.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '15'
-  serial: '240259 (1)'
+  serial: 240259
+
+  sample_interval_seconds: 1
   label: 'soloT'
   image: rbrsolo.png
   hab: 175.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '16'
-  serial: '240260 (1)'
+  serial: 240260
+
+  sample_interval_seconds: 1
   label: 'soloT'
   image: rbrsolo.png
   hab: 165.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '17'
-  serial: '240261 (1)'
+  serial: 240261
+
+  sample_interval_seconds: 1
   label: 'soloT'
   image: rbrsolo.png
   hab: 155.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '18'
-  serial: '240262 (1)'
+  serial: 240262
+
+  sample_interval_seconds: 1
   label: 'soloT'
   image: rbrsolo.png
   hab: 145.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '19'
-  serial: '26271 (30)'
+  serial: 26271
+
+  sample_interval_seconds: 30
   label: 'SMP-p'
   image: microcat.png
   instrument: sbe37
   file_type: 'sbe-hex'
   hab: 135.5
 - clamp_id: '20'
-  serial: '240264 (1)'
+  serial: 240264
+
+  sample_interval_seconds: 1
   label: 'soloT'
   image: rbrsolo.png
   hab: 125.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '21'
-  serial: '240265 (1)'
+  serial: 240265
+
+  sample_interval_seconds: 1
   label: 'soloT'
   image: rbrsolo.png
   hab: 115.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '22'
-  serial: '240266 (1)'
+  serial: 240266
+
+  sample_interval_seconds: 1
   label: 'soloT'
   image: rbrsolo.png
   hab: 105.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '23'
-  serial: '101649 (2)'
+  serial: 101649
+
+  sample_interval_seconds: 2
   label: 'soloT'
   image: rbrsolo.png
   hab: 95.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '24'
-  serial: '26272 (30)'
+  serial: 26272
+
+  sample_interval_seconds: 30
   label: 'SMP-p'
   image: microcat.png
   hab: 85.5
   instrument: sbe37
   file_type: sbe-hex
 - clamp_id: '25'
-  serial: '101647 (2)'
+  serial: 101647
+
+  sample_interval_seconds: 2
   label: 'soloT'
   image: rbrsolo.png
   hab: 75.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '26'
-  serial: '101650 (2)'
+  serial: 101650
+
+  sample_interval_seconds: 2
   label: 'soloT'
   image: rbrsolo.png
   hab: 65.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '27'
-  serial: '101646 (2)'
+  serial: 101646
+
+  sample_interval_seconds: 2
   label: 'soloT'
   image: rbrsolo.png
   hab: 55.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '28'
-  serial: '101645 (2)'
+  serial: 101645
+
+  sample_interval_seconds: 2
   label: 'soloT'
   image: rbrsolo.png
   hab: 45.5
   instrument: rbr
   file_type: rbr-rsk
 - clamp_id: '29'
-  serial: '8546 (120)'
+  serial: 8546
+
+  sample_interval_seconds: 120
   label: 'Aquadopp'
   hab: 37.5
   image: aquadopp_beam_up.png
   instrument: nortek
   file_type: nortek-asc
 - clamp_id: '30'
-  serial: '26274 (30)'
+  serial: 26274
+
+  sample_interval_seconds: 30
   label: 'SMP-p'
   image: microcat.png
   hab: 36.5

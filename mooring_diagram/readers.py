@@ -22,9 +22,13 @@ def load_image_metadata():
 
 def load_mooring_config(config_path):
     """Load mooring configuration from YAML file"""
+    from .tools import validate_mooring_config
+
     try:
         with open(config_path, "r") as f:
-            return yaml.safe_load(f)
+            config = yaml.safe_load(f)
+        validate_mooring_config(config)
+        return config
     except FileNotFoundError:
         print(f"Error: Configuration file {config_path} not found")
         sys.exit(1)

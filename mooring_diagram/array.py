@@ -93,6 +93,7 @@ def generate_array_diagram(
     use_hab=True,
     filter_config=None,
     force_enrich=False,
+    show_sample_interval=False,
 ):
     """Generate A3 landscape array diagram from an array YAML config.
 
@@ -112,7 +113,11 @@ def generate_array_diagram(
     image_metadata = load_image_metadata()
 
     effective_filter = filter_config or DEFAULT_FILTER_CONFIG
-    base_config = {**ARRAY_CONFIG, "USE_HAB": use_hab}
+    base_config = {
+        **ARRAY_CONFIG,
+        "USE_HAB": use_hab,
+        "SHOW_SAMPLE_INTERVAL": show_sample_interval,
+    }
 
     if output_dir is None:
         output_dir = "diagrams"

@@ -51,7 +51,12 @@ SINGLE_CONFIG = {
 
 
 def generate_single_diagram(
-    config_path, output_path=None, dpi=300, use_depth=False, use_hab=False
+    config_path,
+    output_path=None,
+    dpi=300,
+    use_depth=False,
+    use_hab=False,
+    show_sample_interval=False,
 ):
     """Generate streamlined mooring diagram from a hardware YAML config.
 
@@ -140,6 +145,7 @@ def generate_single_diagram(
     current_config["USE_DEPTH"] = use_depth
     current_config["USE_HAB"] = use_hab
     current_config["WATERDEPTH"] = enriched_config.get("waterdepth", 0)
+    current_config["SHOW_SAMPLE_INTERVAL"] = show_sample_interval
 
     total_elements = len(layout["elements"])
     print(f"Processing {total_elements} elements in streamlined mode")

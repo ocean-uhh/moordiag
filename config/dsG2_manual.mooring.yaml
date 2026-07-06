@@ -11,173 +11,241 @@ seabed_latitude: 65 33.43 N
 seabed_longitude: 29 14.72 W
 clamp:
 - clamp_id: '1'
-  serial: '7512 (15)'
+  serial: 7512
+
+  sample_interval_seconds: 15
   label: SM-p
   image: microcat.png
   hab: 722
   instrument: sbe37
 - clamp_id: '2'
-  serial: '16648 (120)'
+  serial: 16648
+
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 572.8
 - clamp_id: '3'
-  serial: '7514 (15)'
+  serial: 7514
+
+  sample_interval_seconds: 15
   label: SM-p
   image: microcat.png
   hab: 571.8
 - clamp_id: '4'
-  serial: '7515 (15)'
+  serial: 7515
+
+  sample_interval_seconds: 15
   label: SM-p
   image: microcat.png
   hab: 420.1
 - clamp_id: '5'
-  serial: '26201 (30)'
+  serial: 26201
+
+  sample_interval_seconds: 30
   label: SMP-p
   image: microcat.png
   hab: 320
 - clamp_id: '6'
-  serial: '15581 (3)'
+  serial: 15581
+
+  sample_interval_seconds: 3
   label: TR1050
   image: rbrsolo.png
   hab: 300
 - clamp_id: '7'
-  serial: '15580 (3)'
+  serial: 15580
+
+  sample_interval_seconds: 3
   label: TR1050
   image: rbrsolo.png
   hab: 290
 - clamp_id: '8'
-  serial: '15579 (3)'
+  serial: 15579
+
+  sample_interval_seconds: 3
   label: TR1050
   image: rbrsolo.png
   hab: 280
 - clamp_id: '9'
-  serial: '15578 (3)'
+  serial: 15578
+
+  sample_interval_seconds: 3
   label: TR1050
   image: rbrsolo.png
   hab: 270
 - clamp_id: '10'
-  serial: '13890 (3)'
+  serial: 13890
+
+  sample_interval_seconds: 3
   label: TR1050
   image: rbrsolo.png
   hab: 260
 - clamp_id: '11'
-  serial: '15575 (3)'
+  serial: 15575
+
+  sample_interval_seconds: 3
   label: TR1050
   image: rbrsolo.png
   hab: 250
 - clamp_id: '12'
-  serial: '15576 (3)'
+  serial: 15576
+
+  sample_interval_seconds: 3
   label: TR1050
   image: rbrsolo.png
   hab: 240
 - clamp_id: '13'
-  serial: '15577 (3)'
+  serial: 15577
+
+  sample_interval_seconds: 3
   label: TR1050
   image: rbrsolo.png
   hab: 230
 - clamp_id: '14'
-  serial: '14626 (30)'
+  serial: 14626
+
+  sample_interval_seconds: 30
   label: SMP-p
   image: microcat.png
   hab: 220
 - clamp_id: '15'
-  serial: '240254 (1)'
+  serial: 240254
+
+  sample_interval_seconds: 1
   label: soloT
   image: rbrsolo.png
   hab: 209.5
 - clamp_id: '16'
-  serial: '240252 (1)'
+  serial: 240252
+
+  sample_interval_seconds: 1
   label: soloT
   image: rbrsolo.png
   hab: 199.5
 - clamp_id: '17'
-  serial: '240251 (1)'
+  serial: 240251
+
+  sample_interval_seconds: 1
   label: soloT
   image: rbrsolo.png
   hab: 189.5
 - clamp_id: '18'
-  serial: '240249 (1)'
+  serial: 240249
+
+  sample_interval_seconds: 1
   label: soloT
   image: rbrsolo.png
   hab: 179.5
 - clamp_id: '22'
-  serial: '240248 (1)'
+  serial: 240248
+
+  sample_interval_seconds: 1
   label: soloT
   image: rbrsolo.png
   hab: 169.5
 - clamp_id: '23'
-  serial: '240247 (1)'
+  serial: 240247
+
+  sample_interval_seconds: 1
   label: soloT
   image: rbrsolo.png
   hab: 159.5
 - clamp_id: '24'
-  serial: '240246 (1)'
+  serial: 240246
+
+  sample_interval_seconds: 1
   label: soloT
   image: rbrsolo.png
   hab: 149.5
 - clamp_id: '25'
-  serial: '240245 (1)'
+  serial: 240245
+
+  sample_interval_seconds: 1
   label: soloT
   image: rbrsolo.png
   hab: 139.5
 - clamp_id: '26'
-  serial: '7511 (15)'
+  serial: 7511
+
+  sample_interval_seconds: 15
   label: SM-p
   image: microcat.png
   hab: 129.5
 - clamp_id: '27'
-  serial: '240244 (1)'
+  serial: 240244
+
+  sample_interval_seconds: 1
   label: soloT
   image: rbrsolo.png
   hab: 119.5
 - clamp_id: '28'
-  serial: '240237 (1)'
+  serial: 240237
+
+  sample_interval_seconds: 1
   label: soloT
   image: rbrsolo.png
   hab: 109.5
 - clamp_id: '29'
-  serial: '101652 (2)'
+  serial: 101652
+
+  sample_interval_seconds: 2
   label: soloT
   image: rbrsolo.png
   hab: 99.5
 - clamp_id: '30'
-  serial: '101654 (2)'
+  serial: 101654
+
+  sample_interval_seconds: 2
   label: soloT
   image: rbrsolo.png
   hab: 89.5
 - clamp_id: '31'
-  serial: '26268 (30)'
+  serial: 26268
+
+  sample_interval_seconds: 30
   label: SMP-p
   image: microcat.png
   hab: 79.5
 - clamp_id: '32'
-  serial: '101651 (2)'
+  serial: 101651
+
+  sample_interval_seconds: 2
   label: soloT
   image: rbrsolo.png
   hab: 69.5
 - clamp_id: '33'
-  serial: '101653 (2)'
+  serial: 101653
+
+  sample_interval_seconds: 2
   label: soloT
   image: rbrsolo.png
   hab: 59.5
 - clamp_id: '34'
-  serial: '101655 (2)'
+  serial: 101655
+
+  sample_interval_seconds: 2
   label: soloT
   image: rbrsolo.png
   hab: 49.5
 - clamp_id: '35'
-  serial: '101657 (2)'
+  serial: 101657
+
+  sample_interval_seconds: 2
   label: soloT
   image: rbrsolo.png
   hab: 39.5
 - clamp_id: '36'
-  serial: '400107* (120)'
+  serial: '400107*'
+
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 31.5
 - clamp_id: '37'
-  serial: '15175 (30)'
+  serial: 15175
+
+  sample_interval_seconds: 30
   label: SMP-p
   image: microcat.png
   hab: 30.5
@@ -271,7 +339,9 @@ inline:
   length: 0.15
   image: soft_shackle.png
 - position: '14'
-  serial: '16430, R01-024 (600)'
+  serial: '16430, R01-024'
+
+  sample_interval_seconds: 600
   label: 40" WH75 beacon
   hardware_type: float
   instrument: ADCP

@@ -10,90 +10,105 @@ longitude: null
 seabed_latitude: 65 29.84 N
 seabed_longitude: 029 24.60 W
 clamp:
-- serial: 5367 (60)
+- serial: 5367
+  sample_interval_seconds: 60
   label: SM-p
   image: microcat.png
   hab: 716
   instrument: sbe37
   clamp_id: '1'
-- serial: 400115* (120)
+- serial: '400115*'
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 566.5
   clamp_id: '4'
-- serial: 25586 (15)
+- serial: 25586
+  sample_interval_seconds: 15
   label: SM
   image: microcat.png
   hab: 565.5
   clamp_id: '5'
-- serial: 400123* (120)
+- serial: '400123*'
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 413.3
   instrument: nortek
   file_type: TBD
   clamp_id: '5'
-- serial: 7507 (15)
+- serial: 7507
+  sample_interval_seconds: 15
   label: SM-p
   image: microcat.png
   hab: 412.3
   instrument: sbe37
   clamp_id: '6'
-- serial: 400118* (120)
+- serial: '400118*'
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 317.2
   instrument: nortek
   clamp_id: '7'
-- serial: 2941 (60)
+- serial: 2941
+  sample_interval_seconds: 60
   label: SM
   image: microcat.png
   hab: 316.2
   instrument: sbe37
   clamp_id: '8'
-- serial: 400125* (120)
+- serial: '400125*'
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 216.2
   instrument: nortek
   clamp_id: '9'
-- serial: 3026 (60)
+- serial: 3026
+  sample_interval_seconds: 60
   label: SM-p*
   image: microcat.png
   hab: 215.7
   instrument: sbe37
   clamp_id: '10'
-- serial: 9920* (120)
+- serial: '9920*'
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 125
   instrument: nortek
   clamp_id: '11'
-- serial: 2942 (60)
+- serial: 2942
+  sample_interval_seconds: 60
   label: Microcat
   image: microcat.png
   hab: 124.5
   instrument: sbe37
   clamp_id: '12'
-- serial: 14284 (120)
+- serial: 14284
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 76.5
   instrument: nortek
   clamp_id: '13'
-- serial: 26202 (30)
+- serial: 26202
+  sample_interval_seconds: 30
   label: SMP-p
   image: microcat.png
   hab: 76
   instrument: sbe37
   clamp_id: '14'
-- serial: 14321 (120)
+- serial: 14321
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 26.5
   instrument: nortek
   clamp_id: '15'
-- serial: 26269 (30)
+- serial: 26269
+  sample_interval_seconds: 30
   label: SMP-p
   image: microcat.png
   hab: 26

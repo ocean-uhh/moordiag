@@ -7,11 +7,15 @@ from .tools import expand_repeats, calculate_layout_positions, sort_elements_by_
 
 def load_array_config(array_config_path):
     """Load array configuration from YAML file"""
-    try:
-        with open(array_config_path, "r") as f:
-            import yaml
+    from .tools import validate_array_config
 
-            return yaml.safe_load(f)
+    try:
+        import yaml
+
+        with open(array_config_path, "r") as f:
+            config = yaml.safe_load(f)
+        validate_array_config(config)
+        return config
     except FileNotFoundError:
         print(f"Error: Array configuration file {array_config_path} not found")
         raise
@@ -69,7 +73,7 @@ def filter_elements(elements, filter_config=None):
     for element in elements:
         should_keep = True
         label = (element.get("label") or "").lower()
-        serial = element.get("serial", "")
+        serial = str(element.get("serial", "") or "")
         instrument = element.get("instrument", "")
 
         # Always keep anchors, glass spheres, and ropes/lines if specified

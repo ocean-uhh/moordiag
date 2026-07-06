@@ -11,59 +11,77 @@ seabed_latitude: 65 33.29 N
 seabed_longitude: 029 19.73 W
 clamp:
 - clamp_id: '1'
-  serial: '7518 (15)'
+  serial: 7518
+
+  sample_interval_seconds: 15
   label: 'SM-p'
   image: microcat.png
   hab: 633.9
   instrument: sbe37
   file_type: sbe-hex
 - clamp_id: '2'
-  serial: '13548 (120)'
+  serial: 13548
+
+  sample_interval_seconds: 120
   label: 'Aquadopp'
   image: aquadopp_beam_up.png
   hab: 484.9
 - clamp_id: '3'
-  serial: '7509 (15)'
+  serial: 7509
+
+  sample_interval_seconds: 15
   label: 'SM-p'
   image: microcat.png
   hab: 483.9
   instrument: sbe37
   file_type: sbe-hex
 - clamp_id: '4'
-  serial: '4051 (60)'
+  serial: 4051
+
+  sample_interval_seconds: 60
   label: 'SM-p'
   image: microcat.png
   hab: 343
   instrument: sbe37
   file_type: sbe-hex
 - clamp_id: '5'
-  serial: '7517 (15)'
+  serial: 7517
+
+  sample_interval_seconds: 15
   label: 'SM-p'
   image: microcat.png
   hab: 243
   instrument: sbe37
   file_type: sbe-hex
 - clamp_id: '6'
-  serial: '3529 (60)'
+  serial: 3529
+
+  sample_interval_seconds: 60
   label: 'SM'
   image: microcat.png
   hab: 122.7
   instrument: sbe37
   file_type: sbe-hex
 - clamp_id: '7'
-  serial: '15203 (30)'
+  serial: 15203
+
+  sample_interval_seconds: 30
   label: 'SMP-p'
   image: microcat.png
   hab: 75.5
   instrument: sbe37
   file_type: sbe-hex
 - clamp_id: '8'
-  serial: '9994 (120)'
+  serial: 9994
+
+  sample_interval_seconds: 120
   label: 'Aquadopp'
   image: aquadopp_beam_up.png
   hab: 27.5
 - clamp_id: '9'
-  serial: '26275 (30)'
+  serial: 26275
+
+  sample_interval_seconds: 30
   label: 'SMP-p'
   image: microcat.png
   hab: 26.6

@@ -13,55 +13,64 @@ seabed_longitude: 029 27.74 W
 deployment_longitude: -29.46328
 longitude: 29°27.74'W
 clamp:
-- serial: 9415 (120)
+- serial: 9415
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 430
   instrument: nortek
   file_type: nortek-asc
   clamp_id: '3'
-- serial: 4049 (60)
+- serial: 4049
+  sample_interval_seconds: 60
   label: SM-p
   image: microcat.png
   hab: 429.5
   clamp_id: '4'
-- serial: 13560* (120)
+- serial: '13560*'
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 280.5
   instrument: nortek
   file_type: nortek-asc
   clamp_id: '5'
-- serial: 4295 (60)
+- serial: 4295
+  sample_interval_seconds: 60
   label: SM-p*
   image: microcat.png
   hab: 279.5
   clamp_id: '6'
-- serial: 9445 (120)
+- serial: 9445
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 130.5
   instrument: nortek
   file_type: nortek-asc
   clamp_id: '8'
-- serial: 15202 (30)
+- serial: 15202
+  sample_interval_seconds: 30
   label: SMP-p
   image: microcat.png
   hab: 129.5
   clamp_id: '9'
-- serial: 9447 (120)
+- serial: 9447
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   hab: 80
   instrument: nortek
   file_type: nortek-asc
   clamp_id: '10'
-- serial: 26270 (60)
+- serial: 26270
+  sample_interval_seconds: 60
   label: SMP-p
   image: microcat.png
   hab: 79
   clamp_id: '11'
-- serial: 9449 (120)
+- serial: 9449
+  sample_interval_seconds: 120
   label: Aquadopp
   image: aquadopp_beam_up.png
   filename: null
@@ -69,7 +78,8 @@ clamp:
   instrument: nortek
   file_type: nortek-asc
   clamp_id: '12'
-- serial: 16385 (30)
+- serial: 16385
+  sample_interval_seconds: 30
   label: SMP-p
   image: microcat.png
   depth: -670.5

@@ -1,6 +1,79 @@
 #!/usr/bin/env python3
 """Calculation and data processing tools for mooring diagram generator."""
 
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+def validate_mooring_config(config):
+    """Validate a mooring config dict. Raises ValueError for fatal errors, logs warnings for minor ones."""
+    name = config.get("name") or ""
+    year = str(config.get("year", ""))
+    waterdepth = config.get("waterdepth")
+
+    if not name:
+        raise ValueError("Mooring config is missing 'name' field")
+
+    if year and year not in name:
+        logger.warning(
+            "Mooring '%s': year '%s' not found in name — possible typo?", name, year
+        )
+
+    if (
+        waterdepth is None
+        or not isinstance(waterdepth, (int, float))
+        or waterdepth <= 0
+    ):
+        logger.warning(
+            "Mooring '%s': waterdepth is '%s' — expected a positive number",
+            name,
+            waterdepth,
+        )
+
+    for elem in config.get("clamp", []):
+        hab = elem.get("hab")
+        if hab is None:
+            continue
+        if isinstance(waterdepth, (int, float)) and not (0 <= hab <= waterdepth):
+            logger.warning(
+                "Mooring '%s': clamp element '%s' has hab=%.1f outside [0, %.1f]",
+                name,
+                elem.get("label") or elem.get("clamp_id", "?"),
+                hab,
+                waterdepth,
+            )
+
+
+def validate_array_config(config):
+    """Validate an array config dict. Logs warnings for missing or malformed entries."""
+    name = config.get("name") or ""
+    moorings = config.get("moorings", [])
+
+    if not name:
+        logger.warning("Array config is missing 'name' field")
+
+    if not moorings:
+        logger.warning("Array config '%s' has no moorings", name)
+
+    for entry in moorings:
+        if not entry.get("mooring"):
+            logger.warning(
+                "Array config '%s': mooring entry missing 'mooring' key: %s",
+                name,
+                entry,
+            )
+        if not entry.get("config"):
+            logger.warning(
+                "Array config '%s': mooring entry missing 'config' key: %s", name, entry
+            )
+        if not entry.get("position"):
+            logger.warning(
+                "Array config '%s': mooring '%s' missing 'position'",
+                name,
+                entry.get("mooring", "?"),
+            )
+
 
 def calculate_missing_depth_or_hab(element, waterdepth):
     """Calculate missing depth or HAB values based on waterdepth, or recalculate depth from HAB"""
