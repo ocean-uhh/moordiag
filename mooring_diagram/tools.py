@@ -5,6 +5,26 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+KNOWN_STATUSES = {"deployed", "planned", "recovered"}
+
+
+def get_deploy_status(config):
+    """Return a display string for mooring deployment status.
+
+    Uses the 'status' field if present (any string is accepted; unknown values
+    trigger a warning at validation time but are still formatted as "as <value>").
+    Falls back to checking seabed_latitude for backwards compatibility with
+    configs that predate the status field.
+    """
+    if not isinstance(config, dict):
+        return "as planned"
+    status = config.get("status")
+    if status is not None:
+        return f"as {status}"
+    if config.get("seabed_latitude"):
+        return "as deployed"
+    return "as planned"
+
 
 def validate_mooring_config(config):
     """Validate a mooring config dict. Raises ValueError for fatal errors, logs warnings for minor ones."""
@@ -33,6 +53,22 @@ def validate_mooring_config(config):
         raise ValueError(
             f"Mooring '{name}': waterdepth is '{waterdepth}' — expected a positive number"
         )
+
+    status = config.get("status")
+    if status is not None:
+        if not isinstance(status, str):
+            logger.warning(
+                "Mooring '%s': 'status' should be a string, got %r",
+                name,
+                type(status).__name__,
+            )
+        elif status not in KNOWN_STATUSES:
+            logger.warning(
+                "Mooring '%s': unrecognised status %r — known values: %s",
+                name,
+                status,
+                ", ".join(sorted(KNOWN_STATUSES)),
+            )
 
     for section in ("inline", "clamp"):
         elems = config.get(section) or []

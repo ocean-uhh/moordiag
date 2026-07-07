@@ -10,6 +10,8 @@ import numpy as np
 import yaml
 from PIL import Image, ImageDraw, ImageFont
 
+from .tools import get_deploy_status
+
 
 def get_a4_dimensions_px(dpi=300):
     """Get A4 page dimensions in pixels (8.27" x 11.69")."""
@@ -422,11 +424,7 @@ def assemble_chunks_to_a4(
         header_margin_x = margin_px + 30
         header_margin_y = margin_px + 15
 
-        deploy_status = (
-            "as deployed"
-            if (yaml_data and yaml_data.get("seabed_latitude"))
-            else "as planned"
-        )
+        deploy_status = get_deploy_status(yaml_data or {})
         header_left = f"{mooring_name.replace('_', '-')} ({deploy_status})"
         draw.text(
             (header_margin_x, header_margin_y),

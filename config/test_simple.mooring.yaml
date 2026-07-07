@@ -1,5 +1,6 @@
-name: simple
+name: simple_2026
 year: 2026
+status: deployed
 waterdepth: 700
 cruise: msm142
 ship: Merian
@@ -11,7 +12,18 @@ planned_latitude: 65 35.679 N
 planned_longitude: 29 28.008 W
 seabed_latitude: 65 35.679 N
 seabed_longitude: 29 28.008 W
-elements:
+clamp:
+- clamp_id: '1'
+  serial: 12345
+  label: microcat
+  image: microcat.png
+  hab: 450
+- clamp_id: '2'
+  serial: null
+  label: RBR
+  image: microcat.png
+  hab: 250
+inline:
 - position: '1'
   serial: 'n/a'
   label: 'Recovery float'

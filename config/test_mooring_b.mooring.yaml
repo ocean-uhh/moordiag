@@ -1,0 +1,21 @@
+name: test_mooring_b
+waterdepth: 700
+cruise: test
+ship: TestShip
+deployment_time: '2026-01-01T00:00:00'
+recovery_time: '2026-01-02T00:00:00'
+planned_latitude: 65.1
+planned_longitude: -30.1
+inline:
+- position: '1'
+  serial: testb1
+  label: Float
+  image: top_float.png
+  depth: -100
+  hab: 600
+- position: '2'
+  serial: testb2
+  label: Anchor
+  image: anchor_wheel.png
+  depth: -700
+  hab: 0

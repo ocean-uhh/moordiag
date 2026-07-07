@@ -1,5 +1,6 @@
 name: test_depth_order
 year: 2026
+status: planned
 waterdepth: 500
 cruise: test
 ship: TestShip
@@ -7,7 +8,7 @@ deployment_time: '2026-01-01T00:00:00'
 recovery_time: '2026-01-02T00:00:00'
 planned_latitude: 65.0
 planned_longitude: -30.0
-elements:
+inline:
 - position: '1'
   serial: 'test1'
   label: 'Element 1'

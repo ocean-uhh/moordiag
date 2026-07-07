@@ -259,13 +259,22 @@ def add_array_depth_labels(ax, layout, label_offset=0.3, use_hab=True, waterdept
 
 
 def count_instruments_by_type(elements):
-    """Count instruments by type from element labels and instrument fields
+    """Count instruments by type from element labels and instrument fields.
 
     Args:
         elements: List of mooring elements with 'label' and 'instrument' fields
 
     Returns:
-        Dict with instrument counts
+        Dict with instrument counts keyed by type: MC, Aqd, TR, ADCP
+
+    Note:
+        ADCP detection checks the ``instrument`` field first (most robust), then
+        falls back to substring matching on ``label``.  MC, Aqd, and TR are
+        detected by label matching only, so counts depend on vocabulary
+        substitutions having been applied and on the user-defined label values.
+        If label-based counts are unreliable for your cruise, consider setting
+        ``instrument: ADCP`` (or similar) explicitly in the YAML so detection
+        does not depend on the label string.
 
     """
     counts = {"MC": 0, "Aqd": 0, "TR": 0, "ADCP": 0}

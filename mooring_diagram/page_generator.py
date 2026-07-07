@@ -12,7 +12,7 @@ from .drawing import (
     add_continuation_indicator,
     add_metadata_box,
 )
-from .tools import calculate_subplot_layout
+from .tools import calculate_subplot_layout, get_deploy_status
 
 
 def generate_single_page(
@@ -57,7 +57,7 @@ def generate_single_page(
         title = f"{mooring_name.replace('_', '-')} - page {page_num} of {total_pages}"
     else:
         output_path = f"{output_dir}/{mooring_name}.png"
-        deploy_status = "as deployed" if config.get("seabed_latitude") else "as planned"
+        deploy_status = get_deploy_status(config)
         title = f"{mooring_name.replace('_', '-')} - {deploy_status}"
 
     # Create figure
@@ -72,7 +72,7 @@ def generate_single_page(
 
     # Page title: mooring name (left) and page number (right)
     if not skip_metadata:
-        deploy_status = "as deployed" if config.get("seabed_latitude") else "as planned"
+        deploy_status = get_deploy_status(config)
         left_title = f"{mooring_name.replace('_', '-')} ({deploy_status})"
         right_title = f"page {page_num}/{total_pages}"
         ax.text(

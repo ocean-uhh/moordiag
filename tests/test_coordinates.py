@@ -32,5 +32,3 @@ def test_format_longitude_west():
 def test_format_longitude_east():
     result = CoordConverter.format_longitude_decmin(30.5)
     assert result.endswith("E")
-
-

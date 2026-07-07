@@ -54,6 +54,24 @@ local_scheme = "no-local-version"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--cov=mooring_diagram --cov-report=term-missing"
+filterwarnings = [
+  # matplotlib uses deprecated pyparsing internals — not our code
+  "ignore::DeprecationWarning:matplotlib",
+  # pytest-cov noise when coverage source is misconfigured by IDE
+  "ignore::coverage.exceptions.CoverageWarning",
+]
+
+[tool.coverage.run]
+source = ["mooring_diagram"]
+omit = ["mooring_diagram/archive/*"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = [
+  "pragma: no cover",
+  "if __name__ == .__main__.:",
+]
 
 [tool.check-manifest]
 ignore = [
