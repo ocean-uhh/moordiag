@@ -163,7 +163,7 @@ def create_fallback_library():
             "19": {"name": "master link (ring)", "length": 0.19, "length_units": "m"},
             "10": {"name": "2 Releases", "length": 1.0, "length_units": "m"},
             "8": {"name": "Aquadopp", "length": 0.5, "length_units": "m"},
-            "8": {"name": "Microcat", "length": 0.3, "length_units": "m"},
+            "9": {"name": "Microcat", "length": 0.3, "length_units": "m"},
         },
     }
 

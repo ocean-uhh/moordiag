@@ -6,7 +6,7 @@ import os
 
 
 def load_image_metadata():
-    """Load image dimensions from images.yaml"""
+    """Load image dimensions from images.yaml."""
     module_dir = os.path.dirname(os.path.abspath(__file__))
     images_yaml_path = os.path.join(module_dir, "images.yaml")
     with open(images_yaml_path, "r") as f:

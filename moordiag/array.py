@@ -89,7 +89,7 @@ def _build_element_list(enriched_config):
 def generate_array_diagram(
     array_config_path,
     output_dir=None,
-    dpi=300,
+    dpi=300,  # noqa: ARG001 — reserved for future per-mooring resolution control
     use_hab=True,
     filter_config=None,
     force_enrich=False,
@@ -100,7 +100,7 @@ def generate_array_diagram(
     Args:
         array_config_path: Path to array YAML listing moorings and their configs.
         output_dir: Output directory (default: 'diagrams/').
-        dpi: Output resolution.
+        dpi: Reserved for future per-mooring resolution control (currently unused).
         use_hab: Show HAB labels (default True).
         filter_config: Element filtering rules (optional).
 

@@ -18,13 +18,13 @@ def get_element_image_path(image_filename):
     try:
         element_files = files(__package__) / "elements"
         return str(element_files / image_filename)
-    except Exception:
+    except Exception:  # noqa: BLE001 — importlib.resources raises different errors across Python versions
         package_dir = os.path.dirname(os.path.abspath(__file__))
         return os.path.join(package_dir, "elements", image_filename)
 
 
 def parse_and_format_coordinate(coord_str, is_longitude=False):
-    """Parse coordinate string and return in degrees/decimal minutes format
+    """Parse coordinate string and return in degrees/decimal minutes format.
 
     Args:
         coord_str: Coordinate string - either decimal degrees (float/str) or already formatted
@@ -50,7 +50,7 @@ def parse_and_format_coordinate(coord_str, is_longitude=False):
 
 
 def draw_array_mooring_line(ax, layout):
-    """Draw mooring line for array display (from top of bottom element to bottom of top element)
+    """Draw mooring line for array display (from top of bottom element to bottom of top element).
 
     Args:
         ax: Matplotlib axis
@@ -78,7 +78,7 @@ def draw_array_mooring_line(ax, layout):
 
 
 def place_array_images(ax, layout, image_metadata):
-    """Place images for array display with appropriate scaling
+    """Place images for array display with appropriate scaling.
 
     Reuses core image placement logic but with array-specific scaling
     """
@@ -120,9 +120,13 @@ def place_array_images(ax, layout, image_metadata):
 
 
 def add_array_element_labels(
-    ax, layout, vocab=None, label_offset=0.3, show_sample_interval=False
+    ax,
+    layout,
+    vocab=None,  # noqa: ARG001 (vocab reserved for future use)
+    label_offset=0.3,
+    show_sample_interval=False,
 ):
-    """Add compact element labels for array display
+    """Add compact element labels for array display.
 
     Args:
         ax: Matplotlib axis
@@ -201,7 +205,7 @@ def add_array_element_labels(
 
 
 def add_array_depth_labels(ax, layout, label_offset=0.3, use_hab=True, waterdepth=None):
-    """Add depth/HAB labels for array display (left side)
+    """Add depth/HAB labels for array display (left side).
 
     More compact than individual mooring diagrams
     """
@@ -294,7 +298,7 @@ def count_instruments_by_type(elements):
 
 
 def add_array_metadata_table(ax, config, elements, x_center, y_bottom, table_width=1.8):
-    """Add compact metadata table below each mooring with instrument summary
+    """Add compact metadata table below each mooring with instrument summary.
 
     Args:
         ax: Matplotlib axis
@@ -323,7 +327,6 @@ def add_array_metadata_table(ax, config, elements, x_center, y_bottom, table_wid
     # Table positioning (same height with more compressed rows)
     table_height = 1.2
     left = x_center - table_width / 2
-    right = x_center + table_width / 2
     top = y_bottom
     bottom = y_bottom - table_height
 
@@ -454,7 +457,7 @@ def add_array_metadata_table(ax, config, elements, x_center, y_bottom, table_wid
 
 
 def draw_array_mooring(ax, mooring_data, x_center, image_metadata, config, y_bottom=0):
-    """Draw complete mooring for array display
+    """Draw complete mooring for array display.
 
     Args:
         ax: Matplotlib axis

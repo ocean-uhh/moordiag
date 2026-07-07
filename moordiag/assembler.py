@@ -68,16 +68,12 @@ def add_metadata_table(
     """Add a metadata table at the bottom of the page."""
     try:
         table_font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 38)
-        table_font_bold = ImageFont.truetype(
-            "/System/Library/Fonts/Helvetica.ttc", 42, index=1
-        )
         title_font = ImageFont.truetype(
             "/System/Library/Fonts/Helvetica.ttc", 64, index=1
         )
         university_font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 34)
-    except Exception:
+    except OSError:
         table_font = ImageFont.load_default()
-        table_font_bold = ImageFont.load_default()
         title_font = ImageFont.load_default()
         university_font = ImageFont.load_default()
 
@@ -89,7 +85,7 @@ def add_metadata_table(
             try:
                 dt = datetime.fromisoformat(deployment_time.replace("Z", "+00:00"))
                 date = dt.strftime("%Y-%m-%d")
-            except Exception:
+            except (ValueError, AttributeError):
                 date = ""
         else:
             date = ""
@@ -263,7 +259,7 @@ def assemble_chunks_to_a4(
             if os.path.exists(yaml_path):
                 with open(yaml_path, "r") as f:
                     yaml_data = yaml.safe_load(f)
-    except Exception as e:
+    except (OSError, yaml.YAMLError) as e:
         if debug:
             print(f"Warning: Could not load YAML data: {e}")
 
@@ -416,7 +412,7 @@ def assemble_chunks_to_a4(
             timestamp_font = ImageFont.truetype(
                 "/System/Library/Fonts/Helvetica.ttc", 32
             )
-        except Exception:
+        except OSError:
             header_font_large = ImageFont.load_default()
             header_font_medium = ImageFont.load_default()
             timestamp_font = ImageFont.load_default()

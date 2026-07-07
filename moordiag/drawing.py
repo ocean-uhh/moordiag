@@ -18,7 +18,7 @@ def get_element_image_path(image_filename):
     try:
         element_files = files(__package__) / "elements"
         return str(element_files / image_filename)
-    except Exception:
+    except Exception:  # noqa: BLE001 — importlib.resources raises different errors across Python versions
         package_dir = os.path.dirname(os.path.abspath(__file__))
         return os.path.join(package_dir, "elements", image_filename)
 
@@ -26,7 +26,7 @@ def get_element_image_path(image_filename):
 def draw_mooring_line(
     ax, layout, is_anchor_column=False, is_topmost_column=False, config=None
 ):
-    """Draw the continuous mooring line behind all images with appropriate extensions"""
+    """Draw the continuous mooring line behind all images with appropriate extensions."""
     if not layout["elements"]:
         return
 
@@ -117,7 +117,7 @@ def draw_mooring_line(
 
 
 def add_element_labels(ax, layout, show_sample_interval=False):
-    """Add element labels to the right of each image or repeat group"""
+    """Add element labels to the right of each image or repeat group."""
     # Group elements by their original element ID to handle repeats
     element_groups = {}
     for item in layout["elements"]:
@@ -223,7 +223,7 @@ def add_element_labels(ax, layout, show_sample_interval=False):
 
 
 def add_depth_labels(ax, layout, use_hab=False, config=None):
-    """Add depth labels to the left of each image or repeat group (shows unique depth/HAB values only)"""
+    """Add depth labels to the left of each image or repeat group (shows unique depth/HAB values only)."""
     # Group elements by their depth/HAB value to avoid duplicate labels
     depth_groups = {}
 
@@ -330,7 +330,7 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
         depth_groups[group_key]["items"].append(item)
 
     # Add labels for each unique depth/HAB group
-    for group_key, group_data in depth_groups.items():
+    for _group_key, group_data in depth_groups.items():
         group_items = group_data["items"]
         depth_text = group_data["depth_text"]
         label_color = group_data["label_color"]
@@ -365,7 +365,7 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
 
 
 def add_continuation_indicator(ax, layout, subplot_type):
-    """Add dashed line and 'continued...' label to indicate mooring continues"""
+    """Add dashed line and 'continued...' label to indicate mooring continues."""
     center_x = layout["center_x"]
 
     if subplot_type == "left" and layout["elements"]:
@@ -396,7 +396,7 @@ def add_continuation_indicator(ax, layout, subplot_type):
 
 
 def place_images(ax, layout, image_metadata, config=None):
-    """Place element images with continuous y-positioning for rope instruments"""
+    """Place element images with continuous y-positioning for rope instruments."""
     current_plot_y = 0.0  # Track current y-position for continuous rope positioning
     for item in layout["elements"]:
         element = item["element"]
@@ -456,7 +456,6 @@ def place_images(ax, layout, image_metadata, config=None):
                 )
 
                 # Update current plot position
-                element_bottom = item["y"] - item.get("height_inches", 0) / 2
                 element_top = item["y"] + item.get("height_inches", 0) / 2
                 current_plot_y = max(current_plot_y, element_top)
 
@@ -476,9 +475,14 @@ def place_images(ax, layout, image_metadata, config=None):
 
 
 def draw_instruments_on_rope(
-    ax, rope_element, rope_item, image_metadata, config=None, current_plot_y=None
+    ax,
+    rope_element,
+    rope_item,
+    image_metadata,
+    config=None,
+    current_plot_y=None,  # noqa: ARG001 (current_plot_y reserved for future positioning)
 ):
-    """Draw instruments positioned on an extended rope section"""
+    """Draw instruments positioned on an extended rope section."""
     # Find instruments associated with this rope
     rope_associations = rope_element.get("rope_associations", [])
     associated_instruments = []
@@ -507,7 +511,6 @@ def draw_instruments_on_rope(
     rope_center_y = rope_item["y"]
     rope_height = rope_item["height_inches"]
     rope_bottom = rope_center_y - rope_height / 2
-    rope_top = rope_center_y + rope_height / 2
 
     # Get rope HAB range for positioning
     rope_start_hab = rope_element.get("hab_bottom", 0)
@@ -682,7 +685,7 @@ def draw_instruments_on_rope(
 def add_rope_distance_markers(
     ax, instrument_positions, rope_start_hab, rope_end_hab, rope_center_x
 ):
-    """Add blue distance markers showing distances from rope ends to instruments"""
+    """Add blue distance markers showing distances from rope ends to instruments."""
     if not instrument_positions:
         return
 
@@ -726,8 +729,6 @@ def add_rope_distance_markers(
         marker_positions.append({"hab": marker_hab, "y_pos": marker_y_pos})
 
     # Now add distance markers based on these grouped positions
-    rope_length = rope_end_hab - rope_start_hab
-
     if len(marker_positions) == 1:
         # Single marker - show distances from start to marker and marker to end
         marker = marker_positions[0]
@@ -792,7 +793,7 @@ def add_rope_distance_markers(
 
     else:
         # Multiple markers - show distances between consecutive markers and to ends
-        for i, marker in enumerate(marker_positions):
+        for _i, marker in enumerate(marker_positions):
             # Add horizontal blue line at each marker position
             line_length = 0.1
             ax.plot(
@@ -887,7 +888,7 @@ def add_rope_distance_markers(
 
 
 def add_metadata_box(ax, config):
-    """Add metadata box across bottom of page with title section and table"""
+    """Add metadata box across bottom of page with title section and table."""
     # Extract metadata from config
     mooring_name = config.get("name", "Unknown")
     ship = config.get("ship", "Unknown")
@@ -922,7 +923,7 @@ def add_metadata_box(ax, config):
     if deployment_time != "N/A":
         try:
             date_str = deployment_time.split("T")[0]  # Get date part before 'T'
-        except:
+        except AttributeError:
             date_str = deployment_time
 
     # Get axis limits

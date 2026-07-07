@@ -81,12 +81,10 @@ def find_safe_slice_points(
     """
     slice_points = []
 
-    remaining_height = image_height
     current_bottom = image_height
 
     anchor_start = max(0, current_bottom - target_page_height_px)
     slice_points.append((anchor_start, current_bottom))
-    remaining_height = anchor_start
 
     current_top = anchor_start + overlap_px
 
