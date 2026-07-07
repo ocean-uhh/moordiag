@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Array-specific calculation and processing tools for mooring diagram generator."""
 
+import re
+
 from .tools import calculate_layout_positions
 
 
 def load_array_config(array_config_path):
-    """Load array configuration from YAML file"""
+    """Load array configuration from YAML file."""
     from .tools import validate_array_config
 
     try:
@@ -93,7 +95,7 @@ def filter_elements(elements, filter_config=None):
 
 
 def apply_vocabulary_substitution(elements, vocab_list):
-    """Apply vocabulary substitutions to element labels
+    """Apply vocabulary substitutions to element labels.
 
     Args:
         elements: List of elements with 'label' field
@@ -122,8 +124,6 @@ def apply_vocabulary_substitution(elements, vocab_list):
         for original, replacement in substitutions.items():
             if original in label_lower:
                 # Simple replacement - just replace the matched pattern regardless of case
-                import re
-
                 pattern = re.compile(re.escape(original), re.IGNORECASE)
                 new_element["label"] = pattern.sub(replacement, label)
                 print(f"  Vocab: '{label}' -> '{new_element['label']}'")
@@ -135,7 +135,7 @@ def apply_vocabulary_substitution(elements, vocab_list):
 
 
 def get_effective_vocabulary(array_vocab, mooring_vocab, override_with_array=False):
-    """Combine array and mooring vocabularies with proper precedence
+    """Combine array and mooring vocabularies with proper precedence.
 
     Args:
         array_vocab: Array-level vocabulary rules
@@ -168,7 +168,7 @@ def get_effective_vocabulary(array_vocab, mooring_vocab, override_with_array=Fal
 def calculate_array_layout_positions(
     elements, image_metadata, config, plot_config_overrides=None
 ):
-    """Calculate tight vertical layout positions for array display
+    """Calculate tight vertical layout positions for array display.
 
     Uses much tighter spacing than individual mooring diagrams
 

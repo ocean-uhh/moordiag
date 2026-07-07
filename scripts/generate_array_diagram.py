@@ -159,7 +159,9 @@ def generate_array_diagram(
         print(f"Warning: {num_moorings} moorings requested but only 6 fit on page")
 
     # Draw each mooring
-    for i, (mooring_data, x_pos) in enumerate(zip(processed_moorings[:6], x_positions)):
+    for _i, (mooring_data, x_pos) in enumerate(
+        zip(processed_moorings[:6], x_positions)
+    ):
         y_bottom = mooring_data.get(
             "y_offset", 0
         )  # Use y_offset if specified, otherwise 0

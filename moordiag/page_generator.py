@@ -27,7 +27,7 @@ def generate_single_page(
     skip_metadata=False,
     debug_mode=False,
 ):
-    """Generate a single page of the mooring diagram"""
+    """Generate a single page of the mooring diagram."""
     mooring_name = config.get("name", "mooring")
     use_hab = config.get("USE_HAB", False)
 
@@ -40,7 +40,7 @@ def generate_single_page(
     if temp_file:
         if debug_mode:
             output_path = f"{output_dir}/{mooring_name}_temp_measure.png"
-            title = "temp measurement"
+            _title = "temp measurement"
         else:
             # In non-debug mode, use a temporary file that will be cleaned up
             import tempfile
@@ -51,14 +51,13 @@ def generate_single_page(
             os.close(
                 temp_fd
             )  # Close the file descriptor, we'll overwrite with matplotlib
-            title = "temp measurement"
+            _title = "temp measurement"
     elif total_pages > 1:
         output_path = f"{output_dir}/{mooring_name}_page{page_num}.png"
-        title = f"{mooring_name.replace('_', '-')} - page {page_num} of {total_pages}"
+        _title = f"{mooring_name.replace('_', '-')} - page {page_num} of {total_pages}"
     else:
         output_path = f"{output_dir}/{mooring_name}.png"
         deploy_status = get_deploy_status(config)
-        title = f"{mooring_name.replace('_', '-')} - {deploy_status}"
 
     # Create figure
     fig, ax = plt.subplots(figsize=(PAGE_WIDTH, PAGE_HEIGHT))

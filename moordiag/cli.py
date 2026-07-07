@@ -13,6 +13,11 @@ import sys
 from pathlib import Path
 
 
+def _mooring_name_from_stem(stem):
+    """Strip enriched/mooring suffixes from a config filename stem."""
+    return stem.replace("_manual.mooring_enriched", "").replace("_manual.mooring", "")
+
+
 def cmd_hardware(args):
     """Run the full hardware diagram pipeline: generate → slice → assemble."""
     from .hardware import generate_hardware_diagram
@@ -50,11 +55,7 @@ def cmd_hardware(args):
         return 1
 
     # Step 3: Assemble chunks into A4 PDF
-    config_stem = Path(args.config).stem
-    # Strip enriched/mooring suffixes to get a clean base name
-    mooring_name = config_stem.replace("_manual.mooring_enriched", "").replace(
-        "_manual.mooring", ""
-    )
+    mooring_name = _mooring_name_from_stem(Path(args.config).stem)
     output_pdf = os.path.join(output_dir, f"{mooring_name}_hardware.pdf")
 
     assemble_chunks_to_a4(
@@ -104,10 +105,7 @@ def cmd_single(args):
         print("Error: slicing produced no chunks")
         return 1
 
-    config_stem = Path(args.config).stem
-    mooring_name = config_stem.replace("_manual.mooring_enriched", "").replace(
-        "_manual.mooring", ""
-    )
+    mooring_name = _mooring_name_from_stem(Path(args.config).stem)
     output_pdf = os.path.join(output_dir, f"{mooring_name}_single.pdf")
 
     assemble_chunks_to_a4(

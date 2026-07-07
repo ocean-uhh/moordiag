@@ -1,4 +1,4 @@
-"""Hardware Mooring Diagram Generator
+"""Hardware Mooring Diagram Generator.
 
 Generates engineering/technical mooring diagrams focused on hardware components
 from YAML configuration files with separate inline and clamp sections.
@@ -53,7 +53,7 @@ CONFIG = {
 
 
 def calculate_cumulative_heights(elements):
-    """Calculate cumulative height from anchor upwards using element lengths"""
+    """Calculate cumulative height from anchor upwards using element lengths."""
     reversed_elements = list(reversed(elements))
     cumulative_height = 0.0
 
@@ -69,7 +69,7 @@ def calculate_cumulative_heights(elements):
 def create_enriched_yaml(
     config_path, inline_elements, clamp_elements, config, output_dir=None
 ):
-    """Create an enriched YAML file with calculated HAB ranges"""
+    """Create an enriched YAML file with calculated HAB ranges."""
     base_path = Path(config_path)
     base_stem = base_path.with_suffix("").stem  # e.g. dsK1_manual (drops .mooring)
     filename = f"{base_stem}_enriched.mooring.yaml"
@@ -119,16 +119,12 @@ def create_enriched_yaml(
 def apply_manual_column_breaks(
     inline_elements, rope_associations, clamp_elements, config
 ):
-    """Apply manual column breaks specified in the YAML config"""
+    """Apply manual column breaks specified in the YAML config."""
     manual_breaks = config.get("manual_column_breaks", [])
 
     if not manual_breaks:
         print("No manual column breaks specified")
         return inline_elements
-
-    from .readers import load_image_metadata
-
-    image_metadata = load_image_metadata()
 
     print(f"Applying {len(manual_breaks)} manual column breaks")
 
@@ -190,7 +186,7 @@ def apply_manual_column_breaks(
 
 
 def split_rope_manually(rope_element, instruments, split_lengths, start_position):
-    """Split a rope element into manual segments with specified lengths"""
+    """Split a rope element into manual segments with specified lengths."""
     print(
         f"Manually splitting rope {rope_element.get('position')} into segments: {split_lengths}"
     )
@@ -217,7 +213,7 @@ def split_rope_manually(rope_element, instruments, split_lengths, start_position
         scale_factor = original_length / total_split_length
         scaled_lengths = [length * scale_factor for length in split_lengths]
         print(
-            f"  Scaled segment lengths to match original {original_length}m: {[f'{l:.1f}m' for l in scaled_lengths]}"
+            f"  Scaled segment lengths to match original {original_length}m: {[f'{seg:.1f}m' for seg in scaled_lengths]}"
         )
     else:
         scaled_lengths = split_lengths
@@ -225,8 +221,7 @@ def split_rope_manually(rope_element, instruments, split_lengths, start_position
     rope_segments = []
     current_hab = rope_element.get("calc_hab", 0)
 
-    original_start_hab = rope_element.get("calc_hab", 0)
-    original_end_hab = original_start_hab + original_length
+    _original_start_hab = rope_element.get("calc_hab", 0)
 
     for i, segment_length in enumerate(scaled_lengths):
         segment_start_hab = current_hab
@@ -255,7 +250,7 @@ def split_rope_manually(rope_element, instruments, split_lengths, start_position
 
 
 def calculate_total_printed_height(elements, image_metadata, config):
-    """Calculate total printed height of all elements including instruments"""
+    """Calculate total printed height of all elements including instruments."""
     from .tools import get_hardware_plot_height
 
     total_height = 0
@@ -277,7 +272,7 @@ def calculate_total_printed_height(elements, image_metadata, config):
 def split_elements_for_columns(
     elements, rope_associations, image_metadata, config, target_columns
 ):
-    """Split elements intelligently to distribute across target number of columns"""
+    """Split elements intelligently to distribute across target number of columns."""
     from .tools import get_hardware_plot_height
 
     total_height = calculate_total_printed_height(elements, image_metadata, config)
@@ -286,11 +281,9 @@ def split_elements_for_columns(
     print(f'Target height per column: {target_height_per_column:.2f}"')
 
     new_elements = []
-    spacing_px = config["SPACING_PX"]
-    scale_factor = config["SCALE_FACTOR"]
-    image_dpi = config["IMAGE_DPI"]
-    spacing_inches = (spacing_px * scale_factor) / image_dpi
-
+    _spacing_px = config["SPACING_PX"]
+    _scale_factor = config["SCALE_FACTOR"]
+    _image_dpi = config["IMAGE_DPI"]
     element_position_counter = 1000
 
     for element in elements:
@@ -330,7 +323,7 @@ def split_elements_for_columns(
 def split_rope_for_target_height(
     rope_element, instruments, image_metadata, config, target_height, start_position
 ):
-    """Split a rope element into segments that fit within target height"""
+    """Split a rope element into segments that fit within target height."""
     if not instruments:
         return [rope_element]
 
@@ -400,7 +393,6 @@ def split_rope_for_target_height(
         new_rope["label"] = f"{rope_element.get('label', 'Rope')} (seg {i + 1})"
 
         segment_start_hab = current_hab
-        segment_end_hab = current_hab + segment_length
 
         for j, instrument in enumerate(group):
             if len(group) == 1:
@@ -420,7 +412,7 @@ def split_rope_for_target_height(
 def split_oversized_rope_sections(
     inline_elements, rope_associations, image_metadata, config, max_height=11.0
 ):
-    """Split rope sections that exceed maximum printable height"""
+    """Split rope sections that exceed maximum printable height."""
     from .tools import get_hardware_plot_height
 
     new_elements = []
@@ -475,7 +467,7 @@ def split_oversized_rope_sections(
 def split_rope_with_instruments(
     rope_element, instruments, image_metadata, config, max_height, start_position
 ):
-    """Split a rope element into multiple segments to fit within max_height"""
+    """Split a rope element into multiple segments to fit within max_height."""
     if not instruments:
         return [rope_element]
 
@@ -551,7 +543,6 @@ def split_rope_with_instruments(
         new_rope["label"] = f"{rope_element.get('label', 'Rope')} (segment {i + 1})"
 
         segment_start_hab = current_hab
-        segment_end_hab = current_hab + segment_length
 
         for j, instrument in enumerate(group):
             if len(group) == 1:
@@ -569,7 +560,7 @@ def split_rope_with_instruments(
 
 
 def associate_instruments_with_ropes(inline_elements, clamp_elements, config):
-    """Associate clamp instruments with rope elements based on HAB values"""
+    """Associate clamp instruments with rope elements based on HAB values."""
     rope_elements = []
     for element in inline_elements:
         if element.get("hardware_type") == "rope":
@@ -606,7 +597,7 @@ def associate_instruments_with_ropes(inline_elements, clamp_elements, config):
 
 
 def process_hardware_config(config):
-    """Process hardware config file - inline elements with associated clamp instruments"""
+    """Process hardware config file - inline elements with associated clamp instruments."""
     inline_elements = config.get("inline", [])
     clamp_elements = config.get("clamp", [])
 
@@ -637,7 +628,7 @@ def process_hardware_config(config):
 
 
 def update_yaml_with_calc_hab(config_path, elements):
-    """Update the original YAML file with calculated calc_hab values"""
+    """Update the original YAML file with calculated calc_hab values."""
     with open(config_path, "r") as f:
         original_lines = f.readlines()
 
@@ -694,7 +685,7 @@ def update_yaml_with_calc_hab(config_path, elements):
 
 
 def calculate_hab_based_positions(elements, image_metadata, config):
-    """Calculate positions using sequential spacing, but elements are already HAB-sorted"""
+    """Calculate positions using sequential spacing, but elements are already HAB-sorted."""
     if not elements:
         return []
 
@@ -763,7 +754,7 @@ def calculate_hab_based_positions(elements, image_metadata, config):
 
 
 def crop_png_whitespace(png_path, margin=20):
-    """Crop whitespace from PNG image, keeping a small margin"""
+    """Crop whitespace from PNG image, keeping a small margin."""
     try:
         img = Image.open(png_path)
 
@@ -800,13 +791,13 @@ def crop_png_whitespace(png_path, margin=20):
             print(f"No content found to crop in {png_path}")
             return False
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — PIL raises various errors during image processing
         print(f"Error cropping {png_path}: {e}")
         return False
 
 
 def measure_content_bounds(png_path):
-    """Measure the actual content bounds in inches from a generated PNG"""
+    """Measure the actual content bounds in inches from a generated PNG."""
     try:
         img = Image.open(png_path)
 
@@ -828,13 +819,13 @@ def measure_content_bounds(png_path):
             print("No content found in measurement image")
             return None
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — PIL raises various errors during image processing
         print(f"Error measuring content bounds: {e}")
         return None
 
 
 def calculate_hardware_layout(elements, image_metadata):
-    """Calculate layout positions for hardware elements with HAB-based positioning"""
+    """Calculate layout positions for hardware elements with HAB-based positioning."""
     expanded_elements = expand_repeats_hardware(elements)
     sorted_elements = expanded_elements
 
@@ -948,8 +939,7 @@ def generate_hardware_diagram(
         ),
     }
 
-    config_base = Path(config_path).stem.replace("_manual.mooring", "")
-    mooring_name = config_base
+    _config_base = Path(config_path).stem.replace("_manual.mooring", "")
 
     print("First pass: measuring content bounds...")
 
@@ -983,7 +973,7 @@ def generate_hardware_diagram(
     ):
         try:
             os.remove(temp_page_path)
-        except Exception:
+        except OSError:
             pass
 
     exact_config = {**config, **current_config}

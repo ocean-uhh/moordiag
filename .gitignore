@@ -1,3 +1,4 @@
+.coverage
 # Generated output directories
 example_output/
 diagrams/
@@ -20,8 +21,9 @@ __pycache__/
 htmlcov/
 .pytest_cache/
 
-# Linter cache
+# Linter / tool caches
 .ruff_cache/
+.cache/
 
 # Temporary diagram files
 temp.png

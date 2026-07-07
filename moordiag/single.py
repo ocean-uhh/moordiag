@@ -176,8 +176,7 @@ def generate_single_diagram(
     exact_config["Y_LIMIT_TOP"] = content_height
     exact_config["Y_LIMIT_BOTTOM"] = min_y - 0.5
 
-    config_base = Path(config_path).stem.replace("_manual.mooring", "")
-    mooring_name = config_base
+    _config_base = Path(config_path).stem.replace("_manual.mooring", "")
 
     print("Generating streamlined diagram...")
 

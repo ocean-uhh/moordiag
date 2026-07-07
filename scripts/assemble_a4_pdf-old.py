@@ -542,7 +542,7 @@ def assemble_chunks_to_a4(
 
         # Summary of layout
         print("\nLayout summary:")
-        for i, page in enumerate(pdf_pages):
+        for i, _page in enumerate(pdf_pages):
             page_chunks = []
             if i == 0:
                 page_chunks = chunks_on_page if "chunks_on_page" in locals() else []

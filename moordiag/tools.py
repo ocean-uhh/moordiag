@@ -140,7 +140,7 @@ def validate_array_config(config):
 
 
 def calculate_missing_depth_or_hab(element, waterdepth):
-    """Calculate missing depth or HAB values based on waterdepth, or recalculate depth from HAB"""
+    """Calculate missing depth or HAB values based on waterdepth, or recalculate depth from HAB."""
     if "hab" in element:
         # Always recalculate depth from HAB to ensure consistency with waterdepth
         element["depth"] = -(waterdepth - element["hab"])
@@ -151,7 +151,7 @@ def calculate_missing_depth_or_hab(element, waterdepth):
 
 
 def get_element_position_value(element, use_hab=False):
-    """Get the position value for sorting - either depth or HAB"""
+    """Get the position value for sorting - either depth or HAB."""
     if use_hab and "hab" in element:
         return element["hab"]
     elif "depth" in element:
@@ -162,7 +162,7 @@ def get_element_position_value(element, use_hab=False):
 
 
 def sort_elements_by_depth(elements, use_hab=False):
-    """Sort elements by depth (deep to shallow for top-to-bottom display) - simplified for regular diagrams"""
+    """Sort elements by depth (deep to shallow for top-to-bottom display) - simplified for regular diagrams."""
     if (
         use_hab
         or any("hab" in elem for elem in elements)
@@ -187,7 +187,7 @@ def sort_elements_by_depth(elements, use_hab=False):
 
 
 def calculate_element_spacing(element, prev_element, config):
-    """Calculate spacing between two elements based on depth and repeat groups"""
+    """Calculate spacing between two elements based on depth and repeat groups."""
     # Use hardware-specific spacing if in hardware mode
     if config.get("HARDWARE_MODE"):
         return calculate_hardware_spacing(element, prev_element, config)
@@ -221,7 +221,7 @@ def calculate_element_spacing(element, prev_element, config):
 
 
 def calculate_move_distance(current_element, prev_element, image_metadata, config):
-    """Calculate exact move distance between two elements using original spacing logic"""
+    """Calculate exact move distance between two elements using original spacing logic."""
     scale_factor = config["SCALE_FACTOR"]
     image_dpi = config["IMAGE_DPI"]
 
@@ -243,16 +243,13 @@ def calculate_move_distance(current_element, prev_element, image_metadata, confi
     prev_img_file = prev_element.get("image")
     if prev_img_file and prev_img_file in image_metadata:
         prev_height_px = image_metadata[prev_img_file]["height"]
-        prev_height_inches = (prev_height_px * scale_factor) / image_dpi
+        _prev_height_inches = (prev_height_px * scale_factor) / image_dpi
     else:
         # Use hardware-specific height for elements without images
         if config.get("HARDWARE_MODE"):
-            prev_height_inches = get_hardware_plot_height(
+            _prev_height_inches = get_hardware_plot_height(
                 prev_element, image_metadata, config
             )
-        else:
-            prev_height_inches = 0.1  # Default fallback
-
     # Spacing between elements
     spacing_px = calculate_element_spacing(current_element, prev_element, config)
     spacing_inches = (spacing_px * scale_factor) / image_dpi
@@ -263,8 +260,8 @@ def calculate_move_distance(current_element, prev_element, image_metadata, confi
     return move_distance
 
 
-def calculate_layout_positions(elements, image_metadata, config, direction="bottom_up"):
-    """Calculate exact layout positions for elements using bottom_up logic (like original)"""
+def calculate_layout_positions(elements, image_metadata, config, direction="bottom_up"):  # noqa: ARG001 (direction reserved for future layout modes)
+    """Calculate exact layout positions for elements using bottom_up logic (like original)."""
     if not elements:
         return []
 
@@ -312,7 +309,7 @@ def calculate_layout_positions(elements, image_metadata, config, direction="bott
 
 
 def calculate_plotted_height(elements, image_metadata, config):
-    """Calculate height span from layout positions using bottom_up (standard)"""
+    """Calculate height span from layout positions using bottom_up (standard)."""
     # Check if elements are already expanded (have original_element_id)
     # If so, don't expand again to avoid double-expansion
     if (
@@ -384,7 +381,7 @@ def calculate_plotted_height(elements, image_metadata, config):
 
 
 def group_elements_for_splitting(elements):
-    """Group elements by their original element ID to keep repeat groups together"""
+    """Group elements by their original element ID to keep repeat groups together."""
     element_groups = []
     current_group = []
     prev_orig_id = None
@@ -409,7 +406,7 @@ def group_elements_for_splitting(elements):
 def find_column_breaks_with_positions(
     elements, image_metadata, config, column_height_limit
 ):
-    """Find where to break elements into columns and return with calculated positions"""
+    """Find where to break elements into columns and return with calculated positions."""
     if not elements:
         return []
 
@@ -452,7 +449,7 @@ def find_column_breaks_with_positions(
 
 
 def split_elements_into_pages(layout_elements, image_metadata, config):
-    """Split elements into multiple pages based on actual height calculations"""
+    """Split elements into multiple pages based on actual height calculations."""
     use_hab = config.get("USE_HAB", False)
 
     # Sort elements based on HAB or depth mode using consistent logic
@@ -599,7 +596,7 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
 def calculate_subplot_layout(
     positioned_elements, image_metadata, direction, center_x, config=None
 ):
-    """Use pre-calculated positions and adjust for left/right column placement"""
+    """Use pre-calculated positions and adjust for left/right column placement."""
     if not positioned_elements:
         return {"elements": [], "center_x": center_x}
 
@@ -678,7 +675,7 @@ def calculate_subplot_layout(
 
 
 def expand_repeats_hardware(elements):
-    """Expand hardware elements that have 'repeat' field into multiple elements"""
+    """Expand hardware elements that have 'repeat' field into multiple elements."""
     expanded = []
     for orig_index, element in enumerate(elements):
         repeat_count = element.get("repeat", 1)
@@ -695,7 +692,7 @@ def expand_repeats_hardware(elements):
 
 
 def sort_elements_by_position(elements):
-    """Sort hardware elements by position number (inline first, then clamp)"""
+    """Sort hardware elements by position number (inline first, then clamp)."""
     return sorted(
         elements,
         key=lambda x: (
@@ -707,7 +704,7 @@ def sort_elements_by_position(elements):
 
 
 def calculate_hardware_spacing(element, prev_element, config):
-    """Calculate spacing between hardware elements - zero spacing except for glass spheres"""
+    """Calculate spacing between hardware elements - zero spacing except for glass spheres."""
     repeat_spacing_px = config["REPEAT_SPACING_PX"]
 
     # Check if these are from the same original element (same repeat group)
@@ -728,7 +725,7 @@ def calculate_hardware_spacing(element, prev_element, config):
 
 
 def calculate_instrument_stack_height(instruments, image_metadata, config):
-    """Calculate total height needed for a stack of instruments using mooring spacing logic"""
+    """Calculate total height needed for a stack of instruments using mooring spacing logic."""
     if not instruments:
         return 0.0
 
@@ -767,7 +764,7 @@ def calculate_instrument_stack_height(instruments, image_metadata, config):
 
 
 def get_hardware_plot_height(element, image_metadata, config):
-    """Get plotting height for hardware element - use fixed height for ropes + instruments"""
+    """Get plotting height for hardware element - use fixed height for ropes + instruments."""
     scale_factor = config["SCALE_FACTOR"]
     image_dpi = config["IMAGE_DPI"]
 
@@ -819,7 +816,7 @@ def get_hardware_plot_height(element, image_metadata, config):
 def calculate_hardware_move_distance(
     current_element, prev_element, image_metadata, config
 ):
-    """Calculate move distance for hardware elements with fixed rope/chain heights"""
+    """Calculate move distance for hardware elements with fixed rope/chain heights."""
     # Current and previous element heights using hardware-specific logic
     current_height_inches = get_hardware_plot_height(
         current_element, image_metadata, config
@@ -837,7 +834,7 @@ def calculate_hardware_move_distance(
 
 
 def calculate_layout_positions_hardware(elements, image_metadata, config):
-    """Calculate layout positions for hardware elements"""
+    """Calculate layout positions for hardware elements."""
     if not elements:
         return []
 
