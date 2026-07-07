@@ -3,22 +3,22 @@
 ## From PyPI
 
 ```bash
-pip install mooring-diagram
+pip install moordiag
 ```
 
 ## From source
 
 ```bash
-git clone https://github.com/eleanorfrajka/mooring_diagram
-cd mooring_diagram
+git clone https://github.com/ocean-uhh/moordiag
+cd moordiag
 pip install -e .
 ```
 
 ## Development install
 
 ```bash
-git clone https://github.com/eleanorfrajka/mooring_diagram
-cd mooring_diagram
+git clone https://github.com/ocean-uhh/moordiag
+cd moordiag
 pip install -r requirements-dev.txt
 pip install -e .
 ```

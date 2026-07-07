@@ -6,8 +6,8 @@ validation rules.  They do NOT mock anything — they open the actual files.
 
 from pathlib import Path
 
-from mooring_diagram.array_tools import load_array_config
-from mooring_diagram.readers import load_mooring_config
+from moordiag.array_tools import load_array_config
+from moordiag.readers import load_mooring_config
 
 CONFIG_DIR = Path(__file__).parent.parent / "config"
 

@@ -3,7 +3,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from mooring_diagram.array_drawing import (
+from moordiag.array_drawing import (
     add_array_depth_labels,
     add_array_element_labels,
     count_instruments_by_type,

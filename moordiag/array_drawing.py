@@ -16,14 +16,10 @@ except ImportError:
 def get_element_image_path(image_filename):
     """Get the path to an element image file from the package resources."""
     try:
-        # Try to use importlib.resources (Python 3.9+)
-        element_files = files("mooring_diagram") / "elements"
+        element_files = files(__package__) / "elements"
         return str(element_files / image_filename)
-    except:
-        # Fallback to relative path for development
-        import mooring_diagram
-
-        package_dir = os.path.dirname(mooring_diagram.__file__)
+    except Exception:
+        package_dir = os.path.dirname(os.path.abspath(__file__))
         return os.path.join(package_dir, "elements", image_filename)
 
 

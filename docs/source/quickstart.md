@@ -7,7 +7,7 @@ This guide walks through generating a mooring diagram from a YAML configuration 
 Install the package (see [Installation](installation.md)):
 
 ```bash
-pip install mooring-diagram
+pip install moordiag
 ```
 
 ## Step 1 — Create a mooring YAML

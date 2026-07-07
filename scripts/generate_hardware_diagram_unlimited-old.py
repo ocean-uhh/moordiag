@@ -13,11 +13,11 @@ from pathlib import Path
 # Import our helper modules
 import yaml
 from PIL import Image
-from mooring_diagram.readers import load_image_metadata, load_mooring_config
-from mooring_diagram.tools import (
+from moordiag.readers import load_image_metadata, load_mooring_config
+from moordiag.tools import (
     expand_repeats_hardware,
 )
-from mooring_diagram.page_generator import generate_single_page
+from moordiag.page_generator import generate_single_page
 
 
 # === USER EDITABLE PARAMETERS ===
@@ -154,7 +154,7 @@ def apply_manual_column_breaks(
         print("No manual column breaks specified")
         return inline_elements
 
-    from mooring_diagram.readers import load_image_metadata
+    from moordiag.readers import load_image_metadata
 
     image_metadata = load_image_metadata()
 
@@ -302,7 +302,7 @@ def split_rope_manually(rope_element, instruments, split_lengths, start_position
 
 def calculate_total_printed_height(elements, image_metadata, config):
     """Calculate total printed height of all elements including instruments"""
-    from mooring_diagram.tools import get_hardware_plot_height
+    from moordiag.tools import get_hardware_plot_height
 
     total_height = 0
     spacing_px = config["SPACING_PX"]
@@ -325,7 +325,7 @@ def split_elements_for_columns(
     elements, rope_associations, image_metadata, config, target_columns
 ):
     """Split elements intelligently to distribute across target number of columns"""
-    from mooring_diagram.tools import get_hardware_plot_height
+    from moordiag.tools import get_hardware_plot_height
 
     # Calculate target height per column
     total_height = calculate_total_printed_height(elements, image_metadata, config)
@@ -488,7 +488,7 @@ def split_oversized_rope_sections(
     inline_elements, rope_associations, image_metadata, config, max_height=11.0
 ):
     """Split rope sections that exceed maximum printable height"""
-    from mooring_diagram.tools import get_hardware_plot_height
+    from moordiag.tools import get_hardware_plot_height
 
     new_elements = []
     element_position_counter = (
@@ -813,7 +813,7 @@ def calculate_hab_based_positions(elements, image_metadata, config):
     if not elements:
         return []
 
-    from mooring_diagram.tools import (
+    from moordiag.tools import (
         get_hardware_plot_height,
         calculate_hardware_move_distance,
     )

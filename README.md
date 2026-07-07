@@ -144,7 +144,7 @@ See `config/test_simple.mooring.yaml` for a minimal example.
 ## File structure
 
 ```
-mooring_diagram/    # Python package
+moordiag/    # Python package
   cli.py            # moordiag entry point
   hardware.py       # hardware diagram generator
   single.py         # streamlined diagram generator

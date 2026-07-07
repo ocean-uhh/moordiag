@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from mooring_diagram.array_tools import (
+from moordiag.array_tools import (
     apply_vocabulary_substitution,
     filter_elements,
     get_effective_vocabulary,

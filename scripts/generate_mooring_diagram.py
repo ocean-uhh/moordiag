@@ -8,15 +8,15 @@ import argparse
 import os
 
 # Import our helper modules
-from mooring_diagram.readers import load_image_metadata, load_mooring_config
-from mooring_diagram.tools import (
+from moordiag.readers import load_image_metadata, load_mooring_config
+from moordiag.tools import (
     sort_elements_by_depth,
     expand_repeats,
     split_elements_into_pages,
     calculate_layout_positions,
     calculate_missing_depth_or_hab,
 )
-from mooring_diagram.page_generator import generate_single_page
+from moordiag.page_generator import generate_single_page
 
 
 # === USER EDITABLE PARAMETERS ===
