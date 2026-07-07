@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from mooring_diagram.readers import load_mooring_config
+from moordiag.readers import load_mooring_config
 
 CONFIG_DIR = Path(__file__).parent.parent / "config"
 

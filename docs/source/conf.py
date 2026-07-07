@@ -6,7 +6,7 @@ import datetime
 
 year = datetime.datetime.now(tz=datetime.timezone.utc).date().year
 
-project = "mooring-diagram"
+project = "moordiag"
 author = "Eleanor Frajka-Williams"
 copyright = f"{year}, {author}"
 release = "v0.1.0"
@@ -32,7 +32,7 @@ source_suffix = [".rst", ".md"]
 html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
 html_css_files = ["css/custom.css"]
-html_logo = "_static/mooring_diagram_icon.png"
+html_logo = "_static/moordiag_logo.png"
 
 pygments_style = "sphinx"
 nitpick_ignore = []

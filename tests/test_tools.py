@@ -2,7 +2,7 @@ import logging
 
 import pytest
 
-from mooring_diagram.tools import (
+from moordiag.tools import (
     calculate_layout_positions,
     calculate_missing_depth_or_hab,
     get_deploy_status,

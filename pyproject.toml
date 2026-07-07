@@ -7,7 +7,7 @@ requires = [
 ]
 
 [project]
-name = "mooring-diagram"
+name = "moordiag"
 description = "Generate engineering diagrams for oceanographic moorings from YAML configuration files"
 readme = "README.md"
 maintainers = [
@@ -30,14 +30,14 @@ dynamic = [
 
 
 [project.scripts]
-moordiag = "mooring_diagram.cli:main"
+moordiag = "moordiag.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["mooring_diagram"]
+include = ["moordiag"]
 
 [tool.setuptools.package-data]
-mooring_diagram = ["elements/*.png"]
+moordiag = ["elements/*.png"]
 
 [tool.setuptools.dynamic]
 dependencies = { file = [
@@ -46,7 +46,7 @@ dependencies = { file = [
 readme = { file = "README.md", content-type = "text/markdown" }
 
 [tool.setuptools_scm]
-write_to = "mooring_diagram/_version.py"
+write_to = "moordiag/_version.py"
 write_to_template = "__version__ = '{version}'"
 tag_regex = "^(?P<prefix>v)?(?P<version>[^\\+]+)(?P<suffix>.*)?$"
 version_scheme = "no-guess-dev"
@@ -54,7 +54,7 @@ local_scheme = "no-local-version"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=mooring_diagram --cov-report=term-missing"
+addopts = "--cov=moordiag --cov-report=term-missing"
 filterwarnings = [
   # matplotlib uses deprecated pyparsing internals — not our code
   "ignore::DeprecationWarning:matplotlib",
@@ -63,8 +63,8 @@ filterwarnings = [
 ]
 
 [tool.coverage.run]
-source = ["mooring_diagram"]
-omit = ["mooring_diagram/archive/*"]
+source = ["moordiag"]
+omit = ["moordiag/archive/*"]
 
 [tool.coverage.report]
 show_missing = true

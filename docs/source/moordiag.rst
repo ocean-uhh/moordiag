@@ -1,47 +1,47 @@
-mooring\_diagram
-================
+moordiag
+========
 
-.. automodule:: mooring_diagram
+.. automodule:: moordiag
    :members:
    :undoc-members:
    :show-inheritance:
 
-mooring\_diagram.readers
-------------------------
+moordiag.readers
+----------------
 
-.. automodule:: mooring_diagram.readers
+.. automodule:: moordiag.readers
    :members:
    :undoc-members:
    :show-inheritance:
 
-mooring\_diagram.tools
-----------------------
+moordiag.tools
+--------------
 
-.. automodule:: mooring_diagram.tools
+.. automodule:: moordiag.tools
    :members:
    :undoc-members:
    :show-inheritance:
 
-mooring\_diagram.coordinates
------------------------------
+moordiag.coordinates
+--------------------
 
-.. automodule:: mooring_diagram.coordinates
+.. automodule:: moordiag.coordinates
    :members:
    :undoc-members:
    :show-inheritance:
 
-mooring\_diagram.drawing
-------------------------
+moordiag.drawing
+----------------
 
-.. automodule:: mooring_diagram.drawing
+.. automodule:: moordiag.drawing
    :members:
    :undoc-members:
    :show-inheritance:
 
-mooring\_diagram.page\_generator
----------------------------------
+moordiag.page\_generator
+-------------------------
 
-.. automodule:: mooring_diagram.page_generator
+.. automodule:: moordiag.page_generator
    :members:
    :undoc-members:
    :show-inheritance:

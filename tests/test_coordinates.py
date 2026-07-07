@@ -1,6 +1,6 @@
 import pytest
 
-from mooring_diagram.coordinates import CoordConverter
+from moordiag.coordinates import CoordConverter
 
 
 def test_decimal_degrees_to_ddm_exact():

@@ -10,14 +10,14 @@ import os
 import matplotlib.pyplot as plt
 
 # Import our helper modules
-from mooring_diagram.readers import load_image_metadata
-from mooring_diagram.array_tools import (
+from moordiag.readers import load_image_metadata
+from moordiag.array_tools import (
     load_array_config,
     load_moorings_with_depths,
     prepare_mooring_for_array,
 )
-from mooring_diagram.tools import calculate_missing_depth_or_hab
-from mooring_diagram.array_drawing import draw_array_mooring
+from moordiag.tools import calculate_missing_depth_or_hab
+from moordiag.array_drawing import draw_array_mooring
 
 
 # === USER EDITABLE PARAMETERS ===
