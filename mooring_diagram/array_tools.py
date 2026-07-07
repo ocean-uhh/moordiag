@@ -21,18 +21,27 @@ def load_array_config(array_config_path):
 
 
 def filter_elements(elements, filter_config=None):
-    """Apply user-defined filters to element list
+    """Apply user-defined filters to element list.
 
     Args:
         elements: List of mooring elements
         filter_config: Dict with filtering rules:
             - remove_labels: List of label patterns to remove
             - remove_na_serial: Boolean to remove elements with serial 'n/a'
-            - keep_anchors: Boolean to always preserve anchors
+            - keep_anchors: Boolean (default True) to always preserve structural
+              hardware regardless of other filters
             - remove_instruments: List of instrument types to remove
 
     Returns:
         Filtered list of elements
+
+    Note:
+        When ``keep_anchors`` is True (the default), anchors, glass spheres,
+        and mooring backbone lines/ropes are **always** kept, even if their
+        label matches a pattern in ``remove_labels``.  This prevents accidental
+        removal of structural hardware from array diagrams.  Glass sphere
+        images may be removed in a future option to reclaim horizontal space,
+        but that is not yet implemented.
 
     """
     if filter_config is None:
