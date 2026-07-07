@@ -1,0 +1,1213 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>moordiag.drawing &mdash; moordiag v0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=ac824072" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=fa47ad08"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            moordiag
+              <img src="../../_static/moordiag_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../moordiag.html">moordiag</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Links</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/ocean-uhh/moordiag">GitHub Repo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">moordiag</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">moordiag.drawing</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for moordiag.drawing</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Drawing and visualization functions for mooring diagram generator.&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rectangle</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.resources</span><span class="w"> </span><span class="kn">import</span> <span class="n">files</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">importlib_resources</span><span class="w"> </span><span class="kn">import</span> <span class="n">files</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.coordinates</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoordConverter</span>
+
+
+<div class="viewcode-block" id="get_element_image_path">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.drawing.get_element_image_path">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_element_image_path</span><span class="p">(</span><span class="n">image_filename</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get the path to an element image file from the package resources.&quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">element_files</span> <span class="o">=</span> <span class="n">files</span><span class="p">(</span><span class="n">__package__</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;elements&quot;</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">element_files</span> <span class="o">/</span> <span class="n">image_filename</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 — importlib.resources raises different errors across Python versions</span>
+        <span class="n">package_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">package_dir</span><span class="p">,</span> <span class="s2">&quot;elements&quot;</span><span class="p">,</span> <span class="n">image_filename</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="draw_mooring_line">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.drawing.draw_mooring_line">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">draw_mooring_line</span><span class="p">(</span>
+    <span class="n">ax</span><span class="p">,</span> <span class="n">layout</span><span class="p">,</span> <span class="n">is_anchor_column</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">is_topmost_column</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="kc">None</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Draw the continuous mooring line behind all images with appropriate extensions.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">]:</span>
+        <span class="k">return</span>
+
+    <span class="c1"># Find the vertical extent of all images</span>
+    <span class="n">top_y</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">])</span>
+    <span class="n">bottom_y</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">])</span>
+
+    <span class="n">center_x</span> <span class="o">=</span> <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;center_x&quot;</span><span class="p">]</span>
+
+    <span class="c1"># Extension distance</span>
+    <span class="n">extension</span> <span class="o">=</span> <span class="mf">0.3</span>
+    <span class="n">extended_top</span> <span class="o">=</span> <span class="n">top_y</span> <span class="o">+</span> <span class="n">extension</span>
+
+    <span class="k">if</span> <span class="n">is_anchor_column</span><span class="p">:</span>
+        <span class="c1"># Right column (anchor): For hardware diagrams, don&#39;t draw line above anchor</span>
+        <span class="c1"># The anchor is the bottom of the mooring, no need for extension line</span>
+        <span class="k">if</span> <span class="n">config</span> <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+            <span class="k">pass</span>  <span class="c1"># Don&#39;t draw any line above anchor in hardware mode</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Non-hardware diagrams: draw from top of anchor to bottom of top element</span>
+            <span class="n">bottom_element</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+                <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="p">)</span>
+            <span class="n">bottom_element_top</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">bottom_element</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">bottom_element</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="p">)</span>
+            <span class="n">top_element</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+                <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="p">)</span>
+            <span class="n">top_element_bottom</span> <span class="o">=</span> <span class="n">top_element</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">top_element</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+                <span class="p">[</span><span class="n">center_x</span><span class="p">,</span> <span class="n">center_x</span><span class="p">],</span>
+                <span class="p">[</span><span class="n">bottom_element_top</span><span class="p">,</span> <span class="n">top_element_bottom</span><span class="p">],</span>
+                <span class="s2">&quot;k-&quot;</span><span class="p">,</span>
+                <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+                <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Left column behavior depends on whether it&#39;s the topmost column</span>
+        <span class="n">extended_bottom</span> <span class="o">=</span> <span class="n">bottom_y</span> <span class="o">-</span> <span class="n">extension</span>
+
+        <span class="c1"># Check if there&#39;s an anchor in this layout - if so, don&#39;t extend below it</span>
+        <span class="n">has_anchor_in_layout</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;anchor_weight&quot;</span>
+            <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">]</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">has_anchor_in_layout</span><span class="p">:</span>
+            <span class="c1"># Find the anchor and use its bottom as the limit</span>
+            <span class="n">anchor_elements</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">element</span>
+                <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">]</span>
+                <span class="k">if</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;anchor_weight&quot;</span>
+            <span class="p">]</span>
+            <span class="k">if</span> <span class="n">anchor_elements</span><span class="p">:</span>
+                <span class="n">anchor</span> <span class="o">=</span> <span class="n">anchor_elements</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># Take the first anchor if multiple</span>
+                <span class="n">anchor_bottom</span> <span class="o">=</span> <span class="n">anchor</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">anchor</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">extended_bottom</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+                    <span class="n">extended_bottom</span><span class="p">,</span> <span class="n">anchor_bottom</span>
+                <span class="p">)</span>  <span class="c1"># Don&#39;t go below anchor</span>
+
+        <span class="k">if</span> <span class="n">is_topmost_column</span><span class="p">:</span>
+            <span class="c1"># Topmost column: don&#39;t draw any line above the topmost element</span>
+            <span class="c1"># Only draw from bottom extension to the bottom of the topmost element</span>
+            <span class="n">top_element</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+                <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="p">)</span>
+            <span class="n">top_element_bottom</span> <span class="o">=</span> <span class="n">top_element</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">top_element</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
+
+            <span class="c1"># Only draw if there are multiple elements - if only one element, draw no line above it</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+                    <span class="p">[</span><span class="n">center_x</span><span class="p">,</span> <span class="n">center_x</span><span class="p">],</span>
+                    <span class="p">[</span><span class="n">extended_bottom</span><span class="p">,</span> <span class="n">top_element_bottom</span><span class="p">],</span>
+                    <span class="s2">&quot;k-&quot;</span><span class="p">,</span>
+                    <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+                    <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="c1"># If only one element on the topmost page, draw no mooring line at all</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Continuation column: extend both above and below</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+                <span class="p">[</span><span class="n">center_x</span><span class="p">,</span> <span class="n">center_x</span><span class="p">],</span>
+                <span class="p">[</span><span class="n">extended_bottom</span><span class="p">,</span> <span class="n">extended_top</span><span class="p">],</span>
+                <span class="s2">&quot;k-&quot;</span><span class="p">,</span>
+                <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+                <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+            <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="add_element_labels">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.drawing.add_element_labels">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_element_labels</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">layout</span><span class="p">,</span> <span class="n">show_sample_interval</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add element labels to the right of each image or repeat group.&quot;&quot;&quot;</span>
+    <span class="c1"># Group elements by their original element ID to handle repeats</span>
+    <span class="n">element_groups</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">]:</span>
+        <span class="n">element</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span>
+        <span class="n">orig_id</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;original_element_id&quot;</span><span class="p">,</span> <span class="s2">&quot;single&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">orig_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">element_groups</span><span class="p">:</span>
+            <span class="n">element_groups</span><span class="p">[</span><span class="n">orig_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">element_groups</span><span class="p">[</span><span class="n">orig_id</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+
+    <span class="c1"># Add element labels for each group</span>
+    <span class="k">for</span> <span class="n">group_items</span> <span class="ow">in</span> <span class="n">element_groups</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">group_items</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="c1"># Single element - label at its center</span>
+            <span class="n">item</span> <span class="o">=</span> <span class="n">group_items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">element</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span>
+            <span class="n">label_text</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;label&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span>
+
+            <span class="c1"># For rope elements, add length in parentheses</span>
+            <span class="n">hardware_type</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">hardware_type</span> <span class="o">==</span> <span class="s2">&quot;rope&quot;</span> <span class="ow">and</span> <span class="n">label_text</span><span class="p">:</span>
+                <span class="n">length</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;length&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+                <span class="n">label_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">&quot; (</span><span class="si">{</span><span class="n">length</span><span class="si">}</span><span class="s2">m)&quot;</span>
+
+            <span class="c1"># Add serial number if it&#39;s not &#39;n/a&#39; or &#39;0000&#39;</span>
+            <span class="n">serial</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;serial&quot;</span><span class="p">,</span> <span class="s2">&quot;n/a&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;n/a&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="n">show_sample_interval</span>
+                <span class="ow">and</span> <span class="n">serial</span>
+                <span class="ow">and</span> <span class="n">serial</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;n/a&quot;</span><span class="p">,</span> <span class="s2">&quot;0000&quot;</span><span class="p">)</span>
+            <span class="p">):</span>
+                <span class="n">rate</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;sample_interval_seconds&quot;</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">rate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">serial</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">serial</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">rate</span><span class="si">}</span><span class="s2">)&quot;</span>
+            <span class="k">if</span> <span class="n">serial</span> <span class="ow">and</span> <span class="n">serial</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">&quot;n/a&quot;</span> <span class="ow">and</span> <span class="n">serial</span> <span class="o">!=</span> <span class="s2">&quot;0000&quot;</span><span class="p">:</span>
+                <span class="n">label_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">serial</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="k">elif</span> <span class="n">serial</span> <span class="ow">and</span> <span class="n">serial</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">&quot;n/a&quot;</span><span class="p">:</span>
+                <span class="n">label_text</span> <span class="o">+=</span> <span class="s2">&quot;  _______&quot;</span>
+
+            <span class="n">right_shift</span> <span class="o">=</span> <span class="mf">0.5</span>
+            <span class="n">label_x</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;x&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">right_shift</span>  <span class="c1"># 0.5 inches to the right</span>
+
+            <span class="c1"># For rope elements, position label near top of rope but slightly lower</span>
+            <span class="k">if</span> <span class="n">hardware_type</span> <span class="o">==</span> <span class="s2">&quot;rope&quot;</span><span class="p">:</span>
+                <span class="n">label_y</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">-</span> <span class="mf">0.2</span>
+                <span class="p">)</span>  <span class="c1"># Near top but 0.2&quot; lower</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">label_y</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span>  <span class="c1"># Center for other elements</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Repeat group - label at middle of the group</span>
+            <span class="n">min_y</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">group_items</span><span class="p">)</span>
+            <span class="n">max_y</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">group_items</span><span class="p">)</span>
+            <span class="n">middle_y</span> <span class="o">=</span> <span class="p">(</span><span class="n">min_y</span> <span class="o">+</span> <span class="n">max_y</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+
+            <span class="n">element</span> <span class="o">=</span> <span class="n">group_items</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;element&quot;</span><span class="p">]</span>
+            <span class="n">label_text</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;label&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span>
+
+            <span class="c1"># For rope elements, add length in parentheses</span>
+            <span class="n">hardware_type</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">hardware_type</span> <span class="o">==</span> <span class="s2">&quot;rope&quot;</span> <span class="ow">and</span> <span class="n">label_text</span><span class="p">:</span>
+                <span class="n">length</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;length&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+                <span class="n">label_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">&quot; (</span><span class="si">{</span><span class="n">length</span><span class="si">}</span><span class="s2">m)&quot;</span>
+
+            <span class="c1"># Add serial number if it&#39;s not &#39;n/a&#39; or &#39;0000&#39;</span>
+            <span class="n">serial</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;serial&quot;</span><span class="p">,</span> <span class="s2">&quot;n/a&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;n/a&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="n">show_sample_interval</span>
+                <span class="ow">and</span> <span class="n">serial</span>
+                <span class="ow">and</span> <span class="n">serial</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;n/a&quot;</span><span class="p">,</span> <span class="s2">&quot;0000&quot;</span><span class="p">)</span>
+            <span class="p">):</span>
+                <span class="n">rate</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;sample_interval_seconds&quot;</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">rate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">serial</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">serial</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">rate</span><span class="si">}</span><span class="s2">)&quot;</span>
+            <span class="k">if</span> <span class="n">serial</span> <span class="ow">and</span> <span class="n">serial</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">&quot;n/a&quot;</span> <span class="ow">and</span> <span class="n">serial</span> <span class="o">!=</span> <span class="s2">&quot;0000&quot;</span><span class="p">:</span>
+                <span class="n">label_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">serial</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="k">elif</span> <span class="n">serial</span> <span class="ow">and</span> <span class="n">serial</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">&quot;n/a&quot;</span><span class="p">:</span>
+                <span class="n">label_text</span> <span class="o">+=</span> <span class="s2">&quot;  _______&quot;</span>
+
+            <span class="n">label_x</span> <span class="o">=</span> <span class="n">group_items</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;x&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.5</span>  <span class="c1"># 0.5 inches to the right</span>
+
+            <span class="c1"># For rope elements, position label near top of rope but slightly lower</span>
+            <span class="k">if</span> <span class="n">hardware_type</span> <span class="o">==</span> <span class="s2">&quot;rope&quot;</span><span class="p">:</span>
+                <span class="n">label_y</span> <span class="o">=</span> <span class="n">max_y</span> <span class="o">-</span> <span class="mf">0.2</span>  <span class="c1"># Near top but 0.2&quot; lower</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">label_y</span> <span class="o">=</span> <span class="n">middle_y</span>  <span class="c1"># Middle for other elements</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">label_text</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">continue</span>
+
+        <span class="c1"># Add text label (blue for ropes, black for others)</span>
+        <span class="n">element</span> <span class="o">=</span> <span class="n">group_items</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;element&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">group_items</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span>
+        <span class="n">text_color</span> <span class="o">=</span> <span class="s2">&quot;blue&quot;</span> <span class="k">if</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;rope&quot;</span> <span class="k">else</span> <span class="s2">&quot;black&quot;</span>
+
+        <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+            <span class="n">label_x</span><span class="p">,</span>
+            <span class="n">label_y</span><span class="p">,</span>
+            <span class="n">label_text</span><span class="p">,</span>
+            <span class="n">horizontalalignment</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">,</span>
+            <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+            <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+            <span class="n">color</span><span class="o">=</span><span class="n">text_color</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="add_depth_labels">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.drawing.add_depth_labels">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_depth_labels</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">layout</span><span class="p">,</span> <span class="n">use_hab</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add depth labels to the left of each image or repeat group (shows unique depth/HAB values only).&quot;&quot;&quot;</span>
+    <span class="c1"># Group elements by their depth/HAB value to avoid duplicate labels</span>
+    <span class="n">depth_groups</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">]:</span>
+        <span class="n">element</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span>
+        <span class="n">hardware_type</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="n">element_type</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;element_type&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+
+        <span class="c1"># Debug removed</span>
+
+        <span class="c1"># Calculate the depth/HAB text and group key for grouping</span>
+        <span class="k">if</span> <span class="n">hardware_type</span> <span class="o">==</span> <span class="s2">&quot;rope&quot;</span><span class="p">:</span>
+            <span class="c1"># Skip rope elements - no left-side labels for ropes</span>
+            <span class="k">continue</span>
+
+        <span class="c1"># Process both clamp instruments and hardware elements for HAB labeling</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;category&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;clamp&quot;</span>
+            <span class="ow">or</span> <span class="n">hardware_type</span>
+            <span class="ow">in</span> <span class="p">[</span>
+                <span class="s2">&quot;flotation&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;chain&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;shackle&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;link&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;release&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;anchor_weight&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;unknown&quot;</span><span class="p">,</span>
+            <span class="p">]</span>
+            <span class="ow">or</span> <span class="n">element_type</span> <span class="o">==</span> <span class="s2">&quot;inline&quot;</span>
+        <span class="p">):</span>
+            <span class="c1"># Hardware elements grouped by cumulative height/depth</span>
+            <span class="n">cumulative_height</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;cumulative_height&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+            <span class="c1"># Glass elements processed here</span>
+
+            <span class="c1"># Check if we want HAB display for hardware diagrams</span>
+            <span class="k">if</span> <span class="n">use_hab</span> <span class="ow">and</span> <span class="n">config</span> <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+                <span class="c1"># Check element properties</span>
+                <span class="c1"># For hardware diagrams with --use-hab flag: use enriched HAB values</span>
+                <span class="k">if</span> <span class="s2">&quot;hab_bottom&quot;</span> <span class="ow">in</span> <span class="n">element</span> <span class="ow">and</span> <span class="n">element</span><span class="p">[</span><span class="s2">&quot;hab_bottom&quot;</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="c1"># Use hab_bottom for inline elements from enriched data</span>
+                    <span class="n">rounded_hab</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">element</span><span class="p">[</span><span class="s2">&quot;hab_bottom&quot;</span><span class="p">])</span>
+                    <span class="n">depth_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">rounded_hab</span><span class="si">}</span><span class="s2">m&quot;</span>
+                    <span class="n">group_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;hab_</span><span class="si">{</span><span class="n">rounded_hab</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="k">elif</span> <span class="s2">&quot;hab&quot;</span> <span class="ow">in</span> <span class="n">element</span> <span class="ow">and</span> <span class="n">element</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="c1"># Use the original HAB value directly from the element (for clamp instruments)</span>
+                    <span class="n">rounded_hab</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">element</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">])</span>
+                    <span class="n">depth_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">rounded_hab</span><span class="si">}</span><span class="s2">m&quot;</span>
+                    <span class="n">group_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;hab_</span><span class="si">{</span><span class="n">rounded_hab</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="c1"># Fallback to calculation if no HAB value in element</span>
+                    <span class="n">waterdepth</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;WATERDEPTH&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+                    <span class="n">depth_value</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span>
+                        <span class="n">waterdepth</span> <span class="o">-</span> <span class="n">cumulative_height</span>
+                    <span class="p">)</span>  <span class="c1"># Calculate depth (negative value)</span>
+                    <span class="n">hab_value</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="n">waterdepth</span> <span class="o">+</span> <span class="n">depth_value</span>
+                    <span class="p">)</span>  <span class="c1"># Convert to height above bottom</span>
+                    <span class="n">rounded_hab</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">hab_value</span><span class="p">)</span>
+                    <span class="n">depth_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">rounded_hab</span><span class="si">}</span><span class="s2">m&quot;</span>
+                    <span class="n">group_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;hab_</span><span class="si">{</span><span class="n">rounded_hab</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="k">elif</span> <span class="n">config</span> <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;USE_DEPTH&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+                <span class="c1"># Convert to depth if requested</span>
+                <span class="n">waterdepth</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;WATERDEPTH&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+                <span class="n">depth_value</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">waterdepth</span> <span class="o">-</span> <span class="n">cumulative_height</span><span class="p">)</span>
+                <span class="n">rounded_depth</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">depth_value</span><span class="p">)</span>
+                <span class="n">depth_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">rounded_depth</span><span class="si">}</span><span class="s2">m&quot;</span>
+                <span class="n">group_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;depth_</span><span class="si">{</span><span class="n">rounded_depth</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># Show HAB: prefer explicit hab field, fall back to cumulative_height</span>
+                <span class="k">if</span> <span class="s2">&quot;hab&quot;</span> <span class="ow">in</span> <span class="n">element</span> <span class="ow">and</span> <span class="n">element</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">rounded_height</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">element</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">])</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">rounded_height</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">cumulative_height</span><span class="p">)</span>
+                <span class="n">depth_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">rounded_height</span><span class="si">}</span><span class="s2">m&quot;</span>
+                <span class="n">group_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;hab_</span><span class="si">{</span><span class="n">rounded_height</span><span class="si">}</span><span class="s2">&quot;</span>
+
+            <span class="n">label_color</span> <span class="o">=</span> <span class="s2">&quot;black&quot;</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Regular mooring elements - show depth</span>
+            <span class="k">if</span> <span class="s2">&quot;depth&quot;</span> <span class="ow">in</span> <span class="n">element</span><span class="p">:</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="n">element</span><span class="p">[</span><span class="s2">&quot;depth&quot;</span><span class="p">]</span>
+                <span class="n">depth_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;-</span><span class="si">{</span><span class="nb">round</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">value</span><span class="p">))</span><span class="si">}</span><span class="s2"> m&quot;</span>
+                <span class="n">group_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;mooring_depth_</span><span class="si">{</span><span class="nb">round</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">value</span><span class="p">))</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="k">elif</span> <span class="s2">&quot;hab&quot;</span> <span class="ow">in</span> <span class="n">element</span><span class="p">:</span>
+                <span class="n">rounded_hab</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">element</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">])</span>
+                <span class="n">depth_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">rounded_hab</span><span class="si">}</span><span class="s2">m&quot;</span>
+                <span class="n">group_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;hab_</span><span class="si">{</span><span class="n">rounded_hab</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># For hardware mode, skip elements without depth/HAB rather than showing N/A</span>
+                <span class="k">if</span> <span class="n">config</span> <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+                    <span class="k">continue</span>  <span class="c1"># Skip this element entirely</span>
+                <span class="n">depth_text</span> <span class="o">=</span> <span class="s2">&quot;N/A&quot;</span>
+                <span class="n">group_key</span> <span class="o">=</span> <span class="s2">&quot;unknown&quot;</span>
+            <span class="n">label_color</span> <span class="o">=</span> <span class="s2">&quot;black&quot;</span>
+
+        <span class="c1"># Add item to the appropriate group</span>
+        <span class="k">if</span> <span class="n">group_key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">depth_groups</span><span class="p">:</span>
+            <span class="n">depth_groups</span><span class="p">[</span><span class="n">group_key</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="s2">&quot;items&quot;</span><span class="p">:</span> <span class="p">[],</span>
+                <span class="s2">&quot;depth_text&quot;</span><span class="p">:</span> <span class="n">depth_text</span><span class="p">,</span>
+                <span class="s2">&quot;label_color&quot;</span><span class="p">:</span> <span class="n">label_color</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="n">depth_groups</span><span class="p">[</span><span class="n">group_key</span><span class="p">][</span><span class="s2">&quot;items&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+
+    <span class="c1"># Add labels for each unique depth/HAB group</span>
+    <span class="k">for</span> <span class="n">_group_key</span><span class="p">,</span> <span class="n">group_data</span> <span class="ow">in</span> <span class="n">depth_groups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">group_items</span> <span class="o">=</span> <span class="n">group_data</span><span class="p">[</span><span class="s2">&quot;items&quot;</span><span class="p">]</span>
+        <span class="n">depth_text</span> <span class="o">=</span> <span class="n">group_data</span><span class="p">[</span><span class="s2">&quot;depth_text&quot;</span><span class="p">]</span>
+        <span class="n">label_color</span> <span class="o">=</span> <span class="n">group_data</span><span class="p">[</span><span class="s2">&quot;label_color&quot;</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">group_items</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="c1"># Single element - label at its center</span>
+            <span class="n">item</span> <span class="o">=</span> <span class="n">group_items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">left_shift</span> <span class="o">=</span> <span class="mf">0.5</span>
+            <span class="n">label_x</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;x&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">left_shift</span>  <span class="c1"># 0.5 inches to the left</span>
+            <span class="n">label_y</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Multiple elements with same depth - label at middle of the group</span>
+            <span class="n">min_y</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">group_items</span><span class="p">)</span>
+            <span class="n">max_y</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">group_items</span><span class="p">)</span>
+            <span class="n">middle_y</span> <span class="o">=</span> <span class="p">(</span><span class="n">min_y</span> <span class="o">+</span> <span class="n">max_y</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+
+            <span class="n">label_x</span> <span class="o">=</span> <span class="n">group_items</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;x&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.5</span>  <span class="c1"># 0.5 inches to the left</span>
+            <span class="n">label_y</span> <span class="o">=</span> <span class="n">middle_y</span>
+
+        <span class="c1"># Add text label</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+            <span class="n">label_x</span><span class="p">,</span>
+            <span class="n">label_y</span><span class="p">,</span>
+            <span class="n">depth_text</span><span class="p">,</span>
+            <span class="n">horizontalalignment</span><span class="o">=</span><span class="s2">&quot;right&quot;</span><span class="p">,</span>
+            <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+            <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+            <span class="n">color</span><span class="o">=</span><span class="n">label_color</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+        <span class="c1"># Debug output removed</span>
+
+
+<div class="viewcode-block" id="add_continuation_indicator">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.drawing.add_continuation_indicator">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_continuation_indicator</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">layout</span><span class="p">,</span> <span class="n">subplot_type</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add dashed line and &#39;continued...&#39; label to indicate mooring continues.&quot;&quot;&quot;</span>
+    <span class="n">center_x</span> <span class="o">=</span> <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;center_x&quot;</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="n">subplot_type</span> <span class="o">==</span> <span class="s2">&quot;left&quot;</span> <span class="ow">and</span> <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">]:</span>
+        <span class="c1"># Add indicator just below the lowest element in left column</span>
+        <span class="n">lowest_element</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+            <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
+        <span class="p">)</span>
+        <span class="n">lowest_bottom</span> <span class="o">=</span> <span class="n">lowest_element</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">lowest_element</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
+        <span class="n">y_pos</span> <span class="o">=</span> <span class="n">lowest_bottom</span> <span class="o">-</span> <span class="mf">0.3</span>  <span class="c1"># Just below the lowest element</span>
+
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">center_x</span> <span class="o">-</span> <span class="mf">0.3</span><span class="p">,</span> <span class="n">center_x</span> <span class="o">+</span> <span class="mf">0.3</span><span class="p">],</span>
+            <span class="p">[</span><span class="n">y_pos</span><span class="p">,</span> <span class="n">y_pos</span><span class="p">],</span>
+            <span class="s2">&quot;k--&quot;</span><span class="p">,</span>
+            <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+            <span class="n">zorder</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+            <span class="n">center_x</span> <span class="o">+</span> <span class="mf">0.4</span><span class="p">,</span>
+            <span class="n">y_pos</span><span class="p">,</span>
+            <span class="s2">&quot;continued...&quot;</span><span class="p">,</span>
+            <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+            <span class="n">style</span><span class="o">=</span><span class="s2">&quot;italic&quot;</span><span class="p">,</span>
+            <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+            <span class="n">zorder</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+    <span class="c1"># No continuation indicator for right subplot</span>
+
+
+<div class="viewcode-block" id="place_images">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.drawing.place_images">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">place_images</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">layout</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Place element images with continuous y-positioning for rope instruments.&quot;&quot;&quot;</span>
+    <span class="n">current_plot_y</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Track current y-position for continuous rope positioning</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">]:</span>
+        <span class="n">element</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span>
+        <span class="n">img_file</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;image&quot;</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">img_file</span><span class="p">:</span>
+            <span class="n">img_path</span> <span class="o">=</span> <span class="n">get_element_image_path</span><span class="p">(</span><span class="n">img_file</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">img_path</span><span class="p">):</span>
+                <span class="c1"># Load and display image</span>
+                <span class="n">img</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">img_path</span><span class="p">)</span>
+
+                <span class="c1"># Get original dimensions from metadata to maintain aspect ratio</span>
+                <span class="k">if</span> <span class="n">img_file</span> <span class="ow">in</span> <span class="n">image_metadata</span><span class="p">:</span>
+                    <span class="n">original_width</span> <span class="o">=</span> <span class="n">image_metadata</span><span class="p">[</span><span class="n">img_file</span><span class="p">][</span><span class="s2">&quot;width&quot;</span><span class="p">]</span>
+                    <span class="n">original_height</span> <span class="o">=</span> <span class="n">image_metadata</span><span class="p">[</span><span class="n">img_file</span><span class="p">][</span><span class="s2">&quot;height&quot;</span><span class="p">]</span>
+                    <span class="n">aspect_ratio</span> <span class="o">=</span> <span class="n">original_width</span> <span class="o">/</span> <span class="n">original_height</span>
+
+                    <span class="c1"># Calculate image bounds based on center position and desired height</span>
+                    <span class="n">center_x</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;x&quot;</span><span class="p">]</span>
+                    <span class="n">center_y</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span>
+                    <span class="n">height_inches</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span>
+                    <span class="n">width_inches</span> <span class="o">=</span> <span class="n">height_inches</span> <span class="o">*</span> <span class="n">aspect_ratio</span>
+
+                    <span class="c1"># Calculate exact bounds: [left, right, bottom, top]</span>
+                    <span class="n">left</span> <span class="o">=</span> <span class="n">center_x</span> <span class="o">-</span> <span class="n">width_inches</span> <span class="o">/</span> <span class="mi">2</span>
+                    <span class="n">right</span> <span class="o">=</span> <span class="n">center_x</span> <span class="o">+</span> <span class="n">width_inches</span> <span class="o">/</span> <span class="mi">2</span>
+                    <span class="n">bottom</span> <span class="o">=</span> <span class="n">center_y</span> <span class="o">-</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+                    <span class="n">top</span> <span class="o">=</span> <span class="n">center_y</span> <span class="o">+</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+
+                    <span class="c1"># Use imshow with exact extent for precise positioning</span>
+                    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span>
+                        <span class="n">img</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="p">[</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">bottom</span><span class="p">,</span> <span class="n">top</span><span class="p">],</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;equal&quot;</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">1</span>
+                    <span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Warning: No metadata found for </span><span class="si">{</span><span class="n">img_file</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Warning: Image </span><span class="si">{</span><span class="n">img_path</span><span class="si">}</span><span class="s2"> not found&quot;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Element without image - draw as black line for ropes</span>
+            <span class="n">hardware_type</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">hardware_type</span> <span class="o">==</span> <span class="s2">&quot;rope&quot;</span><span class="p">:</span>
+                <span class="n">center_x</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;x&quot;</span><span class="p">]</span>
+                <span class="n">center_y</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span>
+                <span class="n">height_inches</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span>
+
+                <span class="c1"># Draw vertical black line representing rope</span>
+                <span class="n">top</span> <span class="o">=</span> <span class="n">center_y</span> <span class="o">+</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">bottom</span> <span class="o">=</span> <span class="n">center_y</span> <span class="o">-</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+
+                <span class="c1"># In hardware mode, don&#39;t let rope extend below y=0 (below anchor)</span>
+                <span class="k">if</span> <span class="n">config</span> <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+                    <span class="n">bottom</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">bottom</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># Don&#39;t go below y=0</span>
+
+                <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+                    <span class="p">[</span><span class="n">center_x</span><span class="p">,</span> <span class="n">center_x</span><span class="p">],</span> <span class="p">[</span><span class="n">bottom</span><span class="p">,</span> <span class="n">top</span><span class="p">],</span> <span class="s2">&quot;k-&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">1</span>
+                <span class="p">)</span>
+
+                <span class="c1"># Update current plot position</span>
+                <span class="n">element_top</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;height_inches&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">current_plot_y</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">current_plot_y</span><span class="p">,</span> <span class="n">element_top</span><span class="p">)</span>
+
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s1">&#39;  DEBUG ROPE-START: After </span><span class="si">{</span><span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;label&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Unknown&quot;</span><span class="p">)</span><span class="si">}</span><span class="s1"> at y=</span><span class="si">{</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">&quot;, current_plot_y=</span><span class="si">{</span><span class="n">current_plot_y</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">&quot;&#39;</span>
+                <span class="p">)</span>
+
+                <span class="c1"># Draw instruments on this rope if any, continuing from current position</span>
+                <span class="n">final_y</span> <span class="o">=</span> <span class="n">draw_instruments_on_rope</span><span class="p">(</span>
+                    <span class="n">ax</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">current_plot_y</span>
+                <span class="p">)</span>
+                <span class="k">if</span> <span class="n">final_y</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">current_plot_y</span> <span class="o">=</span> <span class="n">final_y</span>
+                    <span class="nb">print</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s1">&#39;  DEBUG ROPE-END: After rope instruments, current_plot_y=</span><span class="si">{</span><span class="n">current_plot_y</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">&quot;&#39;</span>
+                    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="draw_instruments_on_rope">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.drawing.draw_instruments_on_rope">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">draw_instruments_on_rope</span><span class="p">(</span>
+    <span class="n">ax</span><span class="p">,</span>
+    <span class="n">rope_element</span><span class="p">,</span>
+    <span class="n">rope_item</span><span class="p">,</span>
+    <span class="n">image_metadata</span><span class="p">,</span>
+    <span class="n">config</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">current_plot_y</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>  <span class="c1"># noqa: ARG001 (current_plot_y reserved for future positioning)</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Draw instruments positioned on an extended rope section.&quot;&quot;&quot;</span>
+    <span class="c1"># Find instruments associated with this rope</span>
+    <span class="n">rope_associations</span> <span class="o">=</span> <span class="n">rope_element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;rope_associations&quot;</span><span class="p">,</span> <span class="p">[])</span>
+    <span class="n">associated_instruments</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Match by position instead of object reference</span>
+    <span class="n">rope_position</span> <span class="o">=</span> <span class="n">rope_element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">rope_info</span> <span class="ow">in</span> <span class="n">rope_associations</span><span class="p">:</span>
+        <span class="n">rope_info_position</span> <span class="o">=</span> <span class="n">rope_info</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">rope_info_position</span> <span class="o">==</span> <span class="n">rope_position</span><span class="p">:</span>
+            <span class="n">associated_instruments</span> <span class="o">=</span> <span class="n">rope_info</span><span class="p">[</span><span class="s2">&quot;instruments&quot;</span><span class="p">]</span>
+            <span class="k">break</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">associated_instruments</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="c1"># Sort instruments by HAB to ensure proper ordering</span>
+    <span class="n">associated_instruments</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hab&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+    <span class="c1"># DEBUG: Show rope with many instruments</span>
+    <span class="c1"># Handle rope with many instruments</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">associated_instruments</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">:</span>
+        <span class="k">pass</span>  <span class="c1"># Rope has many instruments</span>
+
+    <span class="c1"># Calculate rope parameters</span>
+    <span class="n">rope_center_x</span> <span class="o">=</span> <span class="n">rope_item</span><span class="p">[</span><span class="s2">&quot;x&quot;</span><span class="p">]</span>
+    <span class="n">rope_center_y</span> <span class="o">=</span> <span class="n">rope_item</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span>
+    <span class="n">rope_height</span> <span class="o">=</span> <span class="n">rope_item</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span>
+    <span class="n">rope_bottom</span> <span class="o">=</span> <span class="n">rope_center_y</span> <span class="o">-</span> <span class="n">rope_height</span> <span class="o">/</span> <span class="mi">2</span>
+
+    <span class="c1"># Get rope HAB range for positioning</span>
+    <span class="n">rope_start_hab</span> <span class="o">=</span> <span class="n">rope_element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hab_bottom&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">rope_length</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">rope_element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;length&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="n">rope_end_hab</span> <span class="o">=</span> <span class="n">rope_element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hab_top&quot;</span><span class="p">,</span> <span class="n">rope_start_hab</span> <span class="o">+</span> <span class="n">rope_length</span><span class="p">)</span>
+
+    <span class="c1"># Position instruments using pixel-based spacing while maintaining HAB order</span>
+    <span class="n">scale_factor</span> <span class="o">=</span> <span class="mf">0.008</span>  <span class="c1"># From config</span>
+    <span class="n">image_dpi</span> <span class="o">=</span> <span class="mf">3.0</span>
+
+    <span class="c1"># Spacing constants (from your config)</span>
+    <span class="n">INSTRUMENT_SPACING_PX</span> <span class="o">=</span> <span class="mi">100</span>  <span class="c1"># Normal spacing between instruments</span>
+    <span class="n">INSTRUMENT_CLOSE_SPACING_PX</span> <span class="o">=</span> <span class="mi">25</span>  <span class="c1"># Spacing for closely spaced instruments</span>
+    <span class="n">INSTRUMENT_CLOSE_THRESHOLD_M</span> <span class="o">=</span> <span class="mi">5</span>  <span class="c1"># HAB threshold for &quot;close&quot; instruments</span>
+
+    <span class="c1"># Store instrument positions for distance markers</span>
+    <span class="n">instrument_positions</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># Start positioning from bottom of rope with padding</span>
+    <span class="n">padding</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># 0.1&quot; padding from rope edges</span>
+    <span class="n">current_y</span> <span class="o">=</span> <span class="n">rope_bottom</span> <span class="o">+</span> <span class="n">padding</span>
+
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">instrument</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">associated_instruments</span><span class="p">):</span>
+        <span class="n">instrument_hab</span> <span class="o">=</span> <span class="n">instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hab&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+        <span class="c1"># Get instrument image dimensions</span>
+        <span class="n">img_file</span> <span class="o">=</span> <span class="n">instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;image&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">img_file</span> <span class="ow">and</span> <span class="n">img_file</span> <span class="ow">in</span> <span class="n">image_metadata</span><span class="p">:</span>
+            <span class="n">height_px</span> <span class="o">=</span> <span class="n">image_metadata</span><span class="p">[</span><span class="n">img_file</span><span class="p">][</span><span class="s2">&quot;height&quot;</span><span class="p">]</span>
+            <span class="n">inst_height</span> <span class="o">=</span> <span class="p">(</span><span class="n">height_px</span> <span class="o">*</span> <span class="n">scale_factor</span><span class="p">)</span> <span class="o">/</span> <span class="n">image_dpi</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">inst_height</span> <span class="o">=</span> <span class="mf">0.1</span>
+
+        <span class="c1"># Add spacing before this instrument (except for first one)</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">prev_instrument</span> <span class="o">=</span> <span class="n">associated_instruments</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">hab_diff</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">instrument_hab</span> <span class="o">-</span> <span class="n">prev_instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hab&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+            <span class="c1"># Use close spacing for instruments within threshold</span>
+            <span class="k">if</span> <span class="n">hab_diff</span> <span class="o">&lt;=</span> <span class="n">INSTRUMENT_CLOSE_THRESHOLD_M</span><span class="p">:</span>
+                <span class="n">spacing_px</span> <span class="o">=</span> <span class="n">INSTRUMENT_CLOSE_SPACING_PX</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">spacing_px</span> <span class="o">=</span> <span class="n">INSTRUMENT_SPACING_PX</span>
+
+            <span class="n">spacing_inches</span> <span class="o">=</span> <span class="p">(</span><span class="n">spacing_px</span> <span class="o">*</span> <span class="n">scale_factor</span><span class="p">)</span> <span class="o">/</span> <span class="n">image_dpi</span>
+            <span class="n">current_y</span> <span class="o">+=</span> <span class="n">spacing_inches</span>
+
+        <span class="c1"># Position instrument at current_y + half its height to center it</span>
+        <span class="n">instrument_y</span> <span class="o">=</span> <span class="n">current_y</span> <span class="o">+</span> <span class="n">inst_height</span> <span class="o">/</span> <span class="mi">2</span>
+
+        <span class="c1"># Move current_y up by the instrument height for next iteration</span>
+        <span class="n">current_y</span> <span class="o">+=</span> <span class="n">inst_height</span>
+
+        <span class="c1"># DEBUG: Show instrument positioning</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s1">&#39;  DEBUG ROPE: HAB </span><span class="si">{</span><span class="n">instrument_hab</span><span class="si">:</span><span class="s1">6.1f</span><span class="si">}</span><span class="s1">m -&gt; y=</span><span class="si">{</span><span class="n">instrument_y</span><span class="si">:</span><span class="s1">6.2f</span><span class="si">}</span><span class="s1">&quot; : </span><span class="si">{</span><span class="n">instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;label&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Unknown&quot;</span><span class="p">)</span><span class="si">}</span><span class="s1"> (pixel-spaced)&#39;</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Get instrument image</span>
+        <span class="n">img_file</span> <span class="o">=</span> <span class="n">instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;image&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">img_file</span> <span class="ow">and</span> <span class="n">img_file</span> <span class="ow">in</span> <span class="n">image_metadata</span><span class="p">:</span>
+            <span class="n">img_path</span> <span class="o">=</span> <span class="n">get_element_image_path</span><span class="p">(</span><span class="n">img_file</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">img_path</span><span class="p">):</span>
+                <span class="n">img</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">img_path</span><span class="p">)</span>
+
+                <span class="c1"># Calculate image dimensions</span>
+                <span class="n">original_width</span> <span class="o">=</span> <span class="n">image_metadata</span><span class="p">[</span><span class="n">img_file</span><span class="p">][</span><span class="s2">&quot;width&quot;</span><span class="p">]</span>
+                <span class="n">original_height</span> <span class="o">=</span> <span class="n">image_metadata</span><span class="p">[</span><span class="n">img_file</span><span class="p">][</span><span class="s2">&quot;height&quot;</span><span class="p">]</span>
+                <span class="n">aspect_ratio</span> <span class="o">=</span> <span class="n">original_width</span> <span class="o">/</span> <span class="n">original_height</span>
+
+                <span class="c1"># Use same scaling as other elements</span>
+                <span class="n">scale_factor</span> <span class="o">=</span> <span class="mf">0.008</span>  <span class="c1"># From config</span>
+                <span class="n">image_dpi</span> <span class="o">=</span> <span class="mf">3.0</span>
+                <span class="n">height_inches</span> <span class="o">=</span> <span class="p">(</span><span class="n">original_height</span> <span class="o">*</span> <span class="n">scale_factor</span><span class="p">)</span> <span class="o">/</span> <span class="n">image_dpi</span>
+                <span class="n">width_inches</span> <span class="o">=</span> <span class="n">height_inches</span> <span class="o">*</span> <span class="n">aspect_ratio</span>
+
+                <span class="c1"># Position instrument slightly to the right of rope center</span>
+                <span class="n">instrument_x</span> <span class="o">=</span> <span class="n">rope_center_x</span> <span class="o">+</span> <span class="mf">0.1</span>  <span class="c1"># 0.1 inch offset</span>
+
+                <span class="c1"># Calculate image bounds</span>
+                <span class="n">left</span> <span class="o">=</span> <span class="n">instrument_x</span> <span class="o">-</span> <span class="n">width_inches</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">right</span> <span class="o">=</span> <span class="n">instrument_x</span> <span class="o">+</span> <span class="n">width_inches</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">bottom</span> <span class="o">=</span> <span class="n">instrument_y</span> <span class="o">-</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">top</span> <span class="o">=</span> <span class="n">instrument_y</span> <span class="o">+</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+
+                <span class="c1"># Draw instrument image</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span>
+                    <span class="n">img</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="p">[</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">bottom</span><span class="p">,</span> <span class="n">top</span><span class="p">],</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;equal&quot;</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">2</span>
+                <span class="p">)</span>
+
+                <span class="c1"># RBR positioning handled here</span>
+                <span class="k">if</span> <span class="n">instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;instrument&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;rbr&quot;</span><span class="p">:</span>
+                    <span class="k">pass</span>  <span class="c1"># RBR instrument positioned</span>
+
+                <span class="c1"># Add HAB or depth label on the left side of the instrument</span>
+                <span class="n">instrument_hab</span> <span class="o">=</span> <span class="n">instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hab&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+                <span class="c1"># Use depth instead of HAB if requested</span>
+                <span class="k">if</span> <span class="n">config</span> <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;USE_DEPTH&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+                    <span class="n">waterdepth</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;WATERDEPTH&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+                    <span class="n">instrument_depth</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span>
+                        <span class="n">waterdepth</span> <span class="o">-</span> <span class="n">instrument_hab</span>
+                    <span class="p">)</span>  <span class="c1"># Convert HAB to depth</span>
+                    <span class="n">depth_label</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">round</span><span class="p">(</span><span class="n">instrument_depth</span><span class="p">)</span><span class="si">}</span><span class="s2">m&quot;</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">depth_label</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">round</span><span class="p">(</span><span class="n">instrument_hab</span><span class="p">)</span><span class="si">}</span><span class="s2">m&quot;</span>
+                <span class="n">label_x</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="n">rope_center_x</span> <span class="o">-</span> <span class="mf">0.5</span>
+                <span class="p">)</span>  <span class="c1"># Fixed 0.5 inches to the left of rope center, matching hardware elements</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+                    <span class="n">label_x</span><span class="p">,</span>
+                    <span class="n">instrument_y</span><span class="p">,</span>
+                    <span class="n">depth_label</span><span class="p">,</span>
+                    <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+                    <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;right&quot;</span><span class="p">,</span>
+                    <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span>
+                    <span class="n">weight</span><span class="o">=</span><span class="s2">&quot;normal&quot;</span><span class="p">,</span>
+                <span class="p">)</span>
+
+                <span class="c1"># Add instrument label on the right side</span>
+                <span class="n">instrument_label</span> <span class="o">=</span> <span class="n">instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;label&quot;</span><span class="p">,</span> <span class="s2">&quot;Unknown&quot;</span><span class="p">)</span>
+                <span class="c1"># Add serial number if available</span>
+                <span class="n">serial</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;serial&quot;</span><span class="p">,</span> <span class="s2">&quot;n/a&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;n/a&quot;</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">serial</span> <span class="ow">and</span> <span class="n">serial</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">&quot;n/a&quot;</span> <span class="ow">and</span> <span class="n">serial</span> <span class="o">!=</span> <span class="s2">&quot;0000&quot;</span><span class="p">:</span>
+                    <span class="n">instrument_label</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">serial</span><span class="si">}</span><span class="s2">&quot;</span>
+
+                <span class="n">right_label_x</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="n">rope_center_x</span> <span class="o">+</span> <span class="mf">0.5</span>
+                <span class="p">)</span>  <span class="c1"># 0.5 inches to the right of rope center, matching hardware elements</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+                    <span class="n">right_label_x</span><span class="p">,</span>
+                    <span class="n">instrument_y</span><span class="p">,</span>
+                    <span class="n">instrument_label</span><span class="p">,</span>
+                    <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+                    <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">,</span>
+                    <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span>
+                    <span class="n">weight</span><span class="o">=</span><span class="s2">&quot;normal&quot;</span><span class="p">,</span>
+                <span class="p">)</span>
+
+                <span class="c1"># Store instrument position for distance markers</span>
+                <span class="n">instrument_positions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="p">{</span>
+                        <span class="s2">&quot;hab&quot;</span><span class="p">:</span> <span class="n">instrument_hab</span><span class="p">,</span>
+                        <span class="s2">&quot;y_pos&quot;</span><span class="p">:</span> <span class="n">instrument_y</span><span class="p">,</span>
+                        <span class="s2">&quot;x_pos&quot;</span><span class="p">:</span> <span class="n">instrument_x</span><span class="p">,</span>
+                    <span class="p">}</span>
+                <span class="p">)</span>
+
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s1">&#39;  DEBUG ROPE: HAB </span><span class="si">{</span><span class="n">instrument_hab</span><span class="si">:</span><span class="s1">6.1f</span><span class="si">}</span><span class="s1">m -&gt; y=</span><span class="si">{</span><span class="n">instrument_y</span><span class="si">:</span><span class="s1">6.2f</span><span class="si">}</span><span class="s1">&quot; : </span><span class="si">{</span><span class="n">instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;label&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Unknown&quot;</span><span class="p">)</span><span class="si">}</span><span class="s1"> (on rope)&#39;</span>
+                <span class="p">)</span>
+
+    <span class="c1"># Add rope distance markers in blue</span>
+    <span class="k">if</span> <span class="n">instrument_positions</span><span class="p">:</span>
+        <span class="n">add_rope_distance_markers</span><span class="p">(</span>
+            <span class="n">ax</span><span class="p">,</span> <span class="n">instrument_positions</span><span class="p">,</span> <span class="n">rope_start_hab</span><span class="p">,</span> <span class="n">rope_end_hab</span><span class="p">,</span> <span class="n">rope_center_x</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Return the top position of the highest instrument for continuous positioning</span>
+    <span class="k">if</span> <span class="n">instrument_positions</span><span class="p">:</span>
+        <span class="n">max_y</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+            <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;y_pos&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">instrument_positions</span>
+        <span class="p">)</span>  <span class="c1"># Get highest y position</span>
+        <span class="k">return</span> <span class="n">max_y</span> <span class="o">+</span> <span class="mf">0.15</span>  <span class="c1"># Add small spacing after the top instrument</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="add_rope_distance_markers">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.drawing.add_rope_distance_markers">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_rope_distance_markers</span><span class="p">(</span>
+    <span class="n">ax</span><span class="p">,</span> <span class="n">instrument_positions</span><span class="p">,</span> <span class="n">rope_start_hab</span><span class="p">,</span> <span class="n">rope_end_hab</span><span class="p">,</span> <span class="n">rope_center_x</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add blue distance markers showing distances from rope ends to instruments.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">instrument_positions</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="c1"># Sort instruments by HAB (bottom to top)</span>
+    <span class="n">sorted_instruments</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">instrument_positions</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">])</span>
+
+    <span class="c1"># Group closely spaced instruments (≤1m apart) and find their midpoint</span>
+    <span class="n">instrument_groups</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">current_group</span> <span class="o">=</span> <span class="p">[</span><span class="n">sorted_instruments</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">sorted_instruments</span><span class="p">)):</span>
+        <span class="n">prev_inst</span> <span class="o">=</span> <span class="n">sorted_instruments</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">curr_inst</span> <span class="o">=</span> <span class="n">sorted_instruments</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">hab_diff</span> <span class="o">=</span> <span class="n">curr_inst</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">prev_inst</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">hab_diff</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>  <span class="c1"># Closely spaced - add to current group</span>
+            <span class="n">current_group</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">curr_inst</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>  <span class="c1"># Gap &gt; 1m - start new group</span>
+            <span class="n">instrument_groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_group</span><span class="p">)</span>
+            <span class="n">current_group</span> <span class="o">=</span> <span class="p">[</span><span class="n">curr_inst</span><span class="p">]</span>
+
+    <span class="c1"># Add the last group</span>
+    <span class="n">instrument_groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_group</span><span class="p">)</span>
+
+    <span class="c1"># For each group, find the midpoint HAB and create a single marker</span>
+    <span class="n">marker_positions</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">instrument_groups</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="c1"># Single instrument - use its HAB</span>
+            <span class="n">marker_hab</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span>
+            <span class="n">marker_y_pos</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;y_pos&quot;</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Multiple instruments - use midpoint HAB</span>
+            <span class="n">min_hab</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">inst</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">inst</span> <span class="ow">in</span> <span class="n">group</span><span class="p">)</span>
+            <span class="n">max_hab</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">inst</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">inst</span> <span class="ow">in</span> <span class="n">group</span><span class="p">)</span>
+            <span class="n">marker_hab</span> <span class="o">=</span> <span class="p">(</span><span class="n">min_hab</span> <span class="o">+</span> <span class="n">max_hab</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+
+            <span class="c1"># Use average Y position for visual marker placement</span>
+            <span class="n">marker_y_pos</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">inst</span><span class="p">[</span><span class="s2">&quot;y_pos&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">inst</span> <span class="ow">in</span> <span class="n">group</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>
+
+        <span class="n">marker_positions</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;hab&quot;</span><span class="p">:</span> <span class="n">marker_hab</span><span class="p">,</span> <span class="s2">&quot;y_pos&quot;</span><span class="p">:</span> <span class="n">marker_y_pos</span><span class="p">})</span>
+
+    <span class="c1"># Now add distance markers based on these grouped positions</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">marker_positions</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="c1"># Single marker - show distances from start to marker and marker to end</span>
+        <span class="n">marker</span> <span class="o">=</span> <span class="n">marker_positions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="c1"># Convert HAB to Y position (set up variables for both label calculations)</span>
+        <span class="n">marker_y</span> <span class="o">=</span> <span class="n">marker</span><span class="p">[</span><span class="s2">&quot;y_pos&quot;</span><span class="p">]</span>
+        <span class="n">rope_height_hab</span> <span class="o">=</span> <span class="n">rope_end_hab</span> <span class="o">-</span> <span class="n">rope_start_hab</span>
+        <span class="n">rope_visual_range</span> <span class="o">=</span> <span class="mf">2.0</span>  <span class="c1"># Approximate visual height of rope in inches</span>
+        <span class="n">y_offset_per_hab</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">rope_visual_range</span> <span class="o">/</span> <span class="n">rope_height_hab</span> <span class="k">if</span> <span class="n">rope_height_hab</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Distance from rope start to marker</span>
+        <span class="n">distance_from_start</span> <span class="o">=</span> <span class="n">marker</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">rope_start_hab</span>
+        <span class="k">if</span> <span class="n">distance_from_start</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="c1"># Position label closer to the tick mark (75% toward tick mark, 25% toward rope start)</span>
+            <span class="n">label_y</span> <span class="o">=</span> <span class="n">rope_start_hab</span> <span class="o">*</span> <span class="mf">0.25</span> <span class="o">+</span> <span class="n">marker</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="mf">0.75</span>
+            <span class="n">label_y_pos</span> <span class="o">=</span> <span class="n">marker_y</span> <span class="o">-</span> <span class="p">(</span><span class="n">marker</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">label_y</span><span class="p">)</span> <span class="o">*</span> <span class="n">y_offset_per_hab</span>
+
+            <span class="n">marker_x</span> <span class="o">=</span> <span class="n">rope_center_x</span> <span class="o">-</span> <span class="mf">0.2</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+                <span class="n">marker_x</span><span class="p">,</span>
+                <span class="n">label_y_pos</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">distance_from_start</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">m&quot;</span><span class="p">,</span>
+                <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+                <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                <span class="n">color</span><span class="o">=</span><span class="s2">&quot;blue&quot;</span><span class="p">,</span>
+                <span class="n">weight</span><span class="o">=</span><span class="s2">&quot;normal&quot;</span><span class="p">,</span>
+                <span class="n">rotation</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="c1"># Distance from marker to rope end</span>
+        <span class="n">distance_to_end</span> <span class="o">=</span> <span class="n">rope_end_hab</span> <span class="o">-</span> <span class="n">marker</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">distance_to_end</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="c1"># Position label closer to the tick mark (75% toward tick mark, 25% toward rope end)</span>
+            <span class="n">label_y</span> <span class="o">=</span> <span class="n">marker</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="mf">0.75</span> <span class="o">+</span> <span class="n">rope_end_hab</span> <span class="o">*</span> <span class="mf">0.25</span>
+            <span class="n">label_y_pos</span> <span class="o">=</span> <span class="n">marker_y</span> <span class="o">+</span> <span class="p">(</span><span class="n">label_y</span> <span class="o">-</span> <span class="n">marker</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">])</span> <span class="o">*</span> <span class="n">y_offset_per_hab</span>
+
+            <span class="n">marker_x</span> <span class="o">=</span> <span class="n">rope_center_x</span> <span class="o">-</span> <span class="mf">0.2</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+                <span class="n">marker_x</span><span class="p">,</span>
+                <span class="n">label_y_pos</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">distance_to_end</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">m&quot;</span><span class="p">,</span>
+                <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+                <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                <span class="n">color</span><span class="o">=</span><span class="s2">&quot;blue&quot;</span><span class="p">,</span>
+                <span class="n">weight</span><span class="o">=</span><span class="s2">&quot;normal&quot;</span><span class="p">,</span>
+                <span class="n">rotation</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="c1"># Add horizontal blue line at marker position</span>
+        <span class="n">line_length</span> <span class="o">=</span> <span class="mf">0.1</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">rope_center_x</span> <span class="o">-</span> <span class="n">line_length</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">rope_center_x</span> <span class="o">+</span> <span class="n">line_length</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span>
+            <span class="p">[</span><span class="n">marker</span><span class="p">[</span><span class="s2">&quot;y_pos&quot;</span><span class="p">],</span> <span class="n">marker</span><span class="p">[</span><span class="s2">&quot;y_pos&quot;</span><span class="p">]],</span>
+            <span class="s2">&quot;b-&quot;</span><span class="p">,</span>
+            <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+            <span class="n">zorder</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Multiple markers - show distances between consecutive markers and to ends</span>
+        <span class="k">for</span> <span class="n">_i</span><span class="p">,</span> <span class="n">marker</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">marker_positions</span><span class="p">):</span>
+            <span class="c1"># Add horizontal blue line at each marker position</span>
+            <span class="n">line_length</span> <span class="o">=</span> <span class="mf">0.1</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+                <span class="p">[</span><span class="n">rope_center_x</span> <span class="o">-</span> <span class="n">line_length</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">rope_center_x</span> <span class="o">+</span> <span class="n">line_length</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span>
+                <span class="p">[</span><span class="n">marker</span><span class="p">[</span><span class="s2">&quot;y_pos&quot;</span><span class="p">],</span> <span class="n">marker</span><span class="p">[</span><span class="s2">&quot;y_pos&quot;</span><span class="p">]],</span>
+                <span class="s2">&quot;b-&quot;</span><span class="p">,</span>
+                <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="n">zorder</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="c1"># Add distance labels</span>
+        <span class="k">if</span> <span class="n">marker_positions</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">rope_start_hab</span><span class="p">:</span>
+            <span class="c1"># Distance from rope start to first marker</span>
+            <span class="n">distance</span> <span class="o">=</span> <span class="n">marker_positions</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">rope_start_hab</span>
+            <span class="n">label_y</span> <span class="o">=</span> <span class="p">(</span><span class="n">rope_start_hab</span> <span class="o">+</span> <span class="n">marker_positions</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;hab&quot;</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="n">marker_x</span> <span class="o">=</span> <span class="n">rope_center_x</span> <span class="o">-</span> <span class="mf">0.2</span>
+            <span class="c1"># Approximate Y position for label</span>
+            <span class="n">first_marker_y</span> <span class="o">=</span> <span class="n">marker_positions</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;y_pos&quot;</span><span class="p">]</span>
+            <span class="n">rope_height_hab</span> <span class="o">=</span> <span class="n">rope_end_hab</span> <span class="o">-</span> <span class="n">rope_start_hab</span>
+            <span class="n">rope_visual_range</span> <span class="o">=</span> <span class="mf">2.0</span>
+            <span class="n">y_offset_per_hab</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">rope_visual_range</span> <span class="o">/</span> <span class="n">rope_height_hab</span> <span class="k">if</span> <span class="n">rope_height_hab</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+            <span class="p">)</span>
+            <span class="n">label_y_pos</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">first_marker_y</span>
+                <span class="o">-</span> <span class="p">(</span><span class="n">marker_positions</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">label_y</span><span class="p">)</span> <span class="o">*</span> <span class="n">y_offset_per_hab</span>
+            <span class="p">)</span>
+
+            <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+                <span class="n">marker_x</span><span class="p">,</span>
+                <span class="n">label_y_pos</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">distance</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">m&quot;</span><span class="p">,</span>
+                <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+                <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                <span class="n">color</span><span class="o">=</span><span class="s2">&quot;blue&quot;</span><span class="p">,</span>
+                <span class="n">weight</span><span class="o">=</span><span class="s2">&quot;normal&quot;</span><span class="p">,</span>
+                <span class="n">rotation</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="c1"># Distances between markers</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">marker_positions</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">current_marker</span> <span class="o">=</span> <span class="n">marker_positions</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">next_marker</span> <span class="o">=</span> <span class="n">marker_positions</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">distance</span> <span class="o">=</span> <span class="n">next_marker</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">current_marker</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span>
+
+            <span class="k">if</span> <span class="n">distance</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">label_y</span> <span class="o">=</span> <span class="p">(</span><span class="n">current_marker</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">next_marker</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">label_y_pos</span> <span class="o">=</span> <span class="p">(</span><span class="n">current_marker</span><span class="p">[</span><span class="s2">&quot;y_pos&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">next_marker</span><span class="p">[</span><span class="s2">&quot;y_pos&quot;</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">marker_x</span> <span class="o">=</span> <span class="n">rope_center_x</span> <span class="o">-</span> <span class="mf">0.2</span>
+
+                <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+                    <span class="n">marker_x</span><span class="p">,</span>
+                    <span class="n">label_y_pos</span><span class="p">,</span>
+                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">distance</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">m&quot;</span><span class="p">,</span>
+                    <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+                    <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                    <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;blue&quot;</span><span class="p">,</span>
+                    <span class="n">weight</span><span class="o">=</span><span class="s2">&quot;normal&quot;</span><span class="p">,</span>
+                    <span class="n">rotation</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
+                <span class="p">)</span>
+
+        <span class="c1"># Distance from last marker to rope end</span>
+        <span class="k">if</span> <span class="n">marker_positions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">rope_end_hab</span><span class="p">:</span>
+            <span class="n">distance</span> <span class="o">=</span> <span class="n">rope_end_hab</span> <span class="o">-</span> <span class="n">marker_positions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span>
+            <span class="n">label_y</span> <span class="o">=</span> <span class="p">(</span><span class="n">marker_positions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">rope_end_hab</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="n">last_marker_y</span> <span class="o">=</span> <span class="n">marker_positions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">&quot;y_pos&quot;</span><span class="p">]</span>
+            <span class="c1"># Calculate y_offset_per_hab for this case</span>
+            <span class="n">rope_height_hab</span> <span class="o">=</span> <span class="n">rope_end_hab</span> <span class="o">-</span> <span class="n">rope_start_hab</span>
+            <span class="n">rope_visual_range</span> <span class="o">=</span> <span class="mf">2.0</span>
+            <span class="n">y_offset_per_hab</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">rope_visual_range</span> <span class="o">/</span> <span class="n">rope_height_hab</span> <span class="k">if</span> <span class="n">rope_height_hab</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+            <span class="p">)</span>
+            <span class="n">label_y_pos</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">last_marker_y</span>
+                <span class="o">+</span> <span class="p">(</span><span class="n">label_y</span> <span class="o">-</span> <span class="n">marker_positions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">&quot;hab&quot;</span><span class="p">])</span> <span class="o">*</span> <span class="n">y_offset_per_hab</span>
+            <span class="p">)</span>
+            <span class="n">marker_x</span> <span class="o">=</span> <span class="n">rope_center_x</span> <span class="o">-</span> <span class="mf">0.2</span>
+
+            <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+                <span class="n">marker_x</span><span class="p">,</span>
+                <span class="n">label_y_pos</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">distance</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">m&quot;</span><span class="p">,</span>
+                <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+                <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                <span class="n">color</span><span class="o">=</span><span class="s2">&quot;blue&quot;</span><span class="p">,</span>
+                <span class="n">weight</span><span class="o">=</span><span class="s2">&quot;normal&quot;</span><span class="p">,</span>
+                <span class="n">rotation</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
+            <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="add_metadata_box">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.drawing.add_metadata_box">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_metadata_box</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add metadata box across bottom of page with title section and table.&quot;&quot;&quot;</span>
+    <span class="c1"># Extract metadata from config</span>
+    <span class="n">mooring_name</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">,</span> <span class="s2">&quot;Unknown&quot;</span><span class="p">)</span>
+    <span class="n">ship</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ship&quot;</span><span class="p">,</span> <span class="s2">&quot;Unknown&quot;</span><span class="p">)</span>
+    <span class="n">cruise</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;cruise&quot;</span><span class="p">,</span> <span class="s2">&quot;Unknown&quot;</span><span class="p">)</span>
+    <span class="c1"># Handle blank/missing values for latitude, longitude, and water depth</span>
+    <span class="c1"># Check for deployed status and use seabed coordinates if available</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;status&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="p">(</span><span class="n">status</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;deployed&quot;</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;seabed_latitude&quot;</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;seabed_longitude&quot;</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="p">):</span>
+        <span class="n">latitude</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;seabed_latitude&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="n">longitude</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;seabed_longitude&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">latitude</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;latitude&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="n">longitude</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;longitude&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+
+    <span class="n">water_depth</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;waterdepth&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Convert None or &quot;none&quot; values to empty strings</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">latitude</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">latitude</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;none&quot;</span><span class="p">:</span>
+        <span class="n">latitude</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">longitude</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">longitude</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;none&quot;</span><span class="p">:</span>
+        <span class="n">longitude</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">water_depth</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">water_depth</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;none&quot;</span><span class="p">:</span>
+        <span class="n">water_depth</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">deployment_time</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;deployment_time&quot;</span><span class="p">,</span> <span class="s2">&quot;N/A&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Extract date from deployment_time (YYYY-MM-DD format)</span>
+    <span class="n">date_str</span> <span class="o">=</span> <span class="s2">&quot;N/A&quot;</span>
+    <span class="k">if</span> <span class="n">deployment_time</span> <span class="o">!=</span> <span class="s2">&quot;N/A&quot;</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">date_str</span> <span class="o">=</span> <span class="n">deployment_time</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;T&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># Get date part before &#39;T&#39;</span>
+        <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
+            <span class="n">date_str</span> <span class="o">=</span> <span class="n">deployment_time</span>
+
+    <span class="c1"># Get axis limits</span>
+    <span class="n">xlims</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">get_xlim</span><span class="p">()</span>
+
+    <span class="c1"># Box spans most of page width in negative space below mooring</span>
+    <span class="n">box_left</span> <span class="o">=</span> <span class="n">xlims</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.3</span>
+    <span class="n">box_right</span> <span class="o">=</span> <span class="n">xlims</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.3</span>
+    <span class="n">box_width</span> <span class="o">=</span> <span class="n">box_right</span> <span class="o">-</span> <span class="n">box_left</span>
+    <span class="n">box_bottom</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.3</span>  <span class="c1"># In negative space</span>
+    <span class="n">box_top</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span>  <span class="c1"># Just below y=0</span>
+
+    <span class="c1"># Add background box</span>
+    <span class="n">rect</span> <span class="o">=</span> <span class="n">Rectangle</span><span class="p">(</span>
+        <span class="p">(</span><span class="n">box_left</span><span class="p">,</span> <span class="n">box_bottom</span><span class="p">),</span>
+        <span class="n">box_width</span><span class="p">,</span>
+        <span class="n">box_top</span> <span class="o">-</span> <span class="n">box_bottom</span><span class="p">,</span>
+        <span class="n">facecolor</span><span class="o">=</span><span class="s2">&quot;white&quot;</span><span class="p">,</span>
+        <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span>
+        <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="n">zorder</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">add_patch</span><span class="p">(</span><span class="n">rect</span><span class="p">)</span>
+
+    <span class="c1"># Left 2/5 - Title section</span>
+    <span class="n">title_section_width</span> <span class="o">=</span> <span class="n">box_width</span> <span class="o">*</span> <span class="mf">0.4</span>
+    <span class="n">title_x</span> <span class="o">=</span> <span class="n">box_left</span> <span class="o">+</span> <span class="mf">0.2</span>
+    <span class="n">title_y</span> <span class="o">=</span> <span class="n">box_top</span> <span class="o">-</span> <span class="mf">0.2</span>
+
+    <span class="c1"># Add bold title</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+        <span class="n">title_x</span><span class="p">,</span>
+        <span class="n">title_y</span><span class="p">,</span>
+        <span class="n">mooring_name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;_&quot;</span><span class="p">,</span> <span class="s2">&quot;-&quot;</span><span class="p">),</span>
+        <span class="n">fontsize</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
+        <span class="n">fontweight</span><span class="o">=</span><span class="s2">&quot;bold&quot;</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span>
+        <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">&quot;top&quot;</span><span class="p">,</span>
+        <span class="n">zorder</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Add subtitle</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+        <span class="n">title_x</span><span class="p">,</span>
+        <span class="n">title_y</span> <span class="o">-</span> <span class="mf">0.2</span><span class="p">,</span>
+        <span class="s2">&quot;University of Hamburg&quot;</span><span class="p">,</span>
+        <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span>
+        <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">&quot;top&quot;</span><span class="p">,</span>
+        <span class="n">zorder</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Right 3/5 - Table (2 columns, 3 rows)</span>
+    <span class="n">table_left</span> <span class="o">=</span> <span class="n">box_left</span> <span class="o">+</span> <span class="n">title_section_width</span> <span class="o">+</span> <span class="mf">0.2</span>
+    <span class="n">table_top</span> <span class="o">=</span> <span class="n">box_top</span> <span class="o">-</span> <span class="mf">0.1</span>
+    <span class="n">col_width</span> <span class="o">=</span> <span class="p">(</span><span class="n">box_width</span> <span class="o">*</span> <span class="mf">0.6</span> <span class="o">-</span> <span class="mf">0.4</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># Divide right section into 2 columns</span>
+    <span class="n">row_height</span> <span class="o">=</span> <span class="mf">0.25</span>  <span class="c1"># Smaller spacing between rows</span>
+
+    <span class="c1"># Table data: 3 rows, 2 columns (switched lat and depth positions)</span>
+    <span class="c1"># Format coordinates using decimal minutes if they are numeric</span>
+    <span class="k">if</span> <span class="n">latitude</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">lat_decimal</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">latitude</span><span class="p">)</span>
+            <span class="n">lat_formatted</span> <span class="o">=</span> <span class="n">CoordConverter</span><span class="o">.</span><span class="n">format_latitude_decmin</span><span class="p">(</span><span class="n">lat_decimal</span><span class="p">)</span>
+            <span class="n">lat_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;Lat: </span><span class="si">{</span><span class="n">lat_formatted</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+            <span class="c1"># Already formatted or invalid - use as is</span>
+            <span class="n">lat_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;Lat: </span><span class="si">{</span><span class="n">latitude</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lat_text</span> <span class="o">=</span> <span class="s2">&quot;Lat:&quot;</span>
+
+    <span class="k">if</span> <span class="n">longitude</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">lon_decimal</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">longitude</span><span class="p">)</span>
+            <span class="n">lon_formatted</span> <span class="o">=</span> <span class="n">CoordConverter</span><span class="o">.</span><span class="n">format_longitude_decmin</span><span class="p">(</span><span class="n">lon_decimal</span><span class="p">)</span>
+            <span class="n">long_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;Long: </span><span class="si">{</span><span class="n">lon_formatted</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+            <span class="c1"># Already formatted or invalid - use as is</span>
+            <span class="n">long_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;Long: </span><span class="si">{</span><span class="n">longitude</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">long_text</span> <span class="o">=</span> <span class="s2">&quot;Long:&quot;</span>
+
+    <span class="c1"># Format depth with &#39;m&#39; suffix only if value exists</span>
+    <span class="n">depth_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;Depth: </span><span class="si">{</span><span class="n">water_depth</span><span class="si">}</span><span class="s2">m&quot;</span> <span class="k">if</span> <span class="n">water_depth</span> <span class="k">else</span> <span class="s2">&quot;Depth:&quot;</span>
+
+    <span class="n">table_data</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;Ship: FS </span><span class="si">{</span><span class="n">ship</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;Cruise: </span><span class="si">{</span><span class="n">cruise</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">],</span>
+        <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;Date: </span><span class="si">{</span><span class="n">date_str</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">depth_text</span><span class="p">],</span>
+        <span class="p">[</span><span class="n">lat_text</span><span class="p">,</span> <span class="n">long_text</span><span class="p">],</span>
+    <span class="p">]</span>
+
+    <span class="c1"># Draw table</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">table_data</span><span class="p">):</span>
+        <span class="n">y_pos</span> <span class="o">=</span> <span class="n">table_top</span> <span class="o">-</span> <span class="n">i</span> <span class="o">*</span> <span class="n">row_height</span>
+        <span class="c1"># Left column</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+            <span class="n">table_left</span><span class="p">,</span>
+            <span class="n">y_pos</span><span class="p">,</span>
+            <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+            <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span>
+            <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">&quot;top&quot;</span><span class="p">,</span>
+            <span class="n">zorder</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="c1"># Right column</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+            <span class="n">table_left</span> <span class="o">+</span> <span class="n">col_width</span><span class="p">,</span>
+            <span class="n">y_pos</span><span class="p">,</span>
+            <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+            <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span>
+            <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">&quot;top&quot;</span><span class="p">,</span>
+            <span class="n">zorder</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Add table grid lines</span>
+
+    <span class="c1"># Vertical lines (full box height)</span>
+    <span class="n">xoff</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.1</span>
+    <span class="n">box_right</span> <span class="o">=</span> <span class="n">box_left</span> <span class="o">+</span> <span class="n">box_width</span>
+    <span class="c1"># Line to separate columns</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">table_left</span> <span class="o">+</span> <span class="n">col_width</span> <span class="o">+</span> <span class="n">xoff</span><span class="p">,</span> <span class="n">table_left</span> <span class="o">+</span> <span class="n">col_width</span> <span class="o">+</span> <span class="n">xoff</span><span class="p">],</span>
+        <span class="p">[</span><span class="n">box_top</span><span class="p">,</span> <span class="n">box_bottom</span><span class="p">],</span>
+        <span class="s2">&quot;k-&quot;</span><span class="p">,</span>
+        <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+        <span class="n">zorder</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="c1"># Line at left edge of table</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">table_left</span> <span class="o">+</span> <span class="n">xoff</span><span class="p">,</span> <span class="n">table_left</span> <span class="o">+</span> <span class="n">xoff</span><span class="p">],</span>
+        <span class="p">[</span><span class="n">box_top</span><span class="p">,</span> <span class="n">box_bottom</span><span class="p">],</span>
+        <span class="s2">&quot;k-&quot;</span><span class="p">,</span>
+        <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+        <span class="n">zorder</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Horizontal lines to separate rows (extend to box edge)</span>
+    <span class="n">yoff</span> <span class="o">=</span> <span class="mf">0.05</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">table_data</span><span class="p">)):</span>
+        <span class="n">y_line</span> <span class="o">=</span> <span class="n">table_top</span> <span class="o">-</span> <span class="n">i</span> <span class="o">*</span> <span class="n">row_height</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">table_left</span> <span class="o">+</span> <span class="n">xoff</span><span class="p">,</span> <span class="n">box_right</span><span class="p">],</span>
+            <span class="p">[</span><span class="n">y_line</span> <span class="o">+</span> <span class="n">yoff</span><span class="p">,</span> <span class="n">y_line</span> <span class="o">+</span> <span class="n">yoff</span><span class="p">],</span>
+            <span class="s2">&quot;k-&quot;</span><span class="p">,</span>
+            <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+            <span class="n">zorder</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Eleanor Frajka-Williams.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

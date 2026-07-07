@@ -1,0 +1,1034 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>moordiag.tools &mdash; moordiag v0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=ac824072" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=fa47ad08"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            moordiag
+              <img src="../../_static/moordiag_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../moordiag.html">moordiag</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Links</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/ocean-uhh/moordiag">GitHub Repo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">moordiag</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">moordiag.tools</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for moordiag.tools</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Calculation and data processing tools for mooring diagram generator.&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="n">KNOWN_STATUSES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;deployed&quot;</span><span class="p">,</span> <span class="s2">&quot;planned&quot;</span><span class="p">,</span> <span class="s2">&quot;recovered&quot;</span><span class="p">}</span>
+
+
+<div class="viewcode-block" id="get_deploy_status">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.get_deploy_status">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_deploy_status</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return a display string for mooring deployment status.</span>
+
+<span class="sd">    Uses the &#39;status&#39; field if present (any string is accepted; unknown values</span>
+<span class="sd">    trigger a warning at validation time but are still formatted as &quot;as &lt;value&gt;&quot;).</span>
+<span class="sd">    Falls back to checking seabed_latitude for backwards compatibility with</span>
+<span class="sd">    configs that predate the status field.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">&quot;as planned&quot;</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;status&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">status</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;as </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;seabed_latitude&quot;</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">&quot;as deployed&quot;</span>
+    <span class="k">return</span> <span class="s2">&quot;as planned&quot;</span></div>
+
+
+
+<div class="viewcode-block" id="validate_mooring_config">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.validate_mooring_config">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">validate_mooring_config</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Validate a mooring config dict. Raises ValueError for fatal errors, logs warnings for minor ones.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">&quot;Mooring config must be a mapping/dict (is the YAML file empty or malformed?)&quot;</span>
+        <span class="p">)</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">year_val</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;year&quot;</span><span class="p">)</span>
+    <span class="n">year</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">year_val</span><span class="p">)</span> <span class="k">if</span> <span class="n">year_val</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">waterdepth</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;waterdepth&quot;</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Mooring config is missing &#39;name&#39; field&quot;</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">year</span> <span class="ow">and</span> <span class="n">year</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">name</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+            <span class="s2">&quot;Mooring &#39;</span><span class="si">%s</span><span class="s2">&#39;: year &#39;</span><span class="si">%s</span><span class="s2">&#39; not found in name — possible typo?&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">year</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">waterdepth</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">waterdepth</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+        <span class="ow">or</span> <span class="n">waterdepth</span> <span class="o">&lt;=</span> <span class="mi">0</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;Mooring &#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39;: waterdepth is &#39;</span><span class="si">{</span><span class="n">waterdepth</span><span class="si">}</span><span class="s2">&#39; — expected a positive number&quot;</span>
+        <span class="p">)</span>
+
+    <span class="n">status</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;status&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">status</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">status</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">&quot;Mooring &#39;</span><span class="si">%s</span><span class="s2">&#39;: &#39;status&#39; should be a string, got </span><span class="si">%r</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="n">name</span><span class="p">,</span>
+                <span class="nb">type</span><span class="p">(</span><span class="n">status</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">KNOWN_STATUSES</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">&quot;Mooring &#39;</span><span class="si">%s</span><span class="s2">&#39;: unrecognised status </span><span class="si">%r</span><span class="s2"> — known values: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="n">name</span><span class="p">,</span>
+                <span class="n">status</span><span class="p">,</span>
+                <span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">KNOWN_STATUSES</span><span class="p">)),</span>
+            <span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;inline&quot;</span><span class="p">,</span> <span class="s2">&quot;clamp&quot;</span><span class="p">):</span>
+        <span class="n">elems</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">section</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">elems</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Mooring &#39;</span><span class="si">%s</span><span class="s2">&#39;: &#39;</span><span class="si">%s</span><span class="s2">&#39; is not a list&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">section</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="k">for</span> <span class="n">elem</span> <span class="ow">in</span> <span class="n">elems</span><span class="p">:</span>
+            <span class="n">hab</span> <span class="o">=</span> <span class="n">elem</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hab&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">hab</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">hab</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="s2">&quot;Mooring &#39;</span><span class="si">%s</span><span class="s2">&#39;: </span><span class="si">%s</span><span class="s2"> element &#39;</span><span class="si">%s</span><span class="s2">&#39; has non-numeric hab=</span><span class="si">%r</span><span class="s2">&quot;</span><span class="p">,</span>
+                    <span class="n">name</span><span class="p">,</span>
+                    <span class="n">section</span><span class="p">,</span>
+                    <span class="n">elem</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;label&quot;</span><span class="p">)</span>
+                    <span class="ow">or</span> <span class="n">elem</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;clamp_id&quot;</span><span class="p">)</span>
+                    <span class="ow">or</span> <span class="n">elem</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">,</span> <span class="s2">&quot;?&quot;</span><span class="p">),</span>
+                    <span class="n">hab</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">hab</span> <span class="o">&lt;=</span> <span class="n">waterdepth</span><span class="p">):</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="s2">&quot;Mooring &#39;</span><span class="si">%s</span><span class="s2">&#39;: </span><span class="si">%s</span><span class="s2"> element &#39;</span><span class="si">%s</span><span class="s2">&#39; has hab=</span><span class="si">%.1f</span><span class="s2"> outside [0, </span><span class="si">%.1f</span><span class="s2">]&quot;</span><span class="p">,</span>
+                    <span class="n">name</span><span class="p">,</span>
+                    <span class="n">section</span><span class="p">,</span>
+                    <span class="n">elem</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;label&quot;</span><span class="p">)</span>
+                    <span class="ow">or</span> <span class="n">elem</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;clamp_id&quot;</span><span class="p">)</span>
+                    <span class="ow">or</span> <span class="n">elem</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">,</span> <span class="s2">&quot;?&quot;</span><span class="p">),</span>
+                    <span class="n">hab</span><span class="p">,</span>
+                    <span class="n">waterdepth</span><span class="p">,</span>
+                <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="validate_array_config">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.validate_array_config">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">validate_array_config</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Validate an array config dict. Logs warnings for missing or malformed entries.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Array config is not a mapping/dict: </span><span class="si">%r</span><span class="s2">&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">config</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+        <span class="k">return</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">moorings</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;moorings&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">moorings</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Array config &#39;</span><span class="si">%s</span><span class="s2">&#39;: &#39;moorings&#39; is not a list&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="k">return</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Array config is missing &#39;name&#39; field&quot;</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">moorings</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Array config &#39;</span><span class="si">%s</span><span class="s2">&#39; has no moorings&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">moorings</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;mooring&quot;</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">&quot;Array config &#39;</span><span class="si">%s</span><span class="s2">&#39;: mooring entry missing &#39;mooring&#39; key: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="n">name</span><span class="p">,</span>
+                <span class="n">entry</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;config&quot;</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">&quot;Array config &#39;</span><span class="si">%s</span><span class="s2">&#39;: mooring entry missing &#39;config&#39; key: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">entry</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">&quot;Array config &#39;</span><span class="si">%s</span><span class="s2">&#39;: mooring &#39;</span><span class="si">%s</span><span class="s2">&#39; missing &#39;position&#39;&quot;</span><span class="p">,</span>
+                <span class="n">name</span><span class="p">,</span>
+                <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;mooring&quot;</span><span class="p">,</span> <span class="s2">&quot;?&quot;</span><span class="p">),</span>
+            <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="calculate_missing_depth_or_hab">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.calculate_missing_depth_or_hab">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_missing_depth_or_hab</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">waterdepth</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate missing depth or HAB values based on waterdepth, or recalculate depth from HAB.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="s2">&quot;hab&quot;</span> <span class="ow">in</span> <span class="n">element</span><span class="p">:</span>
+        <span class="c1"># Always recalculate depth from HAB to ensure consistency with waterdepth</span>
+        <span class="n">element</span><span class="p">[</span><span class="s2">&quot;depth&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">waterdepth</span> <span class="o">-</span> <span class="n">element</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">])</span>
+    <span class="k">elif</span> <span class="s2">&quot;depth&quot;</span> <span class="ow">in</span> <span class="n">element</span><span class="p">:</span>
+        <span class="c1"># Calculate HAB from depth if HAB is missing</span>
+        <span class="n">element</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">waterdepth</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="n">element</span><span class="p">[</span><span class="s2">&quot;depth&quot;</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">element</span></div>
+
+
+
+<div class="viewcode-block" id="get_element_position_value">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.get_element_position_value">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_element_position_value</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">use_hab</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get the position value for sorting - either depth or HAB.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">use_hab</span> <span class="ow">and</span> <span class="s2">&quot;hab&quot;</span> <span class="ow">in</span> <span class="n">element</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">element</span><span class="p">[</span><span class="s2">&quot;hab&quot;</span><span class="p">]</span>
+    <span class="k">elif</span> <span class="s2">&quot;depth&quot;</span> <span class="ow">in</span> <span class="n">element</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">element</span><span class="p">[</span><span class="s2">&quot;depth&quot;</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Fallback: if HAB requested but not available, use depth; if depth requested but not available, use HAB</span>
+        <span class="k">return</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hab&quot;</span><span class="p">,</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;depth&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="sort_elements_by_depth">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.sort_elements_by_depth">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sort_elements_by_depth</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">use_hab</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Sort elements by depth (deep to shallow for top-to-bottom display) - simplified for regular diagrams.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">use_hab</span>
+        <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="s2">&quot;hab&quot;</span> <span class="ow">in</span> <span class="n">elem</span> <span class="k">for</span> <span class="n">elem</span> <span class="ow">in</span> <span class="n">elements</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="s2">&quot;depth&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">elem</span> <span class="k">for</span> <span class="n">elem</span> <span class="ow">in</span> <span class="n">elements</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="c1"># For HAB mode or hardware diagrams: sort from low to high HAB (bottom to top on diagram)</span>
+        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="n">elements</span><span class="p">,</span>
+            <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="p">(</span>
+                <span class="n">get_element_position_value</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+                <span class="o">-</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># For regular mooring diagrams: simple depth-based sorting (like working version)</span>
+        <span class="c1"># Sort by depth first, then by position for elements at same depth</span>
+        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="n">elements</span><span class="p">,</span>
+            <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s2">&quot;depth&quot;</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">))),</span>
+            <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="calculate_element_spacing">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.calculate_element_spacing">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_element_spacing</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">prev_element</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate spacing between two elements based on depth and repeat groups.&quot;&quot;&quot;</span>
+    <span class="c1"># Use hardware-specific spacing if in hardware mode</span>
+    <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">calculate_hardware_spacing</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">prev_element</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+
+    <span class="n">spacing_px</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;SPACING_PX&quot;</span><span class="p">]</span>
+    <span class="n">close_spacing_px</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;CLOSE_SPACING_PX&quot;</span><span class="p">]</span>
+    <span class="n">repeat_spacing_px</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;REPEAT_SPACING_PX&quot;</span><span class="p">]</span>
+    <span class="n">close_threshold_m</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;CLOSE_THRESHOLD_M&quot;</span><span class="p">]</span>
+    <span class="n">use_hab</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;USE_HAB&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+
+    <span class="c1"># Get position values (depth or HAB)</span>
+    <span class="n">element_pos</span> <span class="o">=</span> <span class="n">get_element_position_value</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">use_hab</span><span class="p">)</span>
+    <span class="n">prev_element_pos</span> <span class="o">=</span> <span class="n">get_element_position_value</span><span class="p">(</span><span class="n">prev_element</span><span class="p">,</span> <span class="n">use_hab</span><span class="p">)</span>
+    <span class="n">depth_diff</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">element_pos</span> <span class="o">-</span> <span class="n">prev_element_pos</span><span class="p">)</span>
+
+    <span class="c1"># Special case: elements at exactly the same depth have zero spacing</span>
+    <span class="k">if</span> <span class="n">depth_diff</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+
+    <span class="c1"># Check if these are from the same original element (same repeat group)</span>
+    <span class="n">current_orig_id</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;original_element_id&quot;</span><span class="p">)</span>
+    <span class="n">prev_orig_id</span> <span class="o">=</span> <span class="n">prev_element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;original_element_id&quot;</span><span class="p">)</span>
+    <span class="n">same_repeat_group</span> <span class="o">=</span> <span class="n">current_orig_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">current_orig_id</span> <span class="o">==</span> <span class="n">prev_orig_id</span>
+
+    <span class="k">if</span> <span class="n">same_repeat_group</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">repeat_spacing_px</span>
+    <span class="k">elif</span> <span class="n">depth_diff</span> <span class="o">&lt;=</span> <span class="n">close_threshold_m</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">close_spacing_px</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">spacing_px</span></div>
+
+
+
+<div class="viewcode-block" id="calculate_move_distance">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.calculate_move_distance">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_move_distance</span><span class="p">(</span><span class="n">current_element</span><span class="p">,</span> <span class="n">prev_element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate exact move distance between two elements using original spacing logic.&quot;&quot;&quot;</span>
+    <span class="n">scale_factor</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;SCALE_FACTOR&quot;</span><span class="p">]</span>
+    <span class="n">image_dpi</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;IMAGE_DPI&quot;</span><span class="p">]</span>
+
+    <span class="c1"># Current element height</span>
+    <span class="n">current_img_file</span> <span class="o">=</span> <span class="n">current_element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;image&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">current_img_file</span> <span class="ow">and</span> <span class="n">current_img_file</span> <span class="ow">in</span> <span class="n">image_metadata</span><span class="p">:</span>
+        <span class="n">current_height_px</span> <span class="o">=</span> <span class="n">image_metadata</span><span class="p">[</span><span class="n">current_img_file</span><span class="p">][</span><span class="s2">&quot;height&quot;</span><span class="p">]</span>
+        <span class="n">current_height_inches</span> <span class="o">=</span> <span class="p">(</span><span class="n">current_height_px</span> <span class="o">*</span> <span class="n">scale_factor</span><span class="p">)</span> <span class="o">/</span> <span class="n">image_dpi</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Use hardware-specific height for elements without images</span>
+        <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">):</span>
+            <span class="n">current_height_inches</span> <span class="o">=</span> <span class="n">get_hardware_plot_height</span><span class="p">(</span>
+                <span class="n">current_element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">current_height_inches</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># Default fallback</span>
+
+    <span class="c1"># Spacing between elements</span>
+    <span class="n">spacing_px</span> <span class="o">=</span> <span class="n">calculate_element_spacing</span><span class="p">(</span><span class="n">current_element</span><span class="p">,</span> <span class="n">prev_element</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+    <span class="n">spacing_inches</span> <span class="o">=</span> <span class="p">(</span><span class="n">spacing_px</span> <span class="o">*</span> <span class="n">scale_factor</span><span class="p">)</span> <span class="o">/</span> <span class="n">image_dpi</span>
+
+    <span class="c1"># Simplified: move distance is just the spacing between elements</span>
+    <span class="n">move_distance</span> <span class="o">=</span> <span class="n">spacing_inches</span> <span class="o">+</span> <span class="n">current_height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+
+    <span class="k">return</span> <span class="n">move_distance</span></div>
+
+
+
+<div class="viewcode-block" id="calculate_layout_positions">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.calculate_layout_positions">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_layout_positions</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">&quot;bottom_up&quot;</span><span class="p">):</span>  <span class="c1"># noqa: ARG001 (direction reserved for future layout modes)</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate exact layout positions for elements using bottom_up logic (like original).&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">elements</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+
+    <span class="n">scale_factor</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;SCALE_FACTOR&quot;</span><span class="p">]</span>
+    <span class="n">image_dpi</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;IMAGE_DPI&quot;</span><span class="p">]</span>
+    <span class="n">use_hab</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;USE_HAB&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+
+    <span class="c1"># Sort based on HAB or depth mode using consistent logic</span>
+    <span class="n">sorted_elements</span> <span class="o">=</span> <span class="n">sort_elements_by_depth</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">use_hab</span><span class="p">)</span>
+    <span class="n">current_y_inches</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">positions</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sorted_elements</span><span class="p">):</span>
+        <span class="n">img_file</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;image&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">img_file</span> <span class="ow">and</span> <span class="n">img_file</span> <span class="ow">in</span> <span class="n">image_metadata</span><span class="p">:</span>
+            <span class="n">height_px</span> <span class="o">=</span> <span class="n">image_metadata</span><span class="p">[</span><span class="n">img_file</span><span class="p">][</span><span class="s2">&quot;height&quot;</span><span class="p">]</span>
+            <span class="n">height_inches</span> <span class="o">=</span> <span class="p">(</span><span class="n">height_px</span> <span class="o">*</span> <span class="n">scale_factor</span><span class="p">)</span> <span class="o">/</span> <span class="n">image_dpi</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Use hardware-specific height for elements without images (like ropes)</span>
+            <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">):</span>
+                <span class="n">height_inches</span> <span class="o">=</span> <span class="n">get_hardware_plot_height</span><span class="p">(</span>
+                    <span class="n">element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">height_inches</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># Default fallback</span>
+
+        <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="c1"># First (deepest/anchor) element: place bottom at y=0 (seafloor)</span>
+            <span class="n">element_y</span> <span class="o">=</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Use exact move distance calculation</span>
+            <span class="n">prev_element</span> <span class="o">=</span> <span class="n">sorted_elements</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">move_distance</span> <span class="o">=</span> <span class="n">calculate_move_distance</span><span class="p">(</span>
+                <span class="n">element</span><span class="p">,</span> <span class="n">prev_element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span>
+            <span class="p">)</span>
+            <span class="n">element_y</span> <span class="o">=</span> <span class="n">current_y_inches</span> <span class="o">+</span> <span class="n">move_distance</span>
+
+        <span class="n">positions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span><span class="s2">&quot;element&quot;</span><span class="p">:</span> <span class="n">element</span><span class="p">,</span> <span class="s2">&quot;y&quot;</span><span class="p">:</span> <span class="n">element_y</span><span class="p">,</span> <span class="s2">&quot;height_inches&quot;</span><span class="p">:</span> <span class="n">height_inches</span><span class="p">}</span>
+        <span class="p">)</span>
+
+        <span class="n">current_y_inches</span> <span class="o">=</span> <span class="n">element_y</span> <span class="o">+</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+
+    <span class="k">return</span> <span class="n">positions</span></div>
+
+
+
+<div class="viewcode-block" id="calculate_plotted_height">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.calculate_plotted_height">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_plotted_height</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate height span from layout positions using bottom_up (standard).&quot;&quot;&quot;</span>
+    <span class="c1"># Check if elements are already expanded (have original_element_id)</span>
+    <span class="c1"># If so, don&#39;t expand again to avoid double-expansion</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">elements</span>
+        <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">elements</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">&quot;get&quot;</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="s2">&quot;original_element_id&quot;</span> <span class="ow">in</span> <span class="n">elements</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="p">):</span>
+        <span class="c1"># Elements are already expanded, calculate positions directly</span>
+        <span class="n">use_hab</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;USE_HAB&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="n">sorted_elements</span> <span class="o">=</span> <span class="n">sort_elements_by_depth</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">use_hab</span><span class="p">)</span>
+        <span class="n">positions</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="n">scale_factor</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;SCALE_FACTOR&quot;</span><span class="p">]</span>
+        <span class="n">image_dpi</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;IMAGE_DPI&quot;</span><span class="p">]</span>
+        <span class="n">current_y_inches</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sorted_elements</span><span class="p">):</span>
+            <span class="n">img_file</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;image&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">img_file</span> <span class="ow">and</span> <span class="n">img_file</span> <span class="ow">in</span> <span class="n">image_metadata</span><span class="p">:</span>
+                <span class="n">height_px</span> <span class="o">=</span> <span class="n">image_metadata</span><span class="p">[</span><span class="n">img_file</span><span class="p">][</span><span class="s2">&quot;height&quot;</span><span class="p">]</span>
+                <span class="n">height_inches</span> <span class="o">=</span> <span class="p">(</span><span class="n">height_px</span> <span class="o">*</span> <span class="n">scale_factor</span><span class="p">)</span> <span class="o">/</span> <span class="n">image_dpi</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># Use hardware-specific height for elements without images (like ropes)</span>
+                <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">):</span>
+                    <span class="n">height_inches</span> <span class="o">=</span> <span class="n">get_hardware_plot_height</span><span class="p">(</span>
+                        <span class="n">element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span>
+                    <span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">height_inches</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># Default fallback</span>
+
+            <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">element_y</span> <span class="o">=</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">prev_element</span> <span class="o">=</span> <span class="n">sorted_elements</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+                <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">):</span>
+                    <span class="n">move_distance</span> <span class="o">=</span> <span class="n">calculate_hardware_move_distance</span><span class="p">(</span>
+                        <span class="n">element</span><span class="p">,</span> <span class="n">prev_element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span>
+                    <span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">move_distance</span> <span class="o">=</span> <span class="n">calculate_move_distance</span><span class="p">(</span>
+                        <span class="n">element</span><span class="p">,</span> <span class="n">prev_element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span>
+                    <span class="p">)</span>
+                <span class="n">element_y</span> <span class="o">=</span> <span class="n">current_y_inches</span> <span class="o">+</span> <span class="n">move_distance</span>
+
+            <span class="n">positions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="p">{</span><span class="s2">&quot;element&quot;</span><span class="p">:</span> <span class="n">element</span><span class="p">,</span> <span class="s2">&quot;y&quot;</span><span class="p">:</span> <span class="n">element_y</span><span class="p">,</span> <span class="s2">&quot;height_inches&quot;</span><span class="p">:</span> <span class="n">height_inches</span><span class="p">}</span>
+            <span class="p">)</span>
+
+            <span class="n">current_y_inches</span> <span class="o">=</span> <span class="n">element_y</span> <span class="o">+</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Elements are not expanded, use appropriate layout calculation</span>
+        <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">):</span>
+            <span class="n">positions</span> <span class="o">=</span> <span class="n">calculate_layout_positions_hardware</span><span class="p">(</span>
+                <span class="n">elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">positions</span> <span class="o">=</span> <span class="n">calculate_layout_positions</span><span class="p">(</span>
+                <span class="n">elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">&quot;bottom_up&quot;</span>
+            <span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">positions</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+
+    <span class="c1"># Calculate total height span</span>
+    <span class="n">max_y</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">pos</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">)</span>
+    <span class="n">min_y</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">pos</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">max_y</span> <span class="o">-</span> <span class="n">min_y</span></div>
+
+
+
+<div class="viewcode-block" id="group_elements_for_splitting">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.group_elements_for_splitting">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">group_elements_for_splitting</span><span class="p">(</span><span class="n">elements</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Group elements by their original element ID to keep repeat groups together.&quot;&quot;&quot;</span>
+    <span class="n">element_groups</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">current_group</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">prev_orig_id</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">elements</span><span class="p">:</span>
+        <span class="n">orig_id</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;original_element_id&quot;</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">prev_orig_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">orig_id</span> <span class="o">!=</span> <span class="n">prev_orig_id</span><span class="p">:</span>
+            <span class="n">element_groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_group</span><span class="p">)</span>
+            <span class="n">current_group</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">current_group</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+
+        <span class="n">prev_orig_id</span> <span class="o">=</span> <span class="n">orig_id</span>
+
+    <span class="k">if</span> <span class="n">current_group</span><span class="p">:</span>
+        <span class="n">element_groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_group</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">element_groups</span></div>
+
+
+
+<div class="viewcode-block" id="find_column_breaks_with_positions">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.find_column_breaks_with_positions">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_column_breaks_with_positions</span><span class="p">(</span>
+    <span class="n">elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">column_height_limit</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find where to break elements into columns and return with calculated positions.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">elements</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+
+    <span class="c1"># First group elements to keep repeat groups together</span>
+    <span class="n">element_groups</span> <span class="o">=</span> <span class="n">group_elements_for_splitting</span><span class="p">(</span><span class="n">elements</span><span class="p">)</span>
+
+    <span class="n">breaks</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">current_break</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">element_groups</span><span class="p">:</span>
+        <span class="c1"># Calculate height of current break + this group</span>
+        <span class="n">current_elements</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">current_break</span><span class="p">]</span>
+        <span class="n">group_elements</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">group</span><span class="p">]</span>
+        <span class="n">test_elements</span> <span class="o">=</span> <span class="n">current_elements</span> <span class="o">+</span> <span class="n">group_elements</span>
+        <span class="n">test_height</span> <span class="o">=</span> <span class="n">calculate_plotted_height</span><span class="p">(</span><span class="n">test_elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">test_height</span> <span class="o">&lt;=</span> <span class="n">column_height_limit</span><span class="p">:</span>
+            <span class="c1"># Group fits, add entire group to current break</span>
+            <span class="n">current_break</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Group doesn&#39;t fit, start new break with this group</span>
+            <span class="k">if</span> <span class="n">current_break</span><span class="p">:</span>
+                <span class="c1"># Calculate positions for this break and add to breaks (always bottom_up for splitting)</span>
+                <span class="n">current_elements</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">current_break</span><span class="p">]</span>
+                <span class="n">positions</span> <span class="o">=</span> <span class="n">calculate_layout_positions</span><span class="p">(</span>
+                    <span class="n">current_elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">&quot;bottom_up&quot;</span>
+                <span class="p">)</span>
+                <span class="n">breaks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
+            <span class="n">current_break</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>  <span class="c1"># Start new break with this group</span>
+
+    <span class="c1"># Add final break with positions</span>
+    <span class="k">if</span> <span class="n">current_break</span><span class="p">:</span>
+        <span class="n">current_elements</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">current_break</span><span class="p">]</span>
+        <span class="n">positions</span> <span class="o">=</span> <span class="n">calculate_layout_positions</span><span class="p">(</span>
+            <span class="n">current_elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">&quot;bottom_up&quot;</span>
+        <span class="p">)</span>
+        <span class="n">breaks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">breaks</span></div>
+
+
+
+<div class="viewcode-block" id="split_elements_into_pages">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.split_elements_into_pages">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">split_elements_into_pages</span><span class="p">(</span><span class="n">layout_elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Split elements into multiple pages based on actual height calculations.&quot;&quot;&quot;</span>
+    <span class="n">use_hab</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;USE_HAB&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+
+    <span class="c1"># Sort elements based on HAB or depth mode using consistent logic</span>
+    <span class="c1"># Create a list with index mapping to maintain layout structure</span>
+    <span class="n">indexed_elements</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">layout_elements</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">sort_key_with_index</span><span class="p">(</span><span class="n">item</span><span class="p">):</span>
+        <span class="n">index</span><span class="p">,</span> <span class="n">element</span> <span class="o">=</span> <span class="n">item</span>
+        <span class="n">pos_value</span> <span class="o">=</span> <span class="n">get_element_position_value</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">use_hab</span><span class="p">)</span>
+        <span class="n">position</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">use_hab</span><span class="p">:</span>
+            <span class="c1"># For HAB: sort from low to high HAB (bottom to top)</span>
+            <span class="c1"># For same HAB, lower position numbers should appear higher on diagram</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">pos_value</span><span class="p">,</span> <span class="o">-</span><span class="n">position</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># For depth: sort by depth (deep to shallow for top-to-bottom display)</span>
+            <span class="c1"># For same depth, lower position numbers should appear higher on diagram</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">pos_value</span><span class="p">,</span> <span class="n">position</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">use_hab</span><span class="p">:</span>
+        <span class="n">sorted_indexed</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">indexed_elements</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">sort_key_with_index</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">sorted_indexed</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">indexed_elements</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">sort_key_with_index</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="c1"># Rebuild sorted_elements using original indices</span>
+    <span class="n">sorted_elements</span> <span class="o">=</span> <span class="p">[</span><span class="n">layout_elements</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">sorted_indexed</span><span class="p">]</span>
+
+    <span class="c1"># Available height per column (leaving space for extensions, margins, and metadata box)</span>
+    <span class="c1"># Metadata box occupies space from -1.3 to -0.5 (height of 0.8 inches)</span>
+    <span class="n">metadata_box_height</span> <span class="o">=</span> <span class="mf">0.8</span>
+    <span class="n">safe_bottom_margin</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+        <span class="mf">0.5</span><span class="p">,</span> <span class="n">metadata_box_height</span> <span class="o">+</span> <span class="mf">0.2</span>
+    <span class="p">)</span>  <span class="c1"># At least 0.2&quot; clearance above metadata box</span>
+    <span class="n">base_limit</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;Y_LIMIT_TOP&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;Y_LIMIT_BOTTOM&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">safe_bottom_margin</span>
+    <span class="n">column_height_limit</span> <span class="o">=</span> <span class="n">base_limit</span> <span class="o">+</span> <span class="mf">4.5</span>  <span class="c1"># Add 4.5&quot; to try for better consolidation</span>
+    <span class="c1"># column_height_limit = config[&#39;Y_LIMIT_TOP&#39;] - config[&#39;Y_LIMIT_BOTTOM&#39;] - safe_bottom_margin</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Column height limit: </span><span class="si">{</span><span class="n">column_height_limit</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">&quot;&#39;</span><span class="p">)</span>
+
+    <span class="c1"># Find all column breaks with calculated positions</span>
+    <span class="n">column_positions</span> <span class="o">=</span> <span class="n">find_column_breaks_with_positions</span><span class="p">(</span>
+        <span class="n">sorted_elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">column_height_limit</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">column_positions</span><span class="p">)</span><span class="si">}</span><span class="s2"> columns needed&quot;</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">positions</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">column_positions</span><span class="p">):</span>
+        <span class="n">max_y</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="nb">max</span><span class="p">(</span><span class="n">pos</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">positions</span>
+            <span class="k">else</span> <span class="mi">0</span>
+        <span class="p">)</span>
+        <span class="n">min_y</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="nb">min</span><span class="p">(</span><span class="n">pos</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">positions</span>
+            <span class="k">else</span> <span class="mi">0</span>
+        <span class="p">)</span>
+        <span class="n">height</span> <span class="o">=</span> <span class="n">max_y</span> <span class="o">-</span> <span class="n">min_y</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  Column </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span><span class="si">}</span><span class="s1"> elements, height </span><span class="si">{</span><span class="n">height</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">&quot;&#39;</span><span class="p">)</span>
+
+    <span class="c1"># Group columns into pages (2 columns per page)</span>
+    <span class="c1"># Note: For proper anchor placement, we need to ensure anchor (deepest elements) end up on right column of last page</span>
+    <span class="n">pages</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># For hardware diagrams, reverse the column order since position-based sorting puts anchor elements first</span>
+    <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">):</span>
+        <span class="n">column_positions</span><span class="o">.</span><span class="n">reverse</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">column_positions</span><span class="p">),</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="c1"># Assign columns based on position in the list</span>
+        <span class="c1"># Later columns contain deeper elements, so they should go to the right</span>
+        <span class="n">left_positions</span> <span class="o">=</span> <span class="n">column_positions</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>  <span class="c1"># First column of pair - goes to LEFT</span>
+        <span class="n">right_positions</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">column_positions</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">column_positions</span><span class="p">)</span> <span class="k">else</span> <span class="p">[]</span>
+        <span class="p">)</span>  <span class="c1"># Second column of pair - goes to RIGHT</span>
+
+        <span class="c1"># Safety check: prevent severe imbalances that cause overlapping (hardware diagrams only)</span>
+        <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HARDWARE_MODE&quot;</span><span class="p">):</span>
+            <span class="n">max_elements_per_column</span> <span class="o">=</span> <span class="mi">20</span>  <span class="c1"># Reasonable limit</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="nb">len</span><span class="p">(</span><span class="n">left_positions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">max_elements_per_column</span>
+                <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">right_positions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">max_elements_per_column</span>
+            <span class="p">):</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;WARNING: Column imbalance detected - Left: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">left_positions</span><span class="p">)</span><span class="si">}</span><span class="s2">, Right: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">right_positions</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="s2">&quot;This may cause overlapping columns. Consider adjusting manual breaks.&quot;</span>
+                <span class="p">)</span>
+
+            <span class="c1"># If left column is empty but right column is huge, redistribute</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="nb">len</span><span class="p">(</span><span class="n">left_positions</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
+                <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">right_positions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">max_elements_per_column</span>
+            <span class="p">):</span>
+                <span class="c1"># Move half of right elements to left</span>
+                <span class="n">split_point</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">right_positions</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+                <span class="n">left_positions</span> <span class="o">=</span> <span class="n">right_positions</span><span class="p">[</span><span class="n">split_point</span><span class="p">:]</span>
+                <span class="n">right_positions</span> <span class="o">=</span> <span class="n">right_positions</span><span class="p">[:</span><span class="n">split_point</span><span class="p">]</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;Auto-redistributed: Left: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">left_positions</span><span class="p">)</span><span class="si">}</span><span class="s2">, Right: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">right_positions</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="p">)</span>
+
+        <span class="c1"># Reverse left elements so they display shallow to deep (top to bottom)</span>
+        <span class="n">left_positions</span><span class="o">.</span><span class="n">reverse</span><span class="p">()</span>
+
+        <span class="n">pages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">&quot;left&quot;</span><span class="p">:</span> <span class="n">left_positions</span><span class="p">,</span>
+                <span class="s2">&quot;right&quot;</span><span class="p">:</span> <span class="n">right_positions</span><span class="p">,</span>
+                <span class="s2">&quot;has_anchor&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># Will be set after all pages are created</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Set anchor flag on the last page (where deepest elements should be)</span>
+    <span class="k">if</span> <span class="n">pages</span><span class="p">:</span>
+        <span class="n">pages</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">&quot;has_anchor&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Created </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pages</span><span class="p">)</span><span class="si">}</span><span class="s2"> pages&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">page</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">pages</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;  Page </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">page</span><span class="p">[</span><span class="s1">&#39;left&#39;</span><span class="p">])</span><span class="si">}</span><span class="s2"> left, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">page</span><span class="p">[</span><span class="s1">&#39;right&#39;</span><span class="p">])</span><span class="si">}</span><span class="s2"> right, has_anchor: </span><span class="si">{</span><span class="n">page</span><span class="p">[</span><span class="s1">&#39;has_anchor&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="p">)</span>
+
+    <span class="c1"># DEBUG: Compare breaking heights vs final positioning heights</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">DEBUG - Height Comparison:&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">positions</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">column_positions</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">positions</span><span class="p">:</span>
+            <span class="c1"># Calculate height using final positioning logic (what we actually get)</span>
+            <span class="n">max_y</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">pos</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">)</span>
+            <span class="n">min_y</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">pos</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">)</span>
+            <span class="n">final_height</span> <span class="o">=</span> <span class="n">max_y</span> <span class="o">-</span> <span class="n">min_y</span>
+
+            <span class="c1"># Calculate height using breaking algorithm logic (what breaking used to decide)</span>
+            <span class="n">elements</span> <span class="o">=</span> <span class="p">[</span><span class="n">pos</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">]</span>
+            <span class="n">breaking_height</span> <span class="o">=</span> <span class="n">calculate_plotted_height</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+
+            <span class="nb">print</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s1">&#39;  Column </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s1">: Breaking calc: </span><span class="si">{</span><span class="n">breaking_height</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">&quot;, Final calc: </span><span class="si">{</span><span class="n">final_height</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">&quot;, Diff: </span><span class="si">{</span><span class="n">final_height</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">breaking_height</span><span class="si">:</span><span class="s1">+.2f</span><span class="si">}</span><span class="s1">&quot;&#39;</span>
+            <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">pages</span></div>
+
+
+
+<div class="viewcode-block" id="calculate_subplot_layout">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.calculate_subplot_layout">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_subplot_layout</span><span class="p">(</span>
+    <span class="n">positioned_elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">direction</span><span class="p">,</span> <span class="n">center_x</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="kc">None</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Use pre-calculated positions and adjust for left/right column placement.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">positioned_elements</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;elements&quot;</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">&quot;center_x&quot;</span><span class="p">:</span> <span class="n">center_x</span><span class="p">}</span>
+
+    <span class="n">y_limit_top</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;Y_LIMIT_TOP&quot;</span><span class="p">,</span> <span class="mf">10.5</span><span class="p">)</span> <span class="k">if</span> <span class="n">config</span> <span class="k">else</span> <span class="mf">10.5</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;calculate_subplot_layout: direction=</span><span class="si">{</span><span class="n">direction</span><span class="si">}</span><span class="s2">, center_x=</span><span class="si">{</span><span class="n">center_x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="n">layout</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;elements&quot;</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">&quot;center_x&quot;</span><span class="p">:</span> <span class="n">center_x</span><span class="p">}</span>
+
+    <span class="c1"># Check if we got pre-calculated positions or need to calculate them</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">positioned_elements</span>
+        <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">positioned_elements</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">dict</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="s2">&quot;y&quot;</span> <span class="ow">in</span> <span class="n">positioned_elements</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="p">):</span>
+        <span class="c1"># Already have positions (calculated with bottom_up)</span>
+        <span class="n">positions</span> <span class="o">=</span> <span class="n">positioned_elements</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Old format - need to extract elements and calculate positions</span>
+        <span class="n">elements</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">positioned_elements</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">&quot;element&quot;</span> <span class="ow">in</span> <span class="n">item</span><span class="p">:</span>
+                <span class="n">elements</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">])</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">elements</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+
+        <span class="c1"># Calculate positions using bottom_up</span>
+        <span class="n">positions</span> <span class="o">=</span> <span class="n">calculate_layout_positions</span><span class="p">(</span>
+            <span class="n">elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span> <span class="ow">or</span> <span class="p">{},</span> <span class="n">direction</span><span class="o">=</span><span class="s2">&quot;bottom_up&quot;</span>
+        <span class="p">)</span>
+
+    <span class="c1"># If this is the left column (top_down), shift entire column up</span>
+    <span class="n">y_shift</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="n">direction</span> <span class="o">==</span> <span class="s2">&quot;top_down&quot;</span> <span class="ow">and</span> <span class="n">positions</span><span class="p">:</span>
+        <span class="c1"># Check if this column contains an anchor element</span>
+        <span class="n">has_anchor</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;anchor_weight&quot;</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">positions</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">has_anchor</span><span class="p">:</span>
+            <span class="c1"># For anchor columns, keep anchor at seafloor (don&#39;t shift up)</span>
+            <span class="n">anchor_pos</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+                <span class="n">pos</span>
+                <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">positions</span>
+                <span class="k">if</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;anchor_weight&quot;</span>
+            <span class="p">)</span>
+            <span class="n">y_shift</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span>
+                <span class="n">anchor_pos</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">anchor_pos</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="p">)</span>  <span class="c1"># Bottom of anchor at y=0</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Find the top of the column</span>
+            <span class="n">max_y</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">pos</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">)</span>
+            <span class="c1"># Shift so top element is near Y_LIMIT_TOP</span>
+            <span class="n">y_shift</span> <span class="o">=</span> <span class="n">y_limit_top</span> <span class="o">-</span> <span class="n">max_y</span>
+
+    <span class="c1"># Add positions with x coordinate and y shift</span>
+    <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">:</span>
+        <span class="n">final_y</span> <span class="o">=</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;y&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="n">y_shift</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;label&quot;</span><span class="p">,</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">,</span> <span class="s2">&quot;Unknown&quot;</span><span class="p">))</span>
+        <span class="n">depth_or_pos</span> <span class="o">=</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="s2">&quot;depth&quot;</span><span class="p">,</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">,</span> <span class="s2">&quot;N/A&quot;</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Element: </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">, depth/pos: </span><span class="si">{</span><span class="n">depth_or_pos</span><span class="si">}</span><span class="s2">, y: </span><span class="si">{</span><span class="n">final_y</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">layout</span><span class="p">[</span><span class="s2">&quot;elements&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">&quot;element&quot;</span><span class="p">:</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">],</span>
+                <span class="s2">&quot;x&quot;</span><span class="p">:</span> <span class="n">center_x</span><span class="p">,</span>
+                <span class="s2">&quot;y&quot;</span><span class="p">:</span> <span class="n">final_y</span><span class="p">,</span>
+                <span class="s2">&quot;height_inches&quot;</span><span class="p">:</span> <span class="n">pos</span><span class="p">[</span><span class="s2">&quot;height_inches&quot;</span><span class="p">],</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">layout</span></div>
+
+
+
+<span class="c1"># === Hardware-specific functions ===</span>
+
+
+<div class="viewcode-block" id="expand_repeats_hardware">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.expand_repeats_hardware">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">expand_repeats_hardware</span><span class="p">(</span><span class="n">elements</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Expand hardware elements that have &#39;repeat&#39; field into multiple elements.&quot;&quot;&quot;</span>
+    <span class="n">expanded</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">orig_index</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">elements</span><span class="p">):</span>
+        <span class="n">repeat_count</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;repeat&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">repeat_count</span><span class="p">):</span>
+            <span class="n">expanded_element</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">repeat_count</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">expanded_element</span><span class="p">[</span><span class="s2">&quot;is_repeat&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="n">expanded_element</span><span class="p">[</span><span class="s2">&quot;repeat_index&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span>
+                <span class="n">expanded_element</span><span class="p">[</span><span class="s2">&quot;original_element_id&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orig_index</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">expanded_element</span><span class="p">[</span><span class="s2">&quot;original_element_id&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orig_index</span>
+            <span class="n">expanded</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">expanded_element</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">expanded</span></div>
+
+
+
+<div class="viewcode-block" id="sort_elements_by_position">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.sort_elements_by_position">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sort_elements_by_position</span><span class="p">(</span><span class="n">elements</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Sort hardware elements by position number (inline first, then clamp).&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span>
+        <span class="n">elements</span><span class="p">,</span>
+        <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="p">(</span>
+            <span class="n">x</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;element_type&quot;</span><span class="p">)</span>
+            <span class="o">==</span> <span class="s2">&quot;clamp&quot;</span><span class="p">,</span>  <span class="c1"># inline elements (False) before clamp (True)</span>
+            <span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+        <span class="p">),</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="calculate_hardware_spacing">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.calculate_hardware_spacing">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_hardware_spacing</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">prev_element</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate spacing between hardware elements - zero spacing except for glass spheres.&quot;&quot;&quot;</span>
+    <span class="n">repeat_spacing_px</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;REPEAT_SPACING_PX&quot;</span><span class="p">]</span>
+
+    <span class="c1"># Check if these are from the same original element (same repeat group)</span>
+    <span class="n">current_orig_id</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;original_element_id&quot;</span><span class="p">)</span>
+    <span class="n">prev_orig_id</span> <span class="o">=</span> <span class="n">prev_element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;original_element_id&quot;</span><span class="p">)</span>
+    <span class="n">same_repeat_group</span> <span class="o">=</span> <span class="n">current_orig_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">current_orig_id</span> <span class="o">==</span> <span class="n">prev_orig_id</span>
+
+    <span class="c1"># Give glass spheres some spacing, everything else gets zero spacing</span>
+    <span class="n">current_hardware_type</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+    <span class="n">prev_hardware_type</span> <span class="o">=</span> <span class="n">prev_element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">same_repeat_group</span> <span class="ow">and</span> <span class="n">current_hardware_type</span> <span class="o">==</span> <span class="s2">&quot;float&quot;</span><span class="p">:</span>  <span class="c1"># Glass spheres</span>
+        <span class="k">return</span> <span class="n">repeat_spacing_px</span>
+    <span class="k">elif</span> <span class="n">current_hardware_type</span> <span class="o">==</span> <span class="s2">&quot;float&quot;</span> <span class="ow">or</span> <span class="n">prev_hardware_type</span> <span class="o">==</span> <span class="s2">&quot;float&quot;</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">10</span>  <span class="c1"># Small spacing around glass spheres</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>  <span class="c1"># Zero spacing for all other hardware elements</span></div>
+
+
+
+<div class="viewcode-block" id="calculate_instrument_stack_height">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.calculate_instrument_stack_height">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_instrument_stack_height</span><span class="p">(</span><span class="n">instruments</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate total height needed for a stack of instruments using mooring spacing logic.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">instruments</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+
+    <span class="n">scale_factor</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;SCALE_FACTOR&quot;</span><span class="p">]</span>
+    <span class="n">image_dpi</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;IMAGE_DPI&quot;</span><span class="p">]</span>
+
+    <span class="n">total_height</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">prev_instrument</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">for</span> <span class="n">instrument</span> <span class="ow">in</span> <span class="n">instruments</span><span class="p">:</span>
+        <span class="c1"># Get instrument image height</span>
+        <span class="n">img_file</span> <span class="o">=</span> <span class="n">instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;image&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">img_file</span> <span class="ow">and</span> <span class="n">img_file</span> <span class="ow">in</span> <span class="n">image_metadata</span><span class="p">:</span>
+            <span class="n">height_px</span> <span class="o">=</span> <span class="n">image_metadata</span><span class="p">[</span><span class="n">img_file</span><span class="p">][</span><span class="s2">&quot;height&quot;</span><span class="p">]</span>
+            <span class="n">inst_height</span> <span class="o">=</span> <span class="p">(</span><span class="n">height_px</span> <span class="o">*</span> <span class="n">scale_factor</span><span class="p">)</span> <span class="o">/</span> <span class="n">image_dpi</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">inst_height</span> <span class="o">=</span> <span class="mf">0.1</span>
+
+        <span class="c1"># Add spacing if not first instrument</span>
+        <span class="k">if</span> <span class="n">prev_instrument</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># Use mooring diagram spacing logic</span>
+            <span class="n">hab_diff</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hab&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">prev_instrument</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hab&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+            <span class="k">if</span> <span class="n">hab_diff</span> <span class="o">&lt;=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;INSTRUMENT_CLOSE_THRESHOLD_M&quot;</span><span class="p">,</span> <span class="mi">5</span><span class="p">):</span>
+                <span class="n">spacing_px</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;INSTRUMENT_CLOSE_SPACING_PX&quot;</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">spacing_px</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;INSTRUMENT_SPACING_PX&quot;</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+
+            <span class="n">spacing_inches</span> <span class="o">=</span> <span class="p">(</span><span class="n">spacing_px</span> <span class="o">*</span> <span class="n">scale_factor</span><span class="p">)</span> <span class="o">/</span> <span class="n">image_dpi</span>
+            <span class="n">total_height</span> <span class="o">+=</span> <span class="n">spacing_inches</span>
+
+        <span class="n">total_height</span> <span class="o">+=</span> <span class="n">inst_height</span>
+        <span class="n">prev_instrument</span> <span class="o">=</span> <span class="n">instrument</span>
+
+    <span class="k">return</span> <span class="n">total_height</span></div>
+
+
+
+<div class="viewcode-block" id="get_hardware_plot_height">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.get_hardware_plot_height">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_hardware_plot_height</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get plotting height for hardware element - use fixed height for ropes + instruments.&quot;&quot;&quot;</span>
+    <span class="n">scale_factor</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;SCALE_FACTOR&quot;</span><span class="p">]</span>
+    <span class="n">image_dpi</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;IMAGE_DPI&quot;</span><span class="p">]</span>
+
+    <span class="n">hardware_type</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+
+    <span class="c1"># For rope elements, check if they have associated instruments</span>
+    <span class="k">if</span> <span class="n">hardware_type</span> <span class="o">==</span> <span class="s2">&quot;rope&quot;</span><span class="p">:</span>
+        <span class="n">base_rope_height</span> <span class="o">=</span> <span class="mf">0.3</span>  <span class="c1"># Fixed base height for rope line</span>
+
+        <span class="c1"># Find instruments associated with this rope</span>
+        <span class="n">rope_associations</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;rope_associations&quot;</span><span class="p">,</span> <span class="p">[])</span>
+        <span class="n">associated_instruments</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="c1"># Match by position instead of object reference</span>
+        <span class="n">rope_position</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">rope_info</span> <span class="ow">in</span> <span class="n">rope_associations</span><span class="p">:</span>
+            <span class="n">rope_info_position</span> <span class="o">=</span> <span class="n">rope_info</span><span class="p">[</span><span class="s2">&quot;element&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;position&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">rope_info_position</span> <span class="o">==</span> <span class="n">rope_position</span><span class="p">:</span>
+                <span class="n">associated_instruments</span> <span class="o">=</span> <span class="n">rope_info</span><span class="p">[</span><span class="s2">&quot;instruments&quot;</span><span class="p">]</span>
+                <span class="k">break</span>
+
+        <span class="c1"># Calculate additional height needed for instruments</span>
+        <span class="k">if</span> <span class="n">associated_instruments</span><span class="p">:</span>
+            <span class="n">instrument_height</span> <span class="o">=</span> <span class="n">calculate_instrument_stack_height</span><span class="p">(</span>
+                <span class="n">associated_instruments</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span>
+            <span class="p">)</span>
+            <span class="c1"># Add extra padding above and below instruments for visual spacing (symmetrical)</span>
+            <span class="n">top_padding</span> <span class="o">=</span> <span class="mf">0.4</span>  <span class="c1"># 0.4 inches of extra space above instruments</span>
+            <span class="n">bottom_padding</span> <span class="o">=</span> <span class="mf">0.4</span>  <span class="c1"># 0.4 inches of extra space below instruments</span>
+            <span class="n">total_height</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">base_rope_height</span> <span class="o">+</span> <span class="n">instrument_height</span> <span class="o">+</span> <span class="n">top_padding</span> <span class="o">+</span> <span class="n">bottom_padding</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="n">total_height</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">base_rope_height</span>
+
+    <span class="k">elif</span> <span class="n">hardware_type</span> <span class="o">==</span> <span class="s2">&quot;chain&quot;</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.4</span>  <span class="c1"># Fixed 0.4 inch plotting height for chains</span>
+
+    <span class="c1"># For other hardware, use image dimensions</span>
+    <span class="n">img_file</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;image&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">img_file</span> <span class="ow">and</span> <span class="n">img_file</span> <span class="ow">in</span> <span class="n">image_metadata</span><span class="p">:</span>
+        <span class="n">height_px</span> <span class="o">=</span> <span class="n">image_metadata</span><span class="p">[</span><span class="n">img_file</span><span class="p">][</span><span class="s2">&quot;height&quot;</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">height_px</span> <span class="o">*</span> <span class="n">scale_factor</span><span class="p">)</span> <span class="o">/</span> <span class="n">image_dpi</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.1</span>  <span class="c1"># Default small height</span></div>
+
+
+
+<div class="viewcode-block" id="calculate_hardware_move_distance">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.calculate_hardware_move_distance">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_hardware_move_distance</span><span class="p">(</span>
+    <span class="n">current_element</span><span class="p">,</span> <span class="n">prev_element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate move distance for hardware elements with fixed rope/chain heights.&quot;&quot;&quot;</span>
+    <span class="c1"># Current and previous element heights using hardware-specific logic</span>
+    <span class="n">current_height_inches</span> <span class="o">=</span> <span class="n">get_hardware_plot_height</span><span class="p">(</span>
+        <span class="n">current_element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span>
+    <span class="p">)</span>
+    <span class="n">prev_height_inches</span> <span class="o">=</span> <span class="n">get_hardware_plot_height</span><span class="p">(</span><span class="n">prev_element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+
+    <span class="c1"># Spacing between elements</span>
+    <span class="n">spacing_px</span> <span class="o">=</span> <span class="n">calculate_hardware_spacing</span><span class="p">(</span><span class="n">current_element</span><span class="p">,</span> <span class="n">prev_element</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+    <span class="n">spacing_inches</span> <span class="o">=</span> <span class="p">(</span><span class="n">spacing_px</span> <span class="o">*</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;SCALE_FACTOR&quot;</span><span class="p">])</span> <span class="o">/</span> <span class="n">config</span><span class="p">[</span><span class="s2">&quot;IMAGE_DPI&quot;</span><span class="p">]</span>
+
+    <span class="c1"># Move distance is spacing plus half heights</span>
+    <span class="n">move_distance</span> <span class="o">=</span> <span class="n">spacing_inches</span> <span class="o">+</span> <span class="n">prev_height_inches</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">current_height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+
+    <span class="k">return</span> <span class="n">move_distance</span></div>
+
+
+
+<div class="viewcode-block" id="calculate_layout_positions_hardware">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.tools.calculate_layout_positions_hardware">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calculate_layout_positions_hardware</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate layout positions for hardware elements.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">elements</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+
+    <span class="c1"># Sort by position (elements should already be expanded)</span>
+    <span class="n">sorted_elements</span> <span class="o">=</span> <span class="n">sort_elements_by_position</span><span class="p">(</span><span class="n">elements</span><span class="p">)</span>
+    <span class="n">current_y_inches</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">positions</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sorted_elements</span><span class="p">):</span>
+        <span class="c1"># Use hardware-specific height calculation</span>
+        <span class="n">height_inches</span> <span class="o">=</span> <span class="n">get_hardware_plot_height</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+
+        <span class="c1"># Special case: anchor always goes at seafloor level (y=0)</span>
+        <span class="k">if</span> <span class="n">element</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;hardware_type&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;anchor_weight&quot;</span><span class="p">:</span>
+            <span class="n">element_y</span> <span class="o">=</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># Bottom of anchor at y=0</span>
+        <span class="k">elif</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="c1"># First element: center at half-height above y=0</span>
+            <span class="n">element_y</span> <span class="o">=</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Use hardware move distance calculation from previous element</span>
+            <span class="n">prev_element</span> <span class="o">=</span> <span class="n">sorted_elements</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">move_distance</span> <span class="o">=</span> <span class="n">calculate_hardware_move_distance</span><span class="p">(</span>
+                <span class="n">element</span><span class="p">,</span> <span class="n">prev_element</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">config</span>
+            <span class="p">)</span>
+            <span class="n">element_y</span> <span class="o">=</span> <span class="n">current_y_inches</span> <span class="o">+</span> <span class="n">move_distance</span>
+
+        <span class="n">positions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span><span class="s2">&quot;element&quot;</span><span class="p">:</span> <span class="n">element</span><span class="p">,</span> <span class="s2">&quot;y&quot;</span><span class="p">:</span> <span class="n">element_y</span><span class="p">,</span> <span class="s2">&quot;height_inches&quot;</span><span class="p">:</span> <span class="n">height_inches</span><span class="p">}</span>
+        <span class="p">)</span>
+
+        <span class="n">current_y_inches</span> <span class="o">=</span> <span class="n">element_y</span> <span class="o">+</span> <span class="n">height_inches</span> <span class="o">/</span> <span class="mi">2</span>
+
+    <span class="k">return</span> <span class="n">positions</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Eleanor Frajka-Williams.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

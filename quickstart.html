@@ -1,0 +1,232 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quickstart &mdash; moordiag v0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=ac824072" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=fa47ad08"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="moordiag" href="moordiag.html" />
+    <link rel="prev" title="Installation" href="installation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            moordiag
+              <img src="_static/moordiag_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Quickstart</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#step-1-create-a-mooring-yaml">Step 1 — Create a mooring YAML</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#instrument-serials">Instrument serials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#clamp-on-instruments">Clamp-on instruments</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#step-2-generate-the-diagram">Step 2 — Generate the diagram</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#step-3-multi-mooring-batch-generation">Step 3 — Multi-mooring batch generation</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="moordiag.html">moordiag</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Links</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/ocean-uhh/moordiag">GitHub Repo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">moordiag</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Quickstart</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/quickstart.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="quickstart">
+<h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading"></a></h1>
+<p>This guide walks through generating a mooring diagram from a YAML configuration file.</p>
+<section id="prerequisites">
+<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
+<p>Install the package (see <a class="reference internal" href="installation.html"><span class="std std-doc">Installation</span></a>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>moordiag
+</pre></div>
+</div>
+</section>
+<section id="step-1-create-a-mooring-yaml">
+<h2>Step 1 — Create a mooring YAML<a class="headerlink" href="#step-1-create-a-mooring-yaml" title="Link to this heading"></a></h2>
+<p>A minimal mooring configuration (<code class="docutils literal notranslate"><span class="pre">my_mooring.yaml</span></code>):</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my_mooring_2026</span>
+<span class="nt">year</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2026</span>
+<span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">planned</span><span class="w">        </span><span class="c1"># deployed | planned | recovered  (any string is accepted)</span>
+<span class="nt">waterdepth</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">700</span>
+<span class="nt">cruise</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MSM142</span>
+<span class="nt">ship</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Merian</span>
+<span class="nt">deployment_time</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;2026-05-05T00:00:00&#39;</span>
+<span class="nt">recovery_time</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;2027-05-05T00:00:00&#39;</span>
+<span class="nt">planned_latitude</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">65.594</span>
+<span class="nt">planned_longitude</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-29.467</span>
+<span class="nt">inline</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">position</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;1&#39;</span>
+<span class="w">    </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;n/a&#39;</span>
+<span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;Recovery</span><span class="nv"> </span><span class="s">float&#39;</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">top_float.png</span>
+<span class="w">    </span><span class="nt">hab</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">500</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">position</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;2&#39;</span>
+<span class="w">    </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;0001</span><span class="nv"> </span><span class="s">+</span><span class="nv"> </span><span class="s">0002&#39;</span>
+<span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;2</span><span class="nv"> </span><span class="s">Releases&#39;</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">release_pair.png</span>
+<span class="w">    </span><span class="nt">hab</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">position</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;3&#39;</span>
+<span class="w">    </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;n/a&#39;</span>
+<span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;Anchor&#39;</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">anchor_wheel.png</span>
+<span class="w">    </span><span class="nt">hab</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+</pre></div>
+</div>
+<p>Elements require either <code class="docutils literal notranslate"><span class="pre">hab</span></code> (height above bottom in metres) or <code class="docutils literal notranslate"><span class="pre">depth</span></code>
+(negative metres below surface). If both are given, <code class="docutils literal notranslate"><span class="pre">hab</span></code> takes priority.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">name</span></code> field is used in diagram titles and in output filenames, so it
+should be unique and descriptive.  The filename itself does not need to match
+the <code class="docutils literal notranslate"><span class="pre">name</span></code> value and does not need to contain the year.</p>
+<section id="instrument-serials">
+<h3>Instrument serials<a class="headerlink" href="#instrument-serials" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">serial</span></code> field controls what is shown next to each instrument label:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">serial</span></code> value</p></th>
+<th class="head"><p>Displayed as</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">null</span></code> (YAML null)</p></td>
+<td><p>nothing — serial is omitted</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">'n/a'</span></code></p></td>
+<td><p>nothing — serial is omitted</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">'0000'</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_______</span></code> — blank placeholder (serial not yet assigned)</p></td>
+</tr>
+<tr class="row-odd"><td><p>any other string</p></td>
+<td><p>shown as-is after the label</p></td>
+</tr>
+</tbody>
+</table>
+<p>Use <code class="docutils literal notranslate"><span class="pre">serial:</span> <span class="pre">null</span></code> or <code class="docutils literal notranslate"><span class="pre">serial:</span> <span class="pre">'n/a'</span></code> for hardware items (anchors, floats,
+shackles) that do not have serial numbers.  Use <code class="docutils literal notranslate"><span class="pre">serial:</span> <span class="pre">'0000'</span></code> for
+instruments whose serial you plan to fill in later — the underscores serve
+as a visible reminder that the field is incomplete.</p>
+</section>
+<section id="clamp-on-instruments">
+<h3>Clamp-on instruments<a class="headerlink" href="#clamp-on-instruments" title="Link to this heading"></a></h3>
+<p>Instruments clamped to the mooring wire (e.g. RBR or SBE37 microcats) go in
+a separate <code class="docutils literal notranslate"><span class="pre">clamp:</span></code> section rather than <code class="docutils literal notranslate"><span class="pre">inline:</span></code>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">clamp</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">clamp_id</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;1&#39;</span>
+<span class="w">    </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;SBE37-12345&#39;</span>
+<span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;SBE37</span><span class="nv"> </span><span class="s">microcat&#39;</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">microcat.png</span>
+<span class="w">    </span><span class="nt">hab</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">450</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="step-2-generate-the-diagram">
+<h2>Step 2 — Generate the diagram<a class="headerlink" href="#step-2-generate-the-diagram" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>moordiag<span class="w"> </span>single<span class="w"> </span>my_mooring.yaml
+</pre></div>
+</div>
+<p>This produces a diagram in the <code class="docutils literal notranslate"><span class="pre">diagrams/</span></code> directory.</p>
+</section>
+<section id="step-3-multi-mooring-batch-generation">
+<h2>Step 3 — Multi-mooring batch generation<a class="headerlink" href="#step-3-multi-mooring-batch-generation" title="Link to this heading"></a></h2>
+<p>To generate all diagram types for a cruise, run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>generate_diagrams.sh
+</pre></div>
+</div>
+<p>See <code class="docutils literal notranslate"><span class="pre">generate_diagrams.sh</span></code> for per-mooring configuration.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="installation.html" class="btn btn-neutral float-left" title="Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="moordiag.html" class="btn btn-neutral float-right" title="moordiag" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Eleanor Frajka-Williams.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
