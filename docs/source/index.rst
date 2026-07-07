@@ -8,7 +8,7 @@ diagrams of oceanographic moorings from YAML configuration files. Diagrams
 are produced as A4 PDF and PNG files suitable for at-sea use.
 
 For bug reports or feature requests, please visit
-https://github.com/eleanorfrajka/moordiag/issues/new
+https://github.com/ocean-uhh/moordiag/issues/new
 
 
 .. toctree::
@@ -28,7 +28,7 @@ https://github.com/eleanorfrajka/moordiag/issues/new
    :maxdepth: 1
    :caption: Links
 
-   GitHub Repo <https://github.com/eleanorfrajka/moordiag>
+   GitHub Repo <https://github.com/ocean-uhh/moordiag>
 
 Indices and tables
 ==================

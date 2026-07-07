@@ -37,7 +37,7 @@ where = ["."]
 include = ["moordiag"]
 
 [tool.setuptools.package-data]
-moordiag = ["elements/*.png"]
+moordiag = ["elements/*.png", "images.yaml"]
 
 [tool.setuptools.dynamic]
 dependencies = { file = [
