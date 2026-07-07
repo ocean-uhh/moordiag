@@ -123,6 +123,6 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ANN", "D", "ARG"]
 "scripts/*" = ["ANN", "D", "ARG", "BLE", "TRY", "F841", "B", "E", "W"]
-"moordiag/archive/*" = ["ANN", "D", "ARG", "BLE", "TRY", "F", "B", "E", "W"]
-"library/*" = ["ANN", "D", "ARG", "BLE", "TRY", "F", "B", "E", "W"]
+"moordiag/archive/*" = ["ANN", "D", "ARG", "BLE", "TRY", "F401", "F841", "B", "E", "W"]
+"library/*" = ["ANN", "D", "ARG", "BLE", "TRY", "F401", "F841", "B", "E", "W"]
 "docs/*" = ["D", "ANN", "ARG"]

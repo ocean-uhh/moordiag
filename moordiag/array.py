@@ -100,7 +100,7 @@ def generate_array_diagram(
     Args:
         array_config_path: Path to array YAML listing moorings and their configs.
         output_dir: Output directory (default: 'diagrams/').
-        dpi: Output resolution.
+        dpi: Reserved for future per-mooring resolution control (currently unused).
         use_hab: Show HAB labels (default True).
         filter_config: Element filtering rules (optional).
 

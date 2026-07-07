@@ -239,17 +239,6 @@ def calculate_move_distance(current_element, prev_element, image_metadata, confi
         else:
             current_height_inches = 0.1  # Default fallback
 
-    # Previous element height
-    prev_img_file = prev_element.get("image")
-    if prev_img_file and prev_img_file in image_metadata:
-        prev_height_px = image_metadata[prev_img_file]["height"]
-        _prev_height_inches = (prev_height_px * scale_factor) / image_dpi
-    else:
-        # Use hardware-specific height for elements without images
-        if config.get("HARDWARE_MODE"):
-            _prev_height_inches = get_hardware_plot_height(
-                prev_element, image_metadata, config
-            )
     # Spacing between elements
     spacing_px = calculate_element_spacing(current_element, prev_element, config)
     spacing_inches = (spacing_px * scale_factor) / image_dpi
