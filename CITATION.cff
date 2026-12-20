@@ -5,8 +5,8 @@ authors:
 - family-names: Frajka-Williams
   given-names: Eleanor
   orcid: https://orcid.org/0000-0001-8773-7838
-  affiliation: University of Hamburg, Bundesstraße 53, 20146 Hamburg, Germany
+  affiliation: University of Hamburg, Bundesstraße 57, 20146 Hamburg, Germany
 version: 0.1.0
-date-released: 2026-07-05
+date-released: 2026-12-20
 url: https://github.com/ocean-uhh/moordiag
 repository-code: https://github.com/ocean-uhh/moordiag
