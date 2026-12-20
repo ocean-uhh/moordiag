@@ -132,7 +132,8 @@ def add_metadata_table(
     )
 
     left_padding = 15
-    mooring_display = mooring_name.replace("_", "-")
+    raw_name = (yaml_data.get("name") if yaml_data else None) or mooring_name
+    mooring_display = raw_name.replace("_", "-")
 
     text_x = table_x + left_padding
     text_y = table_y + 30
@@ -421,7 +422,8 @@ def assemble_chunks_to_a4(
         header_margin_y = margin_px + 15
 
         deploy_status = get_deploy_status(yaml_data or {})
-        header_left = f"{mooring_name.replace('_', '-')} ({deploy_status})"
+        raw_name = (yaml_data.get("name") if yaml_data else None) or mooring_name
+        header_left = f"{raw_name.replace('_', '-')} ({deploy_status})"
         draw.text(
             (header_margin_x, header_margin_y),
             header_left,

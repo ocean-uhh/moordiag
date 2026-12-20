@@ -33,8 +33,7 @@ jobs:
       shell: bash -l {0}
       run: |
         python -m pip install --upgrade pip
-        python -m pip install -r requirements-dev.txt
-        python -m pip install --only-binary=matplotlib -e .
+        python -m pip install --only-binary=matplotlib -e ".[docs]"
 
     - name: Build documentation
       shell: bash -l {0}
@@ -51,3 +50,7 @@ jobs:
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         publish_dir: docs/build/html
+        # Replace gh-pages with a single commit each deploy: the built site is
+        # regenerable, and keeping full history re-committed the whole site every
+        # run (107 copies of the built demo notebook bloated gh-pages to ~71 MB).
+        force_orphan: true
