@@ -98,10 +98,6 @@ ignore = [
   "tests/*",
 ]
 
-[tool.black]
-line-length = 88
-target-version = ['py39']
-
 [tool.ruff]
 # …any other top‑level settings you use (extend, cache-dir, line-length, exclude, etc.)…
 
