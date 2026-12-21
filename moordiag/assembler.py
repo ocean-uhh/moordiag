@@ -3,8 +3,11 @@
 Places narrow mooring diagram chunks side-by-side for efficient use of A4 page space.
 """
 
+from __future__ import annotations
+
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import yaml
@@ -13,14 +16,14 @@ from PIL import Image, ImageDraw, ImageFont
 from .tools import get_deploy_status
 
 
-def get_a4_dimensions_px(dpi=300):
+def get_a4_dimensions_px(dpi: int = 300) -> tuple[int, int]:
     """Get A4 page dimensions in pixels (8.27" x 11.69")."""
     width_inches = 8.27
     height_inches = 11.69
     return int(width_inches * dpi), int(height_inches * dpi)
 
 
-def trim_chunk_image(image):
+def trim_chunk_image(image: Image.Image) -> Image.Image:
     """Trim transparent or near-white areas from chunk images."""
     img_array = np.array(image)
 
@@ -51,7 +54,7 @@ def trim_chunk_image(image):
     return image.crop((left, top, right + 1, bottom + 1))
 
 
-def determine_chunk_alignment(chunk_name):
+def determine_chunk_alignment(chunk_name: str) -> str:
     """Determine vertical alignment for a chunk based on its name.
 
     Surface chunks (chunk1) align to top; anchor/middle chunks align to bottom.
@@ -62,8 +65,13 @@ def determine_chunk_alignment(chunk_name):
 
 
 def add_metadata_table(
-    draw, page_width, page_height, margin_px, mooring_name, yaml_data=None
-):
+    draw: ImageDraw.ImageDraw,
+    page_width: int,
+    page_height: int,
+    margin_px: int,
+    mooring_name: str,
+    yaml_data: dict[str, Any] | None = None,
+) -> None:
     """Add a metadata table at the bottom of the page."""
     try:
         table_font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 38)
@@ -194,29 +202,40 @@ def add_metadata_table(
 
 
 def assemble_chunks_to_a4(
-    chunk_paths,
-    output_pdf_path,
-    dpi=300,
-    margin_px=30,
-    gap_px=20,
-    debug=False,
-    mooring_name=None,
-    config_path=None,
-):
+    chunk_paths: list[str],
+    output_pdf_path: str,
+    dpi: int = 300,
+    margin_px: int = 30,
+    gap_px: int = 20,
+    debug: bool = False,
+    mooring_name: str | None = None,
+    config_path: str | Path | None = None,
+) -> str:
     """Assemble narrow mooring diagram chunks into side-by-side A4 PDF pages.
 
-    Args:
-        chunk_paths: List of paths to chunk images (ordered surface to anchor).
-        output_pdf_path: Path for output PDF.
-        dpi: DPI for the PDF.
-        margin_px: Margin around page content in pixels.
-        gap_px: Gap between side-by-side chunks in pixels.
-        debug: Print debug information.
-        mooring_name: Name of the mooring (derived from filename if not provided).
-        config_path: Path to the original YAML config for metadata (optional).
+    Parameters
+    ----------
+    chunk_paths : list of str
+        Chunk images, ordered surface to anchor.
+    output_pdf_path : str
+        PDF to write.
+    dpi : int, default 300
+        Resolution of the PDF.
+    margin_px : int, default 30
+        Margin around the page content, in pixels.
+    gap_px : int, default 20
+        Gap between side-by-side chunks, in pixels.
+    debug : bool, default False
+        Print debug information.
+    mooring_name : str, optional
+        Mooring name; taken from the first chunk's file name if None.
+    config_path : str or Path, optional
+        Mooring YAML for the metadata table.
 
-    Returns:
-        Path to the created PDF.
+    Returns
+    -------
+    str
+        ``output_pdf_path``.
 
     """
     if not chunk_paths:

@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Array-specific drawing and visualization functions for mooring diagram generator."""
 
-from pathlib import Path
+from __future__ import annotations
 
+from pathlib import Path
+from typing import Any
+
+from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
 from PIL import Image
 
@@ -15,7 +19,7 @@ except ImportError:
     from importlib_resources import files
 
 
-def get_element_image_path(image_filename):
+def get_element_image_path(image_filename: str) -> str:
     """Get the path to an element image file from the package resources."""
     try:
         element_files = files(__package__) / "elements"
@@ -24,15 +28,22 @@ def get_element_image_path(image_filename):
         return str(Path(__file__).resolve().parent / "elements" / image_filename)
 
 
-def parse_and_format_coordinate(coord_str, is_longitude=False):
+def parse_and_format_coordinate(
+    coord_str: str | float | None, is_longitude: bool = False
+) -> str:
     """Parse coordinate string and return in degrees/decimal minutes format.
 
-    Args:
-        coord_str: Coordinate string - either decimal degrees (float/str) or already formatted
-        is_longitude: True if this is longitude (affects formatting)
+    Parameters
+    ----------
+    coord_str : str, float or None
+        Decimal degrees (as a number or a string), or an already formatted coordinate.
+    is_longitude : bool, default False
+        Format as longitude (E/W) rather than latitude (N/S).
 
-    Returns:
-        str: Coordinate formatted as degrees and decimal minutes
+    Returns
+    -------
+    str
+        Degrees and decimal minutes; ``N/A`` for None or empty input; other non-numeric input unchanged.
 
     """
     if coord_str in [None, "N/A", ""]:
@@ -49,12 +60,15 @@ def parse_and_format_coordinate(coord_str, is_longitude=False):
         return str(coord_str)
 
 
-def draw_array_mooring_line(ax, layout):
+def draw_array_mooring_line(ax: Axes, layout: dict[str, Any]) -> None:
     """Draw mooring line for array display (from top of bottom element to bottom of top element).
 
-    Args:
-        ax: Matplotlib axis
-        layout: Layout dict with elements and center_x
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes to draw on.
+    layout : dict
+        Layout with ``elements`` (positioned elements) and ``center_x``.
 
     """
     if not layout["elements"]:
@@ -77,7 +91,9 @@ def draw_array_mooring_line(ax, layout):
     )
 
 
-def place_array_images(ax, layout, image_metadata):
+def place_array_images(
+    ax: Axes, layout: dict[str, Any], image_metadata: dict[str, Any]
+) -> None:
     """Place images for array display with appropriate scaling.
 
     Reuses core image placement logic but with array-specific scaling
@@ -120,19 +136,26 @@ def place_array_images(ax, layout, image_metadata):
 
 
 def add_array_element_labels(
-    ax,
-    layout,
-    vocab=None,  # noqa: ARG001 (vocab reserved for future use)
-    label_offset=0.3,
-    show_sample_interval=False,
-):
+    ax: Axes,
+    layout: dict[str, Any],
+    vocab: list[dict[str, str]] | None = None,  # noqa: ARG001 (vocab reserved for future use)
+    label_offset: float = 0.3,
+    show_sample_interval: bool = False,
+) -> None:
     """Add compact element labels for array display.
 
-    Args:
-        ax: Matplotlib axis
-        layout: Layout dict with positioned elements
-        vocab: Vocabulary substitutions already applied
-        label_offset: Distance to right of image center for labels
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes to draw on.
+    layout : dict
+        Layout with ``elements`` (positioned elements) and ``center_x``.
+    vocab : list of dict, optional
+        Not used: substitutions are applied to the labels beforehand.
+    label_offset : float, default 0.3
+        Distance in inches from the image centre to the label.
+    show_sample_interval : bool, default False
+        Append the sample interval in seconds to serial numbers.
 
     """
     # Group elements by their original element ID to handle repeats
@@ -204,7 +227,13 @@ def add_array_element_labels(
             )
 
 
-def add_array_depth_labels(ax, layout, label_offset=0.3, use_hab=True, waterdepth=None):
+def add_array_depth_labels(
+    ax: Axes,
+    layout: dict[str, Any],
+    label_offset: float = 0.3,
+    use_hab: bool = True,
+    waterdepth: float | str | None = None,
+) -> None:
     """Add depth/HAB labels for array display (left side).
 
     More compact than individual mooring diagrams
@@ -221,7 +250,7 @@ def add_array_depth_labels(ax, layout, label_offset=0.3, use_hab=True, waterdept
     # Add depth labels for each group
     for group_items in element_groups.values():
 
-        def _hab_or_depth(element):
+        def _hab_or_depth(element: dict[str, Any]) -> int:
             hab = element.get("hab")
             if not use_hab:
                 # Prefer explicit depth field; otherwise compute from waterdepth - hab
@@ -258,23 +287,27 @@ def add_array_depth_labels(ax, layout, label_offset=0.3, use_hab=True, waterdept
         )
 
 
-def count_instruments_by_type(elements):
+def count_instruments_by_type(elements: list[dict[str, Any]]) -> dict[str, int]:
     """Count instruments by type from element labels and instrument fields.
 
-    Args:
-        elements: List of mooring elements with 'label' and 'instrument' fields
+    Parameters
+    ----------
+    elements : list of dict
+        Mooring elements with ``label`` and ``instrument`` fields.
 
-    Returns:
-        Dict with instrument counts keyed by type: MC, Aqd, TR, ADCP
+    Returns
+    -------
+    dict of str to int
+        Instrument counts keyed by type: ``MC``, ``Aqd``, ``TR``, ``ADCP``.
 
-    Note:
-        ADCP detection checks the ``instrument`` field first (most robust), then
-        falls back to substring matching on ``label``.  MC, Aqd, and TR are
-        detected by label matching only, so counts depend on vocabulary
-        substitutions having been applied and on the user-defined label values.
-        If label-based counts are unreliable for your cruise, consider setting
-        ``instrument: ADCP`` (or similar) explicitly in the YAML so detection
-        does not depend on the label string.
+    Notes
+    -----
+    ADCP detection checks the ``instrument`` field first, then falls back to
+    substring matching on ``label``.  MC, Aqd, and TR are detected by label
+    matching only, so counts depend on vocabulary substitutions having been
+    applied and on the user-defined label values.  If label-based counts are
+    unreliable for your cruise, set ``instrument: ADCP`` (or similar) explicitly
+    in the YAML so detection does not depend on the label string.
 
     """
     counts = {"MC": 0, "Aqd": 0, "TR": 0, "ADCP": 0}
@@ -297,16 +330,30 @@ def count_instruments_by_type(elements):
     return counts
 
 
-def add_array_metadata_table(ax, config, elements, x_center, y_bottom, table_width=1.8):
+def add_array_metadata_table(
+    ax: Axes,
+    config: dict[str, Any],
+    elements: list[dict[str, Any]],
+    x_center: float,
+    y_bottom: float,
+    table_width: float = 1.8,
+) -> None:
     """Add compact metadata table below each mooring with instrument summary.
 
-    Args:
-        ax: Matplotlib axis
-        config: Mooring configuration dict
-        elements: List of mooring elements for instrument counting
-        x_center: X position for center of table
-        y_bottom: Y position for bottom of table
-        table_width: Width of metadata table
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes to draw on.
+    config : dict
+        Mooring configuration (name, water depth, position).
+    elements : list of dict
+        Mooring elements, for the instrument counts.
+    x_center : float
+        X position of the table centre, in inches.
+    y_bottom : float
+        Y position of the table bottom, in inches.
+    table_width : float, default 1.8
+        Table width in inches.
 
     """
     # Extract key metadata
@@ -456,19 +503,36 @@ def add_array_metadata_table(ax, config, elements, x_center, y_bottom, table_wid
     )
 
 
-def draw_array_mooring(ax, mooring_data, x_center, image_metadata, config, y_bottom=0):
+def draw_array_mooring(
+    ax: Axes,
+    mooring_data: dict[str, Any],
+    x_center: float,
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+    y_bottom: float = 0,
+) -> dict[str, Any]:
     """Draw complete mooring for array display.
 
-    Args:
-        ax: Matplotlib axis
-        mooring_data: Processed mooring data from prepare_mooring_for_array()
-        x_center: X position for center of this mooring
-        image_metadata: Image dimension data
-        config: Configuration parameters
-        y_bottom: Y coordinate for bottom alignment of all moorings
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes to draw on.
+    mooring_data : dict
+        One mooring as prepared by :func:`moordiag.array.generate_array_diagram`:
+        ``elements``, ``config``, ``vocab``, ``plot_config`` and others.
+    x_center : float
+        X position of this mooring's centre, in inches.
+    image_metadata : dict
+        Image sizes from ``images.yaml``, keyed by file name.
+    config : dict
+        Array layout configuration (``ARRAY_*`` spacing and scale keys).
+    y_bottom : float, default 0
+        Y position the bottom of each mooring is aligned to, in inches.
 
-    Returns:
-        Dict with layout information and dimensions
+    Returns
+    -------
+    dict
+        Layout with ``elements`` (positioned elements) and ``center_x``.
 
     """
     elements = mooring_data["elements"]

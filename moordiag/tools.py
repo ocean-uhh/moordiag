@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Calculation and data processing tools for mooring diagram generator."""
 
+from __future__ import annotations
+
 import logging
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
 KNOWN_STATUSES = {"deployed", "planned", "recovered"}
 
 
-def get_deploy_status(config):
+def get_deploy_status(config: object) -> str:
     """Return a display string for mooring deployment status.
 
     Uses the 'status' field if present (any string is accepted; unknown values
@@ -26,7 +29,7 @@ def get_deploy_status(config):
     return "as planned"
 
 
-def validate_mooring_config(config):
+def validate_mooring_config(config: object) -> None:
     """Validate a mooring config dict. Raises ValueError for fatal errors, logs warnings for minor ones."""
     if not isinstance(config, dict):
         raise ValueError(
@@ -103,7 +106,7 @@ def validate_mooring_config(config):
                 )
 
 
-def validate_array_config(config):
+def validate_array_config(config: object) -> None:
     """Validate an array config dict. Logs warnings for missing or malformed entries."""
     if not isinstance(config, dict):
         logger.warning("Array config is not a mapping/dict: %r", type(config).__name__)
@@ -139,7 +142,9 @@ def validate_array_config(config):
             )
 
 
-def calculate_missing_depth_or_hab(element, waterdepth):
+def calculate_missing_depth_or_hab(
+    element: dict[str, Any], waterdepth: float
+) -> dict[str, Any]:
     """Calculate missing depth or HAB values based on waterdepth, or recalculate depth from HAB."""
     if "hab" in element:
         # Always recalculate depth from HAB to ensure consistency with waterdepth
@@ -150,7 +155,7 @@ def calculate_missing_depth_or_hab(element, waterdepth):
     return element
 
 
-def get_element_position_value(element, use_hab=False):
+def get_element_position_value(element: dict[str, Any], use_hab: bool = False) -> float:
     """Get the position value for sorting - either depth or HAB."""
     if use_hab and "hab" in element:
         return element["hab"]
@@ -160,7 +165,9 @@ def get_element_position_value(element, use_hab=False):
     return element.get("hab", element.get("depth", 0))
 
 
-def sort_elements_by_depth(elements, use_hab=False):
+def sort_elements_by_depth(
+    elements: list[dict[str, Any]], use_hab: bool = False
+) -> list[dict[str, Any]]:
     """Sort elements by depth (deep to shallow for top-to-bottom display) - simplified for regular diagrams."""
     if (
         use_hab
@@ -184,7 +191,9 @@ def sort_elements_by_depth(elements, use_hab=False):
     )
 
 
-def calculate_element_spacing(element, prev_element, config):
+def calculate_element_spacing(
+    element: dict[str, Any], prev_element: dict[str, Any], config: dict[str, Any]
+) -> float:
     """Calculate spacing between two elements based on depth and repeat groups."""
     # Use hardware-specific spacing if in hardware mode
     if config.get("HARDWARE_MODE"):
@@ -217,7 +226,12 @@ def calculate_element_spacing(element, prev_element, config):
     return spacing_px
 
 
-def calculate_move_distance(current_element, prev_element, image_metadata, config):
+def calculate_move_distance(
+    current_element: dict[str, Any],
+    prev_element: dict[str, Any],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+) -> float:
     """Calculate exact move distance between two elements using original spacing logic."""
     scale_factor = config["SCALE_FACTOR"]
     image_dpi = config["IMAGE_DPI"]
@@ -244,7 +258,12 @@ def calculate_move_distance(current_element, prev_element, image_metadata, confi
     return spacing_inches + current_height_inches / 2
 
 
-def calculate_layout_positions(elements, image_metadata, config, direction="bottom_up"):  # noqa: ARG001 (direction reserved for future layout modes)
+def calculate_layout_positions(
+    elements: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+    direction: str = "bottom_up",  # noqa: ARG001  # reserved for future layout modes
+) -> list[dict[str, Any]]:
     """Calculate exact layout positions for elements using bottom_up logic (like original)."""
     if not elements:
         return []
@@ -292,7 +311,11 @@ def calculate_layout_positions(elements, image_metadata, config, direction="bott
     return positions
 
 
-def calculate_plotted_height(elements, image_metadata, config):
+def calculate_plotted_height(
+    elements: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+) -> float:
     """Calculate height span from layout positions using bottom_up (standard)."""
     # Check if elements are already expanded (have original_element_id)
     # If so, don't expand again to avoid double-expansion
@@ -364,7 +387,9 @@ def calculate_plotted_height(elements, image_metadata, config):
     return max_y - min_y
 
 
-def group_elements_for_splitting(elements):
+def group_elements_for_splitting(
+    elements: list[dict[str, Any]],
+) -> list[list[dict[str, Any]]]:
     """Group elements by their original element ID to keep repeat groups together."""
     element_groups = []
     current_group = []
@@ -388,8 +413,11 @@ def group_elements_for_splitting(elements):
 
 
 def find_column_breaks_with_positions(
-    elements, image_metadata, config, column_height_limit
-):
+    elements: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+    column_height_limit: float,
+) -> list[list[dict[str, Any]]]:
     """Find where to break elements into columns and return with calculated positions."""
     if not elements:
         return []
@@ -432,7 +460,11 @@ def find_column_breaks_with_positions(
     return breaks
 
 
-def split_elements_into_pages(layout_elements, image_metadata, config):
+def split_elements_into_pages(
+    layout_elements: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+) -> list[dict[str, Any]]:
     """Split elements into multiple pages based on actual height calculations."""
     use_hab = config.get("USE_HAB", False)
 
@@ -440,7 +472,7 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
     # Create a list with index mapping to maintain layout structure
     indexed_elements = [(i, x["element"]) for i, x in enumerate(layout_elements)]
 
-    def sort_key_with_index(item):
+    def sort_key_with_index(item: tuple[int, dict[str, Any]]) -> tuple[float, int]:
         index, element = item
         pos_value = get_element_position_value(element, use_hab)
         position = int(element.get("position", 0))
@@ -577,8 +609,12 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
 
 
 def calculate_subplot_layout(
-    positioned_elements, image_metadata, direction, center_x, config=None
-):
+    positioned_elements: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    direction: str,
+    center_x: float,
+    config: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Use pre-calculated positions and adjust for left/right column placement."""
     if not positioned_elements:
         return {"elements": [], "center_x": center_x}
@@ -657,7 +693,7 @@ def calculate_subplot_layout(
 # === Hardware-specific functions ===
 
 
-def expand_repeats_hardware(elements):
+def expand_repeats_hardware(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Expand hardware elements that have 'repeat' field into multiple elements."""
     expanded = []
     for orig_index, element in enumerate(elements):
@@ -674,7 +710,7 @@ def expand_repeats_hardware(elements):
     return expanded
 
 
-def sort_elements_by_position(elements):
+def sort_elements_by_position(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Sort hardware elements by position number (inline first, then clamp)."""
     return sorted(
         elements,
@@ -686,7 +722,9 @@ def sort_elements_by_position(elements):
     )
 
 
-def calculate_hardware_spacing(element, prev_element, config):
+def calculate_hardware_spacing(
+    element: dict[str, Any], prev_element: dict[str, Any], config: dict[str, Any]
+) -> float:
     """Calculate spacing between hardware elements - zero spacing except for glass spheres."""
     repeat_spacing_px = config["REPEAT_SPACING_PX"]
 
@@ -706,7 +744,11 @@ def calculate_hardware_spacing(element, prev_element, config):
     return 0  # Zero spacing for all other hardware elements
 
 
-def calculate_instrument_stack_height(instruments, image_metadata, config):
+def calculate_instrument_stack_height(
+    instruments: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+) -> float:
     """Calculate total height needed for a stack of instruments using mooring spacing logic."""
     if not instruments:
         return 0.0
@@ -745,7 +787,9 @@ def calculate_instrument_stack_height(instruments, image_metadata, config):
     return total_height
 
 
-def get_hardware_plot_height(element, image_metadata, config):
+def get_hardware_plot_height(
+    element: dict[str, Any], image_metadata: dict[str, Any], config: dict[str, Any]
+) -> float:
     """Get plotting height for hardware element - use fixed height for ropes + instruments."""
     scale_factor = config["SCALE_FACTOR"]
     image_dpi = config["IMAGE_DPI"]
@@ -791,8 +835,11 @@ def get_hardware_plot_height(element, image_metadata, config):
 
 
 def calculate_hardware_move_distance(
-    current_element, prev_element, image_metadata, config
-):
+    current_element: dict[str, Any],
+    prev_element: dict[str, Any],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+) -> float:
     """Calculate move distance for hardware elements with fixed rope/chain heights."""
     # Current and previous element heights using hardware-specific logic
     current_height_inches = get_hardware_plot_height(
@@ -808,7 +855,11 @@ def calculate_hardware_move_distance(
     return spacing_inches + prev_height_inches / 2 + current_height_inches / 2
 
 
-def calculate_layout_positions_hardware(elements, image_metadata, config):
+def calculate_layout_positions_hardware(
+    elements: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+) -> list[dict[str, Any]]:
     """Calculate layout positions for hardware elements."""
     if not elements:
         return []

@@ -5,8 +5,11 @@ by image size — rope lengths do not affect spacing. A backbone line
 connects everything.
 """
 
+from __future__ import annotations
+
 import os
 from pathlib import Path
+from typing import Any
 
 from .hardware import (
     CONFIG,
@@ -18,7 +21,7 @@ from .readers import load_image_metadata, load_mooring_config
 from .tools import calculate_layout_positions
 
 
-def _expand_combined(combined):
+def _expand_combined(combined: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Expand repeat elements and assign unique original_element_id to all."""
     expanded = []
     for orig_index, elem in enumerate(combined):
@@ -51,27 +54,37 @@ SINGLE_CONFIG = {
 
 
 def generate_single_diagram(
-    config_path,
-    output_path=None,
-    dpi=300,
-    use_depth=False,
-    use_hab=False,
-    show_sample_interval=False,
-):
+    config_path: str | Path,
+    output_path: str | None = None,
+    dpi: int = 300,
+    use_depth: bool = False,
+    use_hab: bool = False,
+    show_sample_interval: bool = False,
+) -> str | None:
     """Generate streamlined mooring diagram from a hardware YAML config.
 
     Instruments, floats, release, recovery line, and anchor stacked by image
     size (compact layout). Rope lengths do not affect spacing.
 
-    Args:
-        config_path: Path to hardware YAML config (inline/clamp format).
-        output_path: Optional path hint; its directory is used as output dir.
-        dpi: Output resolution.
-        use_depth: Show depth labels instead of HAB.
-        use_hab: Show HAB labels.
+    Parameters
+    ----------
+    config_path : str or Path
+        Hardware YAML config (inline/clamp format).
+    output_path : str, optional
+        Path hint; its folder is the output folder (``diagrams`` if None or no folder).
+    dpi : int, default 300
+        Output resolution.
+    use_depth : bool, default False
+        Show depth labels instead of HAB.
+    use_hab : bool, default False
+        Show HAB labels.
+    show_sample_interval : bool, default False
+        Append the sample interval in seconds to serial numbers.
 
-    Returns:
-        Path to the generated PNG file.
+    Returns
+    -------
+    str or None
+        Path to the PNG written; None if no elements are left to draw.
 
     """
     config = load_mooring_config(config_path)

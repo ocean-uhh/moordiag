@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Page generation and layout functions for mooring diagram generator."""
 
+from __future__ import annotations
+
 import os
 from datetime import datetime
+from typing import Any
 
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
 
 from .drawing import (
     add_continuation_indicator,
@@ -18,17 +22,17 @@ from .tools import calculate_subplot_layout, get_deploy_status
 
 
 def generate_single_page(
-    page_data,
-    config,
-    image_metadata,
-    page_num,
-    total_pages,
-    output_dir,
-    dpi=300,
-    temp_file=False,
-    skip_metadata=False,
-    debug_mode=False,
-):
+    page_data: dict[str, Any],
+    config: dict[str, Any],
+    image_metadata: dict[str, Any],
+    page_num: int,
+    total_pages: int,
+    output_dir: str,
+    dpi: int = 300,
+    temp_file: bool = False,
+    skip_metadata: bool = False,
+    debug_mode: bool = False,
+) -> str:
     """Generate a single page of the mooring diagram."""
     mooring_name = config.get("name", "mooring")
     use_hab = config.get("USE_HAB", False)
@@ -271,7 +275,7 @@ def generate_single_page(
     return output_path
 
 
-def add_mooring_backbone_line(ax, layout):
+def add_mooring_backbone_line(ax: Axes, layout: dict[str, Any]) -> None:
     """Add a thin black vertical line representing the mooring backbone from anchor to top."""
     if not layout or "elements" not in layout or not layout["elements"]:
         return
@@ -304,7 +308,7 @@ def add_mooring_backbone_line(ax, layout):
     )
 
 
-def add_timestamp(ax):
+def add_timestamp(ax: Axes) -> None:
     """Add a small timestamp in the lower right corner."""
     # Get current timestamp
     now = datetime.now()
