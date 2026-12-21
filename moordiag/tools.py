@@ -154,11 +154,10 @@ def get_element_position_value(element, use_hab=False):
     """Get the position value for sorting - either depth or HAB."""
     if use_hab and "hab" in element:
         return element["hab"]
-    elif "depth" in element:
+    if "depth" in element:
         return element["depth"]
-    else:
-        # Fallback: if HAB requested but not available, use depth; if depth requested but not available, use HAB
-        return element.get("hab", element.get("depth", 0))
+    # Fallback: if HAB requested but not available, use depth; if depth requested but not available, use HAB
+    return element.get("hab", element.get("depth", 0))
 
 
 def sort_elements_by_depth(elements, use_hab=False):
@@ -176,14 +175,13 @@ def sort_elements_by_depth(elements, use_hab=False):
                 -int(x.get("position", 0)),
             ),
         )
-    else:
-        # For regular mooring diagrams: simple depth-based sorting (like working version)
-        # Sort by depth first, then by position for elements at same depth
-        return sorted(
-            elements,
-            key=lambda x: (x["depth"], int(x.get("position", 0))),
-            reverse=True,
-        )
+    # For regular mooring diagrams: simple depth-based sorting (like working version)
+    # Sort by depth first, then by position for elements at same depth
+    return sorted(
+        elements,
+        key=lambda x: (x["depth"], int(x.get("position", 0))),
+        reverse=True,
+    )
 
 
 def calculate_element_spacing(element, prev_element, config):
@@ -214,10 +212,9 @@ def calculate_element_spacing(element, prev_element, config):
 
     if same_repeat_group:
         return repeat_spacing_px
-    elif depth_diff <= close_threshold_m:
+    if depth_diff <= close_threshold_m:
         return close_spacing_px
-    else:
-        return spacing_px
+    return spacing_px
 
 
 def calculate_move_distance(current_element, prev_element, image_metadata, config):
@@ -244,9 +241,7 @@ def calculate_move_distance(current_element, prev_element, image_metadata, confi
     spacing_inches = (spacing_px * scale_factor) / image_dpi
 
     # Simplified: move distance is just the spacing between elements
-    move_distance = spacing_inches + current_height_inches / 2
-
-    return move_distance
+    return spacing_inches + current_height_inches / 2
 
 
 def calculate_layout_positions(elements, image_metadata, config, direction="bottom_up"):  # noqa: ARG001 (direction reserved for future layout modes)
@@ -454,10 +449,9 @@ def split_elements_into_pages(layout_elements, image_metadata, config):
             # For HAB: sort from low to high HAB (bottom to top)
             # For same HAB, lower position numbers should appear higher on diagram
             return (pos_value, -position)
-        else:
-            # For depth: sort by depth (deep to shallow for top-to-bottom display)
-            # For same depth, lower position numbers should appear higher on diagram
-            return (pos_value, position)
+        # For depth: sort by depth (deep to shallow for top-to-bottom display)
+        # For same depth, lower position numbers should appear higher on diagram
+        return (pos_value, position)
 
     if use_hab:
         sorted_indexed = sorted(indexed_elements, key=sort_key_with_index)
@@ -707,10 +701,9 @@ def calculate_hardware_spacing(element, prev_element, config):
 
     if same_repeat_group and current_hardware_type == "float":  # Glass spheres
         return repeat_spacing_px
-    elif current_hardware_type == "float" or prev_hardware_type == "float":
+    if current_hardware_type == "float" or prev_hardware_type == "float":
         return 10  # Small spacing around glass spheres
-    else:
-        return 0  # Zero spacing for all other hardware elements
+    return 0  # Zero spacing for all other hardware elements
 
 
 def calculate_instrument_stack_height(instruments, image_metadata, config):
@@ -783,14 +776,10 @@ def get_hardware_plot_height(element, image_metadata, config):
             # Add extra padding above and below instruments for visual spacing (symmetrical)
             top_padding = 0.4  # 0.4 inches of extra space above instruments
             bottom_padding = 0.4  # 0.4 inches of extra space below instruments
-            total_height = (
-                base_rope_height + instrument_height + top_padding + bottom_padding
-            )
-            return total_height
-        else:
-            return base_rope_height
+            return base_rope_height + instrument_height + top_padding + bottom_padding
+        return base_rope_height
 
-    elif hardware_type == "chain":
+    if hardware_type == "chain":
         return 0.4  # Fixed 0.4 inch plotting height for chains
 
     # For other hardware, use image dimensions
@@ -798,8 +787,7 @@ def get_hardware_plot_height(element, image_metadata, config):
     if img_file and img_file in image_metadata:
         height_px = image_metadata[img_file]["height"]
         return (height_px * scale_factor) / image_dpi
-    else:
-        return 0.1  # Default small height
+    return 0.1  # Default small height
 
 
 def calculate_hardware_move_distance(
@@ -817,9 +805,7 @@ def calculate_hardware_move_distance(
     spacing_inches = (spacing_px * config["SCALE_FACTOR"]) / config["IMAGE_DPI"]
 
     # Move distance is spacing plus half heights
-    move_distance = spacing_inches + prev_height_inches / 2 + current_height_inches / 2
-
-    return move_distance
+    return spacing_inches + prev_height_inches / 2 + current_height_inches / 2
 
 
 def calculate_layout_positions_hardware(elements, image_metadata, config):

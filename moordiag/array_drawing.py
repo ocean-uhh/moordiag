@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Array-specific drawing and visualization functions for mooring diagram generator."""
 
-import os
-from PIL import Image
+from pathlib import Path
+
 from matplotlib.patches import Rectangle
+from PIL import Image
+
 from .coordinates import CoordConverter
 from .tools import calculate_layout_positions
 
@@ -19,8 +21,7 @@ def get_element_image_path(image_filename):
         element_files = files(__package__) / "elements"
         return str(element_files / image_filename)
     except Exception:  # noqa: BLE001 — importlib.resources raises different errors across Python versions
-        package_dir = os.path.dirname(os.path.abspath(__file__))
-        return os.path.join(package_dir, "elements", image_filename)
+        return str(Path(__file__).resolve().parent / "elements" / image_filename)
 
 
 def parse_and_format_coordinate(coord_str, is_longitude=False):
@@ -42,8 +43,7 @@ def parse_and_format_coordinate(coord_str, is_longitude=False):
         decimal_degrees = float(coord_str)
         if is_longitude:
             return CoordConverter.format_longitude_decmin(decimal_degrees)
-        else:
-            return CoordConverter.format_latitude_decmin(decimal_degrees)
+        return CoordConverter.format_latitude_decmin(decimal_degrees)
     except (ValueError, TypeError):
         # Already formatted or invalid - return as is
         return str(coord_str)
@@ -86,7 +86,7 @@ def place_array_images(ax, layout, image_metadata):
         element = item["element"]
         img_path = get_element_image_path(element["image"])
 
-        if os.path.exists(img_path):
+        if Path(img_path).exists():
             # Load and display image
             img = Image.open(img_path)
 
@@ -291,7 +291,7 @@ def count_instruments_by_type(elements):
             counts["MC"] += 1
         elif "Aqd" in label:
             counts["Aqd"] += 1
-        elif "TR" in label or label.startswith("TR") or label.startswith("soloT"):
+        elif "TR" in label or label.startswith(("TR", "soloT")):
             counts["TR"] += 1
 
     return counts

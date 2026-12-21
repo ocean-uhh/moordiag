@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Page generation and layout functions for mooring diagram generator."""
 
-import matplotlib.pyplot as plt
 import os
 from datetime import datetime
+
+import matplotlib.pyplot as plt
+
 from .drawing import (
-    draw_mooring_line,
-    place_images,
+    add_continuation_indicator,
     add_depth_labels,
     add_element_labels,
-    add_continuation_indicator,
     add_metadata_box,
+    draw_mooring_line,
+    place_images,
 )
 from .tools import calculate_subplot_layout, get_deploy_status
 

@@ -12,7 +12,6 @@ from moordiag.tools import (
     validate_mooring_config,
 )
 
-
 # ---------------------------------------------------------------------------
 # calculate_missing_depth_or_hab (pre-existing)
 # ---------------------------------------------------------------------------

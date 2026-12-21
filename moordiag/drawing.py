@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Drawing and visualization functions for mooring diagram generator."""
 
-import os
-from PIL import Image
+from pathlib import Path
+
 from matplotlib.patches import Rectangle
+from PIL import Image
 
 try:
     from importlib.resources import files
@@ -19,8 +20,7 @@ def get_element_image_path(image_filename):
         element_files = files(__package__) / "elements"
         return str(element_files / image_filename)
     except Exception:  # noqa: BLE001 — importlib.resources raises different errors across Python versions
-        package_dir = os.path.dirname(os.path.abspath(__file__))
-        return os.path.join(package_dir, "elements", image_filename)
+        return str(Path(__file__).resolve().parent / "elements" / image_filename)
 
 
 def draw_mooring_line(
@@ -198,11 +198,8 @@ def add_element_labels(ax, layout, show_sample_interval=False):
 
             label_x = group_items[0]["x"] + 0.5  # 0.5 inches to the right
 
-            # For rope elements, position label near top of rope but slightly lower
-            if hardware_type == "rope":
-                label_y = max_y - 0.2  # Near top but 0.2" lower
-            else:
-                label_y = middle_y  # Middle for other elements
+            # Rope labels sit 0.2" below the top of the rope; others at the middle.
+            label_y = max_y - 0.2 if hardware_type == "rope" else middle_y
 
         if not (label_text or "").strip():
             continue
@@ -405,7 +402,7 @@ def place_images(ax, layout, image_metadata, config=None):
         if img_file:
             img_path = get_element_image_path(img_file)
 
-            if os.path.exists(img_path):
+            if Path(img_path).exists():
                 # Load and display image
                 img = Image.open(img_path)
 
@@ -496,7 +493,7 @@ def draw_instruments_on_rope(
             break
 
     if not associated_instruments:
-        return
+        return None
 
     # Sort instruments by HAB to ensure proper ordering
     associated_instruments.sort(key=lambda x: x.get("hab", 0))
@@ -574,7 +571,7 @@ def draw_instruments_on_rope(
         if img_file and img_file in image_metadata:
             img_path = get_element_image_path(img_file)
 
-            if os.path.exists(img_path):
+            if Path(img_path).exists():
                 img = Image.open(img_path)
 
                 # Calculate image dimensions
@@ -678,8 +675,7 @@ def draw_instruments_on_rope(
             pos["y_pos"] for pos in instrument_positions
         )  # Get highest y position
         return max_y + 0.15  # Add small spacing after the top instrument
-    else:
-        return None
+    return None
 
 
 def add_rope_distance_markers(

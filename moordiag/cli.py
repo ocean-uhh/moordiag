@@ -8,7 +8,6 @@ Usage:
 """
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -39,17 +38,17 @@ def _mooring_name_from_stem(stem):
 
 def cmd_hardware(args):
     """Run the full hardware diagram pipeline: generate → slice → assemble."""
+    from .assembler import assemble_chunks_to_a4
     from .hardware import generate_hardware_diagram
     from .slicer import slice_diagram
-    from .assembler import assemble_chunks_to_a4
 
     output_dir = args.output_dir
-    os.makedirs(output_dir, exist_ok=True)
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     # Step 1: Generate tall PNG (unlimited height)
     png_path = generate_hardware_diagram(
         args.config,
-        output_path=os.path.join(output_dir, "temp.png"),
+        output_path=str(Path(output_dir) / "temp.png"),
         dpi=args.dpi,
         use_depth=not args.use_hab,  # depth labels not yet fully implemented
         use_hab=args.use_hab,
@@ -60,7 +59,7 @@ def cmd_hardware(args):
         return 1
 
     # Step 2: Slice into A4-height chunks
-    chunk_dir = os.path.join(output_dir, "chunks")
+    chunk_dir = str(Path(output_dir) / "chunks")
     chunk_paths = slice_diagram(
         png_path,
         chunk_dir,
@@ -75,7 +74,7 @@ def cmd_hardware(args):
 
     # Step 3: Assemble chunks into A4 PDF
     mooring_name = _mooring_name_from_stem(Path(args.config).stem)
-    output_pdf = os.path.join(output_dir, f"{mooring_name}_hardware.pdf")
+    output_pdf = str(Path(output_dir) / f"{mooring_name}_hardware.pdf")
 
     assemble_chunks_to_a4(
         chunk_paths,
@@ -91,16 +90,16 @@ def cmd_hardware(args):
 
 def cmd_single(args):
     """Run the streamlined diagram pipeline: generate (no shackles) → slice → assemble."""
+    from .assembler import assemble_chunks_to_a4
     from .single import generate_single_diagram
     from .slicer import slice_diagram
-    from .assembler import assemble_chunks_to_a4
 
     output_dir = args.output_dir
-    os.makedirs(output_dir, exist_ok=True)
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     png_path = generate_single_diagram(
         args.config,
-        output_path=os.path.join(output_dir, "temp.png"),
+        output_path=str(Path(output_dir) / "temp.png"),
         dpi=args.dpi,
         use_depth=False,
         use_hab=args.use_hab,
@@ -111,7 +110,7 @@ def cmd_single(args):
         print("Error: single diagram generation failed")
         return 1
 
-    chunk_dir = os.path.join(output_dir, "chunks")
+    chunk_dir = str(Path(output_dir) / "chunks")
     chunk_paths = slice_diagram(
         png_path,
         chunk_dir,
@@ -125,7 +124,7 @@ def cmd_single(args):
         return 1
 
     mooring_name = _mooring_name_from_stem(Path(args.config).stem)
-    output_pdf = os.path.join(output_dir, f"{mooring_name}_single.pdf")
+    output_pdf = str(Path(output_dir) / f"{mooring_name}_single.pdf")
 
     assemble_chunks_to_a4(
         chunk_paths,
@@ -147,12 +146,12 @@ def cmd_enrich(args):
     Clamp instruments already carry explicit hab: values and pass through unchanged.
     The enriched file is what all diagram generators use for vertical positioning.
     """
-    from .hardware import process_hardware_config, create_enriched_yaml
+    from .hardware import create_enriched_yaml, process_hardware_config
     from .readers import load_mooring_config
 
     output_dir = args.output_dir
     if output_dir:
-        os.makedirs(output_dir, exist_ok=True)
+        Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     had_errors = False
     for config_path in args.configs:
@@ -176,7 +175,7 @@ def cmd_array(args):
     from .array import generate_array_diagram
 
     output_dir = args.output_dir
-    os.makedirs(output_dir, exist_ok=True)
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     generate_array_diagram(
         args.config,
