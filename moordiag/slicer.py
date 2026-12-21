@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 
-def find_text_regions(
+def find_text_regions(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
     image_path: str | Path, debug: bool = False
 ) -> list[tuple[int, int]]:
     """Find text regions in the image using simple PIL-based approach.
@@ -71,7 +71,7 @@ def find_text_regions(
     return merged_regions
 
 
-def find_safe_slice_points(
+def find_safe_slice_points(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
     image_height: int,
     text_regions: list[tuple[int, int]],
     target_page_height_px: int,

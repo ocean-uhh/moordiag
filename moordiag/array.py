@@ -16,9 +16,7 @@ from .array_tools import (
 )
 from .hardware import CONFIG, create_enriched_yaml, process_hardware_config
 from .readers import load_image_metadata, load_mooring_config
-
-# Inline types shown in the array (same as single)
-ARRAY_KEEP_INLINE = {"recovery_line", "float", "release", "anchor_weight"}
+from .tools import diagram_elements, expand_repeats
 
 ARRAY_CONFIG = {
     **CONFIG,
@@ -43,23 +41,6 @@ DEFAULT_FILTER_CONFIG = {
 }
 
 
-def _expand_combined(combined: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Expand repeat elements and assign unique original_element_id."""
-    expanded = []
-    for orig_index, elem in enumerate(combined):
-        repeat_count = elem.get("repeat", 1)
-        hab_base = elem.get("hab", 0)
-        for i in range(repeat_count):
-            copy = elem.copy()
-            copy["original_element_id"] = orig_index
-            if repeat_count > 1:
-                copy["is_repeat"] = True
-                copy["repeat_index"] = i
-                copy["hab"] = hab_base + i * 0.01
-            expanded.append(copy)
-    return expanded
-
-
 def _load_enriched_config(
     config_path: str | Path, force_enrich: bool = False
 ) -> dict[str, Any]:
@@ -78,23 +59,10 @@ def _load_enriched_config(
     return load_mooring_config(enriched_yaml_path)
 
 
-def _build_element_list(enriched_config: dict[str, Any]) -> list[dict[str, Any]]:
-    """Build flat element list from inline/clamp sections."""
-    combined = []
-    for elem in enriched_config.get("inline", []):
-        if elem.get("hardware_type", "") not in ARRAY_KEEP_INLINE:
-            continue
-        hab_mid = (elem.get("hab_bottom", 0) + elem.get("hab_top", 0)) / 2
-        combined.append({**elem, "hab": hab_mid})
-    for elem in enriched_config.get("clamp", []):
-        combined.append(elem)
-    return combined
-
-
 def generate_array_diagram(
     array_config_path: str | Path,
     output_dir: str | Path | None = None,
-    dpi: int = 300,  # noqa: ARG001 — reserved for future per-mooring resolution control
+    dpi: int = 300,
     use_hab: bool = True,
     filter_config: dict[str, Any] | None = None,
     force_enrich: bool = False,
@@ -109,7 +77,7 @@ def generate_array_diagram(
     output_dir : str or Path, optional
         Output directory; ``diagrams`` if None.
     dpi : int, default 300
-        Not used; reserved for per-mooring resolution control.
+        Resolution of the images in the PDF.
     use_hab : bool, default True
         Label elements by height above bottom; depth if False.
     filter_config : dict, optional
@@ -151,8 +119,8 @@ def generate_array_diagram(
         # Use name from source YAML (not stale enriched copy)
         source_config = load_mooring_config(str(config_file))
         enriched["name"] = source_config.get("name", entry["mooring"])
-        elements = _build_element_list(enriched)
-        elements = _expand_combined(elements)
+        elements = diagram_elements(enriched)
+        elements = expand_repeats(elements)
         elements = filter_elements(elements, effective_filter)
 
         vocab = get_effective_vocabulary(
@@ -163,15 +131,7 @@ def generate_array_diagram(
         # Per-mooring plot_config overrides
         mooring_config = {**base_config}
         for override in entry.get("plot_config", []):
-            for key, value in override.items():
-                if key == "ARRAY_SPACING_PX":
-                    mooring_config["ARRAY_SPACING_PX"] = value
-                elif key == "ARRAY_CLOSE_SPACING_PX":
-                    mooring_config["ARRAY_CLOSE_SPACING_PX"] = value
-                elif key == "ARRAY_SCALE_FACTOR":
-                    mooring_config["ARRAY_SCALE_FACTOR"] = value
-                else:
-                    mooring_config[key] = value
+            mooring_config.update(override)
 
         processed.append(
             {
@@ -232,7 +192,7 @@ def generate_array_diagram(
     output_pdf = str(
         Path(output_dir) / f"{array_config_path.with_suffix('').stem}_array.pdf"
     )
-    plt.savefig(output_pdf, facecolor="white", edgecolor="none")
+    plt.savefig(output_pdf, dpi=dpi, facecolor="white", edgecolor="none")
     plt.close()
 
     print(f"Array diagram saved to: {output_pdf}")

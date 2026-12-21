@@ -7,9 +7,7 @@ connects everything.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
-from typing import Any
 
 from .hardware import (
     CONFIG,
@@ -18,29 +16,7 @@ from .hardware import (
 )
 from .page_generator import generate_single_page
 from .readers import load_image_metadata, load_mooring_config
-from .tools import calculate_layout_positions
-
-
-def _expand_combined(combined: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Expand repeat elements and assign unique original_element_id to all."""
-    expanded = []
-    for orig_index, elem in enumerate(combined):
-        repeat_count = elem.get("repeat", 1)
-        hab_base = elem.get("hab", 0)
-        for i in range(repeat_count):
-            copy = elem.copy()
-            copy["original_element_id"] = orig_index
-            if repeat_count > 1:
-                copy["is_repeat"] = True
-                copy["repeat_index"] = i
-                # Slight offset so depth_diff > 0, enabling repeat spacing logic
-                copy["hab"] = hab_base + i * 0.01
-            expanded.append(copy)
-    return expanded
-
-
-# Inline hardware types kept in the streamlined diagram
-SINGLE_KEEP_INLINE = {"recovery_line", "float", "release", "anchor_weight"}
+from .tools import calculate_layout_positions, diagram_elements, expand_repeats
 
 # Spacing config for compact image-size-based layout
 SINGLE_CONFIG = {
@@ -71,7 +47,7 @@ def generate_single_diagram(
     config_path : str or Path
         Hardware YAML config (inline/clamp format).
     output_path : str, optional
-        Path hint; its folder is the output folder (``diagrams`` if None or no folder).
+        Path hint; its folder is the output folder (``diagrams`` if None).
     dpi : int, default 300
         Output resolution.
     use_depth : bool, default False
@@ -101,21 +77,7 @@ def generate_single_diagram(
     )
     enriched_config = load_mooring_config(enriched_yaml_path)
 
-    enriched_inline = enriched_config.get("inline", [])
-    enriched_clamp = enriched_config.get("clamp", [])
-
-    # Build combined element list: filtered inline + all clamp instruments
-    combined = []
-    for elem in enriched_inline:
-        hw_type = elem.get("hardware_type", "")
-        if hw_type not in SINGLE_KEEP_INLINE:
-            continue
-        # Add hab midpoint so sorting works alongside clamp elements
-        hab_mid = (elem.get("hab_bottom", 0) + elem.get("hab_top", 0)) / 2
-        combined.append({**elem, "hab": hab_mid})
-
-    for elem in enriched_clamp:
-        combined.append(elem)
+    combined = diagram_elements(enriched_config)
 
     if not combined:
         print("No elements to display after filtering")
@@ -124,7 +86,7 @@ def generate_single_diagram(
     print(f"Combined {len(combined)} elements (inline filtered + clamp instruments)")
 
     # Expand repeats and assign unique IDs (fixes glass spheres + label grouping)
-    combined = _expand_combined(combined)
+    combined = expand_repeats(combined)
 
     print(f"After expanding repeats: {len(combined)} elements")
 
@@ -146,12 +108,8 @@ def generate_single_diagram(
         "center_x": center_x,
     }
 
-    if output_path is None:
-        Path("diagrams").mkdir(parents=True, exist_ok=True)
-        output_dir = "diagrams"
-    else:
-        output_dir = os.path.dirname(output_path) or "diagrams"  # noqa: PTH120  # "" (no folder given) falls back to diagrams/; Path.parent would give "."
-        Path(output_dir).mkdir(parents=True, exist_ok=True)
+    output_dir = str(Path(output_path).parent) if output_path else "diagrams"
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     current_config = {**layout_config}
     current_config.update(enriched_config)

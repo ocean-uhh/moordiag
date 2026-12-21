@@ -10,21 +10,12 @@ from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
 from PIL import Image
 
-try:
-    from importlib.resources import files
-except ImportError:
-    from importlib_resources import files
-
 from .coordinates import CoordConverter
 
 
 def get_element_image_path(image_filename: str) -> str:
-    """Get the path to an element image file from the package resources."""
-    try:
-        element_files = files(__package__) / "elements"
-        return str(element_files / image_filename)
-    except Exception:  # noqa: BLE001 — importlib.resources raises different errors across Python versions
-        return str(Path(__file__).resolve().parent / "elements" / image_filename)
+    """Path to an element image in the package's ``elements`` folder."""
+    return str(Path(__file__).resolve().parent / "elements" / image_filename)
 
 
 def draw_mooring_line(
@@ -124,7 +115,7 @@ def draw_mooring_line(
             )
 
 
-def add_element_labels(
+def add_element_labels(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
     ax: Axes, layout: dict[str, Any], show_sample_interval: bool = False
 ) -> None:
     """Add element labels to the right of each image or repeat group."""
@@ -229,7 +220,7 @@ def add_element_labels(
         )
 
 
-def add_depth_labels(
+def add_depth_labels(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
     ax: Axes,
     layout: dict[str, Any],
     use_hab: bool = False,
@@ -484,7 +475,7 @@ def place_images(
 
                 # Draw instruments on this rope if any, continuing from current position
                 final_y = draw_instruments_on_rope(
-                    ax, element, item, image_metadata, config, current_plot_y
+                    ax, element, item, image_metadata, config
                 )
                 if final_y is not None:
                     current_plot_y = final_y
@@ -493,13 +484,12 @@ def place_images(
                     )
 
 
-def draw_instruments_on_rope(
+def draw_instruments_on_rope(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
     ax: Axes,
     rope_element: dict[str, Any],
     rope_item: dict[str, Any],
     image_metadata: dict[str, Any],
     config: dict[str, Any] | None = None,
-    current_plot_y: float | None = None,  # noqa: ARG001 (current_plot_y reserved for future positioning)
 ) -> float | None:
     """Draw instruments positioned on an extended rope section."""
     # Find instruments associated with this rope
@@ -700,7 +690,7 @@ def draw_instruments_on_rope(
     return None
 
 
-def add_rope_distance_markers(
+def add_rope_distance_markers(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
     ax: Axes,
     instrument_positions: list[dict[str, float]],
     rope_start_hab: float,
@@ -909,7 +899,7 @@ def add_rope_distance_markers(
             )
 
 
-def add_metadata_box(ax: Axes, config: dict[str, Any]) -> None:
+def add_metadata_box(ax: Axes, config: dict[str, Any]) -> None:  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
     """Add metadata box across bottom of page with title section and table."""
     # Extract metadata from config
     mooring_name = config.get("name", "Unknown")

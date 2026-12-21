@@ -198,15 +198,22 @@ def get_effective_vocabulary(
     return unique_vocab
 
 
-def calculate_array_layout_positions(
+# Array spacing and scale keys and the standard keys they stand in for.
+ARRAY_LAYOUT_KEYS = {
+    "ARRAY_SPACING_PX": "SPACING_PX",
+    "ARRAY_CLOSE_SPACING_PX": "CLOSE_SPACING_PX",
+    "ARRAY_REPEAT_SPACING_PX": "REPEAT_SPACING_PX",
+    "ARRAY_SCALE_FACTOR": "SCALE_FACTOR",
+}
+
+
+def array_layout_positions(
     elements: list[dict[str, Any]],
     image_metadata: dict[str, Any],
     config: dict[str, Any],
     plot_config_overrides: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Calculate tight vertical layout positions for array display.
-
-    Uses much tighter spacing than individual mooring diagrams
+    """Lay out one mooring of an array, with the array's tighter spacing.
 
     Parameters
     ----------
@@ -215,9 +222,9 @@ def calculate_array_layout_positions(
     image_metadata : dict
         Image sizes from ``images.yaml``, keyed by file name.
     config : dict
-        Layout configuration; ``ARRAY_*`` keys replace the standard spacing keys.
+        Layout configuration; its ``ARRAY_*`` keys replace the standard spacing and scale keys.
     plot_config_overrides : list of dict, optional
-        Per-mooring overrides, applied in order.
+        Per-mooring overrides, applied in order; ``ARRAY_*`` keys are mapped as in ``config``.
 
     Returns
     -------
@@ -225,36 +232,10 @@ def calculate_array_layout_positions(
         Positioned elements with ``element``, ``y`` and ``height_inches``.
 
     """
-    if not elements:
-        return []
-
-    # Create array-specific config with tight spacing
-    array_config = config.copy()
-    array_config.update(
-        {
-            "SPACING_PX": config.get("ARRAY_SPACING_PX", 15),
-            "CLOSE_SPACING_PX": config.get("ARRAY_CLOSE_SPACING_PX", 8),
-            "REPEAT_SPACING_PX": config.get("ARRAY_REPEAT_SPACING_PX", 5),
-            "SCALE_FACTOR": config.get("ARRAY_SCALE_FACTOR", 0.003),
-            "CLOSE_THRESHOLD_M": config.get("CLOSE_THRESHOLD_M", 5),
-        }
-    )
-
-    # Apply plot_config overrides if provided
-    if plot_config_overrides:
-        for override_dict in plot_config_overrides:
-            for key, value in override_dict.items():
-                # Map array-specific parameter names to underlying parameter names
-                if key == "ARRAY_SPACING_PX":
-                    array_config["SPACING_PX"] = value
-                elif key == "ARRAY_CLOSE_SPACING_PX":
-                    array_config["CLOSE_SPACING_PX"] = value
-                elif key == "ARRAY_REPEAT_SPACING_PX":
-                    array_config["REPEAT_SPACING_PX"] = value
-                elif key == "ARRAY_SCALE_FACTOR":
-                    array_config["SCALE_FACTOR"] = value
-                else:
-                    # For other parameters, use as-is
-                    array_config[key] = value
-
-    return calculate_layout_positions(elements, image_metadata, array_config)
+    layout_config = {**config}
+    for array_key, key in ARRAY_LAYOUT_KEYS.items():
+        layout_config[key] = config[array_key]
+    for override in plot_config_overrides or []:
+        for key, value in override.items():
+            layout_config[ARRAY_LAYOUT_KEYS.get(key, key)] = value
+    return calculate_layout_positions(elements, image_metadata, layout_config)

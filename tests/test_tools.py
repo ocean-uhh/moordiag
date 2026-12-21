@@ -6,7 +6,6 @@ from moordiag.tools import (
     calculate_layout_positions,
     calculate_missing_depth_or_hab,
     get_deploy_status,
-    group_elements_for_splitting,
     sort_elements_by_depth,
     validate_array_config,
     validate_mooring_config,
@@ -186,52 +185,6 @@ def test_calculate_layout_positions_ordering():
     float_pos = next(p for p in positions if p["element"]["label"] == "Float")
     anchor_pos = next(p for p in positions if p["element"]["label"] == "Anchor")
     assert float_pos["y"] > anchor_pos["y"]
-
-
-# ---------------------------------------------------------------------------
-# group_elements_for_splitting
-# ---------------------------------------------------------------------------
-
-
-def test_group_elements_for_splitting_groups_by_original_id():
-    items = [
-        {
-            "element": {"original_element_id": 0, "label": "A"},
-            "y": 1.0,
-            "height_inches": 0.1,
-        },
-        {
-            "element": {"original_element_id": 0, "label": "A2"},
-            "y": 1.2,
-            "height_inches": 0.1,
-        },
-        {
-            "element": {"original_element_id": 1, "label": "B"},
-            "y": 2.0,
-            "height_inches": 0.1,
-        },
-    ]
-    groups = group_elements_for_splitting(items)
-    assert len(groups) == 2
-    assert len(groups[0]) == 2  # A and A2 share original_element_id=0
-    assert len(groups[1]) == 1  # B is alone
-
-
-def test_group_elements_for_splitting_single_element():
-    items = [
-        {
-            "element": {"original_element_id": 5, "label": "Solo"},
-            "y": 1.0,
-            "height_inches": 0.1,
-        }
-    ]
-    groups = group_elements_for_splitting(items)
-    assert len(groups) == 1
-    assert len(groups[0]) == 1
-
-
-def test_group_elements_for_splitting_empty():
-    assert group_elements_for_splitting([]) == []
 
 
 # ---------------------------------------------------------------------------

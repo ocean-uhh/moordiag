@@ -5,15 +5,25 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 ## [Unreleased]
 
 ### Added
-- Layout regression tests: for the hardware and single diagrams of the six example moorings, the page, column and alignment of each chunk, and the PDF page count.
-- CI: coverage gate at 57 % (measured 58 %) on one Ubuntu cell; the other cells (Ubuntu 3.10-3.13, macOS and Windows 3.12) run without coverage.
+- Layout regression tests: for the hardware and single diagrams of the six example moorings, the page, column and alignment of each chunk, and the PDF page count (#4).
+- CI: coverage gate on one Ubuntu cell, now 70 % (measured 71 %); the other cells (Ubuntu 3.10-3.13, macOS and Windows 3.12) run without coverage (#4).
 
 ### Changed
-- Ruff uses the family rule set (imports, returns, simplifications, pathlib); the diagrams are unchanged.
-- Public and internal functions carry type annotations, and docstrings use numpy sections; CI runs `ruff check` and `ruff format --check`.
+- Ruff uses the family rule set (imports, returns, simplifications, pathlib); the diagrams are unchanged (#5).
+- Public and internal functions carry type annotations, and docstrings use numpy sections; CI runs `ruff check` and `ruff format --check` (#6).
+- Ruff checks complexity (C901); ten drawing and layout functions over the limit carry a per-line exception until each is split.
+- The single and array diagrams share `tools.diagram_elements`, `tools.expand_repeats` and `tools.KEEP_INLINE` (was `ARRAY_KEEP_INLINE`, `SINGLE_KEEP_INLINE`).
+- `array_tools.calculate_array_layout_positions` is renamed `array_layout_positions` and the array diagram now uses it.
+
+### Fixed
+- `moordiag array --dpi` sets the resolution of the images in the array PDF; it was ignored, so they were drawn at 100 dpi.
+- `moordiag hardware -o .` and `moordiag single -o .` write the diagram PNG to the current folder, not to `diagrams/`.
 
 ### Removed
-- The PyPI publish workflow; moordiag is installed from GitHub (see the installation page).
+- The PyPI publish workflow; moordiag is installed from GitHub (see the installation page) (#5).
+- 15 unused functions left from the page-by-page layout that slicing replaced: rope splitting, page and column splitting, PNG crop and measure, `update_yaml_with_calc_hab`, `add_timestamp`.
+- `scripts/`: the July 2026 scripts the CLI verbs replaced; both runnable ones already failed to import.
+- Unused arguments `vocab` (`add_array_element_labels`), `current_plot_y` (`draw_instruments_on_rope`) and `direction` (`calculate_layout_positions`).
 
 ## [0.1.0] - 2026-12-21
 
