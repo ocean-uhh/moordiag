@@ -10,6 +10,7 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 
 ### Changed
 - Ruff uses the family rule set (imports, returns, simplifications, pathlib); the diagrams are unchanged.
+- Public and internal functions carry type annotations, and docstrings use numpy sections; CI runs `ruff check` and `ruff format --check`.
 
 ### Removed
 - The PyPI publish workflow; moordiag is installed from GitHub (see the installation page).

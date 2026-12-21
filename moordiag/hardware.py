@@ -4,10 +4,13 @@ Generates engineering/technical mooring diagrams focused on hardware components
 from YAML configuration files with separate inline and clamp sections.
 """
 
+from __future__ import annotations
+
 import contextlib
 import os
 from copy import deepcopy
 from pathlib import Path
+from typing import Any
 
 import yaml
 from PIL import Image
@@ -52,7 +55,9 @@ CONFIG = {
 }
 
 
-def calculate_cumulative_heights(elements):
+def calculate_cumulative_heights(
+    elements: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
     """Calculate cumulative height from anchor upwards using element lengths."""
     reversed_elements = list(reversed(elements))
     cumulative_height = 0.0
@@ -67,8 +72,12 @@ def calculate_cumulative_heights(elements):
 
 
 def create_enriched_yaml(
-    config_path, inline_elements, clamp_elements, config, output_dir=None
-):
+    config_path: str | Path,
+    inline_elements: list[dict[str, Any]],
+    clamp_elements: list[dict[str, Any]],
+    config: dict[str, Any],
+    output_dir: str | Path | None = None,
+) -> Path:
     """Create an enriched YAML file with calculated HAB ranges."""
     base_path = Path(config_path)
     base_stem = base_path.with_suffix("").stem  # e.g. dsK1_manual (drops .mooring)
@@ -117,8 +126,11 @@ def create_enriched_yaml(
 
 
 def apply_manual_column_breaks(
-    inline_elements, rope_associations, clamp_elements, config
-):
+    inline_elements: list[dict[str, Any]],
+    rope_associations: list[dict[str, Any]],
+    clamp_elements: list[dict[str, Any]],
+    config: dict[str, Any],
+) -> list[dict[str, Any]]:
     """Apply manual column breaks specified in the YAML config."""
     manual_breaks = config.get("manual_column_breaks", [])
 
@@ -185,7 +197,12 @@ def apply_manual_column_breaks(
     return inline_elements
 
 
-def split_rope_manually(rope_element, instruments, split_lengths, start_position):
+def split_rope_manually(
+    rope_element: dict[str, Any],
+    instruments: list[dict[str, Any]],
+    split_lengths: list[float],
+    start_position: int,
+) -> list[dict[str, Any]]:
     """Split a rope element into manual segments with specified lengths."""
     print(
         f"Manually splitting rope {rope_element.get('position')} into segments: {split_lengths}"
@@ -249,7 +266,11 @@ def split_rope_manually(rope_element, instruments, split_lengths, start_position
     return rope_segments
 
 
-def calculate_total_printed_height(elements, image_metadata, config):
+def calculate_total_printed_height(
+    elements: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+) -> float:
     """Calculate total printed height of all elements including instruments."""
     from .tools import get_hardware_plot_height
 
@@ -270,8 +291,12 @@ def calculate_total_printed_height(elements, image_metadata, config):
 
 
 def split_elements_for_columns(
-    elements, rope_associations, image_metadata, config, target_columns
-):
+    elements: list[dict[str, Any]],
+    rope_associations: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+    target_columns: int,
+) -> list[dict[str, Any]]:
     """Split elements intelligently to distribute across target number of columns."""
     from .tools import get_hardware_plot_height
 
@@ -321,8 +346,13 @@ def split_elements_for_columns(
 
 
 def split_rope_for_target_height(
-    rope_element, instruments, image_metadata, config, target_height, start_position
-):
+    rope_element: dict[str, Any],
+    instruments: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+    target_height: float,
+    start_position: int,
+) -> list[dict[str, Any]]:
     """Split a rope element into segments that fit within target height."""
     if not instruments:
         return [rope_element]
@@ -407,8 +437,12 @@ def split_rope_for_target_height(
 
 
 def split_oversized_rope_sections(
-    inline_elements, rope_associations, image_metadata, config, max_height=11.0
-):
+    inline_elements: list[dict[str, Any]],
+    rope_associations: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+    max_height: float = 11.0,
+) -> list[dict[str, Any]]:
     """Split rope sections that exceed maximum printable height."""
     from .tools import get_hardware_plot_height
 
@@ -462,8 +496,13 @@ def split_oversized_rope_sections(
 
 
 def split_rope_with_instruments(
-    rope_element, instruments, image_metadata, config, max_height, start_position
-):
+    rope_element: dict[str, Any],
+    instruments: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+    max_height: float,
+    start_position: int,
+) -> list[dict[str, Any]]:
     """Split a rope element into multiple segments to fit within max_height."""
     if not instruments:
         return [rope_element]
@@ -553,7 +592,11 @@ def split_rope_with_instruments(
     return rope_segments
 
 
-def associate_instruments_with_ropes(inline_elements, clamp_elements, config):
+def associate_instruments_with_ropes(
+    inline_elements: list[dict[str, Any]],
+    clamp_elements: list[dict[str, Any]],
+    config: dict[str, Any],
+) -> list[dict[str, Any]]:
     """Associate clamp instruments with rope elements based on HAB values."""
     rope_elements = []
     for element in inline_elements:
@@ -590,7 +633,7 @@ def associate_instruments_with_ropes(inline_elements, clamp_elements, config):
     return rope_elements
 
 
-def process_hardware_config(config):
+def process_hardware_config(config: dict[str, Any]) -> list[dict[str, Any]]:
     """Process hardware config file - inline elements with associated clamp instruments."""
     inline_elements = config.get("inline", [])
     clamp_elements = config.get("clamp", [])
@@ -619,7 +662,9 @@ def process_hardware_config(config):
     )
 
 
-def update_yaml_with_calc_hab(config_path, elements):
+def update_yaml_with_calc_hab(
+    config_path: str | Path, elements: list[dict[str, Any]]
+) -> None:
     """Update the original YAML file with calculated calc_hab values."""
     with Path(config_path).open() as f:
         original_lines = f.readlines()
@@ -676,7 +721,11 @@ def update_yaml_with_calc_hab(config_path, elements):
     print(f"Updated {config_path} with calc_hab values")
 
 
-def calculate_hab_based_positions(elements, image_metadata, config):
+def calculate_hab_based_positions(
+    elements: list[dict[str, Any]],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any],
+) -> list[dict[str, Any]]:
     """Calculate positions using sequential spacing, but elements are already HAB-sorted."""
     if not elements:
         return []
@@ -745,7 +794,7 @@ def calculate_hab_based_positions(elements, image_metadata, config):
     return positions
 
 
-def crop_png_whitespace(png_path, margin=20):
+def crop_png_whitespace(png_path: str | Path, margin: int = 20) -> bool:
     """Crop whitespace from PNG image, keeping a small margin."""
     try:
         img = Image.open(png_path)
@@ -787,7 +836,7 @@ def crop_png_whitespace(png_path, margin=20):
         return False
 
 
-def measure_content_bounds(png_path):
+def measure_content_bounds(png_path: str | Path) -> tuple[float, float] | None:
     """Measure the actual content bounds in inches from a generated PNG."""
     try:
         img = Image.open(png_path)
@@ -814,7 +863,9 @@ def measure_content_bounds(png_path):
         return None
 
 
-def calculate_hardware_layout(elements, image_metadata):
+def calculate_hardware_layout(
+    elements: list[dict[str, Any]], image_metadata: dict[str, Any]
+) -> dict[str, Any]:
     """Calculate layout positions for hardware elements with HAB-based positioning."""
     expanded_elements = expand_repeats_hardware(elements)
     sorted_elements = expanded_elements
@@ -838,19 +889,31 @@ def calculate_hardware_layout(elements, image_metadata):
 
 
 def generate_hardware_diagram(
-    config_path, output_path=None, dpi=300, use_depth=False, use_hab=False
-):
+    config_path: str | Path,
+    output_path: str | None = None,
+    dpi: int = 300,
+    use_depth: bool = False,
+    use_hab: bool = False,
+) -> str | None:
     """Generate hardware mooring diagram from configuration file.
 
-    Args:
-        config_path: Path to hardware YAML config (inline/clamp format).
-        output_path: Optional path hint; its directory is used as output dir.
-        dpi: Output resolution.
-        use_depth: Show depth labels instead of HAB.
-        use_hab: Show HAB labels on hardware diagram.
+    Parameters
+    ----------
+    config_path : str or Path
+        Hardware YAML config (inline/clamp format).
+    output_path : str, optional
+        Path hint; its folder is the output folder (``diagrams`` if None or no folder).
+    dpi : int, default 300
+        Output resolution.
+    use_depth : bool, default False
+        Show depth labels instead of HAB.
+    use_hab : bool, default False
+        Show HAB labels on the hardware diagram.
 
-    Returns:
-        Path to the generated PNG file.
+    Returns
+    -------
+    str or None
+        Path to the PNG written; None if the config has no elements.
 
     """
     config = load_mooring_config(config_path)

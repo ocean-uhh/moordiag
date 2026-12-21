@@ -7,12 +7,14 @@ Usage:
     moordiag enrich config.yaml [config2.yaml ...]
 """
 
+from __future__ import annotations
+
 import argparse
 import sys
 from pathlib import Path
 
 
-def _mooring_name_from_stem(stem):
+def _mooring_name_from_stem(stem: str) -> str:
     """Return the mooring name from a config filename stem.
 
     Strips the suffixes the config and enriched files carry, in any of the
@@ -36,7 +38,7 @@ def _mooring_name_from_stem(stem):
     return name.removesuffix("_enriched").removesuffix("_manual")
 
 
-def cmd_hardware(args):
+def cmd_hardware(args: argparse.Namespace) -> int:
     """Run the full hardware diagram pipeline: generate → slice → assemble."""
     from .assembler import assemble_chunks_to_a4
     from .hardware import generate_hardware_diagram
@@ -88,7 +90,7 @@ def cmd_hardware(args):
     return 0
 
 
-def cmd_single(args):
+def cmd_single(args: argparse.Namespace) -> int:
     """Run the streamlined diagram pipeline: generate (no shackles) → slice → assemble."""
     from .assembler import assemble_chunks_to_a4
     from .single import generate_single_diagram
@@ -138,7 +140,7 @@ def cmd_single(args):
     return 0
 
 
-def cmd_enrich(args):
+def cmd_enrich(args: argparse.Namespace) -> int:
     """Walk inline elements from anchor upward, compute hab_bottom/hab_top, write *_enriched.yaml.
 
     Enrichment accumulates the physical length of each inline component (shackles,
@@ -170,7 +172,7 @@ def cmd_enrich(args):
     return 1 if had_errors else 0
 
 
-def cmd_array(args):
+def cmd_array(args: argparse.Namespace) -> int:
     """Generate A3 landscape array diagram from an array YAML config."""
     from .array import generate_array_diagram
 
@@ -188,7 +190,7 @@ def cmd_array(args):
     return 0
 
 
-def main():
+def main() -> int:
     """Entry point for the moordiag command."""
     parser = argparse.ArgumentParser(
         prog="moordiag",

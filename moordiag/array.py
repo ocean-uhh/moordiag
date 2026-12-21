@@ -1,6 +1,9 @@
 """Array diagram generator: multiple moorings on A3 landscape."""
 
+from __future__ import annotations
+
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
 
@@ -40,7 +43,7 @@ DEFAULT_FILTER_CONFIG = {
 }
 
 
-def _expand_combined(combined):
+def _expand_combined(combined: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Expand repeat elements and assign unique original_element_id."""
     expanded = []
     for orig_index, elem in enumerate(combined):
@@ -57,7 +60,9 @@ def _expand_combined(combined):
     return expanded
 
 
-def _load_enriched_config(config_path, force_enrich=False):
+def _load_enriched_config(
+    config_path: str | Path, force_enrich: bool = False
+) -> dict[str, Any]:
     """Load mooring config, running HAB enrichment if the enriched file doesn't exist."""
     config_path = Path(config_path)
     base_stem = config_path.with_suffix("").stem  # e.g. dsK1_manual
@@ -73,7 +78,7 @@ def _load_enriched_config(config_path, force_enrich=False):
     return load_mooring_config(enriched_yaml_path)
 
 
-def _build_element_list(enriched_config):
+def _build_element_list(enriched_config: dict[str, Any]) -> list[dict[str, Any]]:
     """Build flat element list from inline/clamp sections."""
     combined = []
     for elem in enriched_config.get("inline", []):
@@ -87,25 +92,37 @@ def _build_element_list(enriched_config):
 
 
 def generate_array_diagram(
-    array_config_path,
-    output_dir=None,
-    dpi=300,  # noqa: ARG001 — reserved for future per-mooring resolution control
-    use_hab=True,
-    filter_config=None,
-    force_enrich=False,
-    show_sample_interval=False,
-):
+    array_config_path: str | Path,
+    output_dir: str | Path | None = None,
+    dpi: int = 300,  # noqa: ARG001 — reserved for future per-mooring resolution control
+    use_hab: bool = True,
+    filter_config: dict[str, Any] | None = None,
+    force_enrich: bool = False,
+    show_sample_interval: bool = False,
+) -> str:
     """Generate A3 landscape array diagram from an array YAML config.
 
-    Args:
-        array_config_path: Path to array YAML listing moorings and their configs.
-        output_dir: Output directory (default: 'diagrams/').
-        dpi: Reserved for future per-mooring resolution control (currently unused).
-        use_hab: Show HAB labels (default True).
-        filter_config: Element filtering rules (optional).
+    Parameters
+    ----------
+    array_config_path : str or Path
+        Array YAML listing the moorings and their configs.
+    output_dir : str or Path, optional
+        Output directory; ``diagrams`` if None.
+    dpi : int, default 300
+        Not used; reserved for per-mooring resolution control.
+    use_hab : bool, default True
+        Label elements by height above bottom; depth if False.
+    filter_config : dict, optional
+        Element filtering rules for :func:`moordiag.array_tools.filter_elements`; the defaults if None.
+    force_enrich : bool, default False
+        Rerun the HAB enrichment even where an enriched YAML exists.
+    show_sample_interval : bool, default False
+        Append the sample interval in seconds to serial numbers.
 
-    Returns:
-        Path to the generated PDF file.
+    Returns
+    -------
+    str
+        Path to the PDF written.
 
     """
     array_config_path = Path(array_config_path)

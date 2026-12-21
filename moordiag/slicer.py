@@ -4,13 +4,17 @@ Splits long mooring diagrams into A4-sized pages, avoiding cuts through text
 and creating overlapping regions for continuity.
 """
 
+from __future__ import annotations
+
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 
 
-def find_text_regions(image_path, debug=False):
+def find_text_regions(
+    image_path: str | Path, debug: bool = False
+) -> list[tuple[int, int]]:
     """Find text regions in the image using simple PIL-based approach.
 
     Returns a list of (y_min, y_max) tuples for text regions.
@@ -68,15 +72,34 @@ def find_text_regions(image_path, debug=False):
 
 
 def find_safe_slice_points(
-    image_height, text_regions, target_page_height_px, overlap_px=50, debug=False
-):
+    image_height: int,
+    text_regions: list[tuple[int, int]],
+    target_page_height_px: int,
+    overlap_px: int = 50,
+    debug: bool = False,
+) -> list[tuple[int, int]]:
     """Find safe points to slice the image avoiding text regions.
 
     Surface section is sized to the remaining content; middle sections fill
     full A4 height; anchor section gets a full page at the bottom.
 
-    Returns:
-        List of (start_y, end_y) tuples for each page slice.
+    Parameters
+    ----------
+    image_height : int
+        Height of the content to slice, in pixels.
+    text_regions : list of tuple of int
+        ``(y_min, y_max)`` text regions, top to bottom.
+    target_page_height_px : int
+        Height of a full chunk, in pixels.
+    overlap_px : int, default 50
+        Overlap between neighbouring chunks, in pixels.
+    debug : bool, default False
+        Print debug information.
+
+    Returns
+    -------
+    list of tuple of int
+        ``(start_y, end_y)`` for each chunk, top to bottom.
 
     """
     slice_points = []
@@ -141,7 +164,7 @@ def find_safe_slice_points(
     return slice_points
 
 
-def find_content_bounds(image):
+def find_content_bounds(image: Image.Image) -> tuple[int | np.integer, ...]:
     """Find the tight bounds of the actual mooring content to crop out whitespace.
 
     Returns (left, top, right, bottom) bounds.
@@ -172,7 +195,7 @@ def find_content_bounds(image):
     return (left, top, right, bottom)
 
 
-def find_mooring_content_bottom(image_path, debug=False):
+def find_mooring_content_bottom(image_path: str | Path, debug: bool = False) -> int:
     """Find the bottom of the actual mooring content, excluding metadata boxes.
 
     Returns the y-coordinate where mooring content ends.
@@ -204,8 +227,14 @@ def find_mooring_content_bottom(image_path, debug=False):
 
 
 def add_boundary_lines(
-    image, slice_points, chunk_index, total_chunks, overlap_px, dpi, debug=False
-):
+    image: Image.Image,
+    slice_points: list[tuple[int, int]],
+    chunk_index: int,
+    total_chunks: int,
+    overlap_px: int,
+    dpi: int,
+    debug: bool = False,
+) -> Image.Image:
     """Add dashed grey lines to show chunk boundaries and overlaps at consistent HAB positions."""
     draw = ImageDraw.Draw(image)
     height = image.height
@@ -261,25 +290,34 @@ def add_boundary_lines(
 
 
 def slice_diagram(
-    image_path,
-    output_dir,
-    target_page_height_inches=9.5,
-    dpi=300,
-    overlap_inches=0.5,
-    debug=False,
-):
+    image_path: str | Path,
+    output_dir: str | Path,
+    target_page_height_inches: float = 9.5,
+    dpi: int = 300,
+    overlap_inches: float = 0.5,
+    debug: bool = False,
+) -> list[str]:
     """Slice a long diagram into multiple pages, avoiding cutting through text.
 
-    Args:
-        image_path: Path to the input image.
-        output_dir: Directory to save page images.
-        target_page_height_inches: Target height per page in inches.
-        dpi: DPI of the image for inch/pixel conversion.
-        overlap_inches: Overlap between pages in inches.
-        debug: Print debug information.
+    Parameters
+    ----------
+    image_path : str or Path
+        Input image.
+    output_dir : str or Path
+        Folder for the chunk images.
+    target_page_height_inches : float, default 9.5
+        Target chunk height in inches.
+    dpi : int, default 300
+        Resolution of the image, for the inch/pixel conversion.
+    overlap_inches : float, default 0.5
+        Overlap between chunks in inches.
+    debug : bool, default False
+        Print debug information.
 
-    Returns:
-        List of paths to the generated chunk images.
+    Returns
+    -------
+    list of str
+        Paths to the chunk images, top to bottom.
 
     """
     if not Path(image_path).exists():

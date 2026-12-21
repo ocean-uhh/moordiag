@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Drawing and visualization functions for mooring diagram generator."""
 
-from pathlib import Path
+from __future__ import annotations
 
+from pathlib import Path
+from typing import Any
+
+from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
 from PIL import Image
 
@@ -14,7 +18,7 @@ except ImportError:
 from .coordinates import CoordConverter
 
 
-def get_element_image_path(image_filename):
+def get_element_image_path(image_filename: str) -> str:
     """Get the path to an element image file from the package resources."""
     try:
         element_files = files(__package__) / "elements"
@@ -24,8 +28,12 @@ def get_element_image_path(image_filename):
 
 
 def draw_mooring_line(
-    ax, layout, is_anchor_column=False, is_topmost_column=False, config=None
-):
+    ax: Axes,
+    layout: dict[str, Any],
+    is_anchor_column: bool = False,
+    is_topmost_column: bool = False,
+    config: dict[str, Any] | None = None,
+) -> None:
     """Draw the continuous mooring line behind all images with appropriate extensions."""
     if not layout["elements"]:
         return
@@ -116,7 +124,9 @@ def draw_mooring_line(
             )
 
 
-def add_element_labels(ax, layout, show_sample_interval=False):
+def add_element_labels(
+    ax: Axes, layout: dict[str, Any], show_sample_interval: bool = False
+) -> None:
     """Add element labels to the right of each image or repeat group."""
     # Group elements by their original element ID to handle repeats
     element_groups = {}
@@ -219,7 +229,12 @@ def add_element_labels(ax, layout, show_sample_interval=False):
         )
 
 
-def add_depth_labels(ax, layout, use_hab=False, config=None):
+def add_depth_labels(
+    ax: Axes,
+    layout: dict[str, Any],
+    use_hab: bool = False,
+    config: dict[str, Any] | None = None,
+) -> None:
     """Add depth labels to the left of each image or repeat group (shows unique depth/HAB values only)."""
     # Group elements by their depth/HAB value to avoid duplicate labels
     depth_groups = {}
@@ -361,7 +376,9 @@ def add_depth_labels(ax, layout, use_hab=False, config=None):
         # Debug output removed
 
 
-def add_continuation_indicator(ax, layout, subplot_type):
+def add_continuation_indicator(
+    ax: Axes, layout: dict[str, Any], subplot_type: str
+) -> None:
     """Add dashed line and 'continued...' label to indicate mooring continues."""
     center_x = layout["center_x"]
 
@@ -392,7 +409,12 @@ def add_continuation_indicator(ax, layout, subplot_type):
     # No continuation indicator for right subplot
 
 
-def place_images(ax, layout, image_metadata, config=None):
+def place_images(
+    ax: Axes,
+    layout: dict[str, Any],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any] | None = None,
+) -> None:
     """Place element images with continuous y-positioning for rope instruments."""
     current_plot_y = 0.0  # Track current y-position for continuous rope positioning
     for item in layout["elements"]:
@@ -472,13 +494,13 @@ def place_images(ax, layout, image_metadata, config=None):
 
 
 def draw_instruments_on_rope(
-    ax,
-    rope_element,
-    rope_item,
-    image_metadata,
-    config=None,
-    current_plot_y=None,  # noqa: ARG001 (current_plot_y reserved for future positioning)
-):
+    ax: Axes,
+    rope_element: dict[str, Any],
+    rope_item: dict[str, Any],
+    image_metadata: dict[str, Any],
+    config: dict[str, Any] | None = None,
+    current_plot_y: float | None = None,  # noqa: ARG001 (current_plot_y reserved for future positioning)
+) -> float | None:
     """Draw instruments positioned on an extended rope section."""
     # Find instruments associated with this rope
     rope_associations = rope_element.get("rope_associations", [])
@@ -679,8 +701,12 @@ def draw_instruments_on_rope(
 
 
 def add_rope_distance_markers(
-    ax, instrument_positions, rope_start_hab, rope_end_hab, rope_center_x
-):
+    ax: Axes,
+    instrument_positions: list[dict[str, float]],
+    rope_start_hab: float,
+    rope_end_hab: float,
+    rope_center_x: float,
+) -> None:
     """Add blue distance markers showing distances from rope ends to instruments."""
     if not instrument_positions:
         return
@@ -883,7 +909,7 @@ def add_rope_distance_markers(
             )
 
 
-def add_metadata_box(ax, config):
+def add_metadata_box(ax: Axes, config: dict[str, Any]) -> None:
     """Add metadata box across bottom of page with title section and table."""
     # Extract metadata from config
     mooring_name = config.get("name", "Unknown")
