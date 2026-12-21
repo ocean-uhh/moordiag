@@ -102,9 +102,9 @@ ignore = [
 [tool.ruff]
 line-length = 88
 target-version = "py39"
-# Not linted: archived modules and superseded scripts kept for reference (not packaged,
-# not run), and the Sphinx configuration.
-extend-exclude = ["moordiag/archive", "library", "scripts", "docs"]
+# Not linted: archived modules kept for reference (not packaged, not run), and the
+# Sphinx configuration.
+extend-exclude = ["moordiag/archive", "library", "docs"]
 
 [tool.ruff.lint]
 select = [

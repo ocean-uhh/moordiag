@@ -22,6 +22,7 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 ### Removed
 - The PyPI publish workflow; moordiag is installed from GitHub (see the installation page) (#5).
 - 15 unused functions left from the page-by-page layout that slicing replaced: rope splitting, page and column splitting, PNG crop and measure, `update_yaml_with_calc_hab`, `add_timestamp`.
+- `scripts/`: the July 2026 scripts the CLI verbs replaced; both runnable ones already failed to import.
 - Unused arguments `vocab` (`add_array_element_labels`), `current_plot_y` (`draw_instruments_on_rope`) and `direction` (`calculate_layout_positions`).
 
 ## [0.1.0] - 2026-12-21
