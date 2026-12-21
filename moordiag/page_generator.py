@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime
 from typing import Any
 
 import matplotlib.pyplot as plt
@@ -21,7 +20,7 @@ from .drawing import (
 from .tools import calculate_subplot_layout, get_deploy_status
 
 
-def generate_single_page(
+def generate_single_page(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
     page_data: dict[str, Any],
     config: dict[str, Any],
     image_metadata: dict[str, Any],
@@ -305,32 +304,4 @@ def add_mooring_backbone_line(ax: Axes, layout: dict[str, Any]) -> None:
         linewidth=0.5,
         alpha=0.7,
         zorder=0,
-    )
-
-
-def add_timestamp(ax: Axes) -> None:
-    """Add a small timestamp in the lower right corner."""
-    # Get current timestamp
-    now = datetime.now()
-    timestamp_str = now.strftime("%Y-%m-%d %H:%M")
-
-    # Get axis limits to position in lower right
-    xlim = ax.get_xlim()
-    ylim = ax.get_ylim()
-
-    # Position timestamp in lower right with small offset
-    x_pos = xlim[1] - 0.1  # Slightly left of right edge
-    y_pos = ylim[0] + 0.1  # Slightly up from bottom edge
-
-    # Add timestamp text
-    ax.text(
-        x_pos,
-        y_pos,
-        timestamp_str,
-        fontsize=6,
-        ha="right",
-        va="bottom",
-        color="gray",
-        alpha=0.8,
-        zorder=100,
     )

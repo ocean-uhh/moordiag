@@ -201,7 +201,7 @@ def add_metadata_table(
         draw.text((text_x, text_y), full_text, fill="black", font=table_font)
 
 
-def assemble_chunks_to_a4(
+def assemble_chunks_to_a4(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
     chunk_paths: list[str],
     output_pdf_path: str,
     dpi: int = 300,

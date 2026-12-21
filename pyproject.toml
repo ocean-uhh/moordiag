@@ -126,7 +126,9 @@ ignore = [
 ]
 # D417 (undocumented parameter) is switched off by the numpy convention below; it is the
 # check that enforces numpy sections with full type information, so put it back.
-extend-select = ["D417"]
+# C901 (complexity over 10): the functions over the limit carry a per-line noqa until each
+# is split in its own change.
+extend-select = ["D417", "C901"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"

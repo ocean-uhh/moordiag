@@ -10,22 +10,9 @@ from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
 from PIL import Image
 
+from .array_tools import array_layout_positions
 from .coordinates import CoordConverter
-from .tools import calculate_layout_positions
-
-try:
-    from importlib.resources import files
-except ImportError:
-    from importlib_resources import files
-
-
-def get_element_image_path(image_filename: str) -> str:
-    """Get the path to an element image file from the package resources."""
-    try:
-        element_files = files(__package__) / "elements"
-        return str(element_files / image_filename)
-    except Exception:  # noqa: BLE001 — importlib.resources raises different errors across Python versions
-        return str(Path(__file__).resolve().parent / "elements" / image_filename)
+from .drawing import get_element_image_path
 
 
 def parse_and_format_coordinate(
@@ -138,7 +125,6 @@ def place_array_images(
 def add_array_element_labels(
     ax: Axes,
     layout: dict[str, Any],
-    vocab: list[dict[str, str]] | None = None,  # noqa: ARG001 (vocab reserved for future use)
     label_offset: float = 0.3,
     show_sample_interval: bool = False,
 ) -> None:
@@ -150,8 +136,6 @@ def add_array_element_labels(
         Axes to draw on.
     layout : dict
         Layout with ``elements`` (positioned elements) and ``center_x``.
-    vocab : list of dict, optional
-        Not used: substitutions are applied to the labels beforehand.
     label_offset : float, default 0.3
         Distance in inches from the image centre to the label.
     show_sample_interval : bool, default False
@@ -539,32 +523,9 @@ def draw_array_mooring(
     if not elements:
         return {"elements": [], "center_x": x_center}
 
-    # Calculate positions using standard layout function
-    # Map array config keys to standard config keys for compatibility
-    layout_config = config.copy()
-    layout_config["SCALE_FACTOR"] = config["ARRAY_SCALE_FACTOR"]
-    layout_config["SPACING_PX"] = config["ARRAY_SPACING_PX"]
-    layout_config["CLOSE_SPACING_PX"] = config["ARRAY_CLOSE_SPACING_PX"]
-    layout_config["REPEAT_SPACING_PX"] = config["ARRAY_REPEAT_SPACING_PX"]
-    # CLOSE_THRESHOLD_M already exists in config
-
-    # Apply per-mooring plot_config overrides
-    plot_config_overrides = mooring_data.get("plot_config", [])
-    for override in plot_config_overrides:
-        for key, value in override.items():
-            if key == "ARRAY_SPACING_PX":
-                layout_config["SPACING_PX"] = value
-            elif key == "ARRAY_CLOSE_SPACING_PX":
-                layout_config["CLOSE_SPACING_PX"] = value
-            elif key == "ARRAY_REPEAT_SPACING_PX":
-                layout_config["REPEAT_SPACING_PX"] = value
-            elif key == "ARRAY_SCALE_FACTOR":
-                layout_config["SCALE_FACTOR"] = value
-            else:
-                # For other parameters, use as-is
-                layout_config[key] = value
-
-    positions = calculate_layout_positions(elements, image_metadata, layout_config)
+    positions = array_layout_positions(
+        elements, image_metadata, config, mooring_data.get("plot_config", [])
+    )
 
     # Create layout structure
     layout = {"elements": [], "center_x": x_center}
@@ -593,7 +554,6 @@ def draw_array_mooring(
     add_array_element_labels(
         ax,
         layout,
-        mooring_data.get("vocab"),
         show_sample_interval=config.get("SHOW_SAMPLE_INTERVAL", False),
     )
     add_array_depth_labels(
