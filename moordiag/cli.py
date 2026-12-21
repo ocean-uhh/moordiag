@@ -14,8 +14,27 @@ from pathlib import Path
 
 
 def _mooring_name_from_stem(stem):
-    """Strip enriched/mooring suffixes from a config filename stem."""
-    return stem.replace("_manual.mooring_enriched", "").replace("_manual.mooring", "")
+    """Return the mooring name from a config filename stem.
+
+    Strips the suffixes the config and enriched files carry, in any of the
+    layouts in use: ``dsG1_manual.mooring``, ``dsG1_manual.mooring_enriched``,
+    ``dsG1_manual_enriched.mooring``, ``dune2_1_2026.mooring`` and
+    ``dune2_1_2026_enriched.mooring``.
+
+    Parameters
+    ----------
+    stem : str
+        Filename without its final ``.yaml`` extension (``Path.stem``).
+
+    Returns
+    -------
+    str
+        The stem without ``.mooring``, ``_enriched`` and ``_manual``; a stem
+        with none of them is returned unchanged.
+
+    """
+    name = stem.removesuffix("_enriched").removesuffix(".mooring")
+    return name.removesuffix("_enriched").removesuffix("_manual")
 
 
 def cmd_hardware(args):

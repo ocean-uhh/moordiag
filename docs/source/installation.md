@@ -19,8 +19,9 @@ pip install -e .
 ```bash
 git clone https://github.com/ocean-uhh/moordiag
 cd moordiag
-pip install -r requirements-dev.txt
-pip install -e .
+uv venv
+source .venv/bin/activate
+uv pip install -e ".[dev]"
 ```
 
 ## Requirements

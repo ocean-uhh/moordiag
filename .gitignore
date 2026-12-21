@@ -8,6 +8,7 @@ diagrams/
 
 # Virtual environment
 venv/
+.venv/
 *egg-info/
 
 # Python cache
@@ -40,5 +41,9 @@ config-msm142/
 docs/build/
 docs/source/__pycache__/
 
+# Version file written by setuptools-scm at install
+moordiag/_version.py
+
 # macOS
 .DS_Store
+._*

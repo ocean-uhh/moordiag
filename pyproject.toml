@@ -23,9 +23,27 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Visualization",
   "Development Status :: 4 - Beta",
 ]
-dynamic = [
-  "dependencies",
-  "version",
+dynamic = ["version"]
+dependencies = [
+  "PyYAML>=6.0",
+  "Pillow>=10.0.0",
+  "matplotlib>=3.7.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=7.0",
+  "pytest-cov>=4.0",
+]
+docs = [
+  "sphinx>=8.1.3",
+  "sphinx-rtd-theme>=3.1.0",
+  "myst-parser>=4.0.1",
+]
+dev = [
+  "moordiag[test,docs]",
+  "ruff>=0.15.20",
+  "codespell",
 ]
 
 
@@ -40,9 +58,6 @@ include = ["moordiag"]
 moordiag = ["elements/*.png", "images.yaml"]
 
 [tool.setuptools.dynamic]
-dependencies = { file = [
-  "requirements.txt",
-] }
 readme = { file = "README.md", content-type = "text/markdown" }
 
 [tool.setuptools_scm]
@@ -82,10 +97,6 @@ ignore = [
   "tests",
   "tests/*",
 ]
-
-[tool.black]
-line-length = 88
-target-version = ['py39']
 
 [tool.ruff]
 # …any other top‑level settings you use (extend, cache-dir, line-length, exclude, etc.)…

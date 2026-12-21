@@ -4,12 +4,15 @@ Generate oceanographic mooring diagrams from YAML configuration files.
 
 ## Setup
 
+In a virtual environment (uv shown; `python -m venv` works the same way):
+
 ```bash
-python -m venv venv
-source venv/bin/activate  # activate before installing or running
-pip install -r requirements.txt
-pip install -e .          # install the moordiag CLI
+uv venv
+source .venv/bin/activate
+uv pip install -e ".[dev]"
 ```
+
+`.[dev]` adds the test, docs and lint tools; `uv pip install -e .` installs the `moordiag` command alone.
 
 ## Usage
 

@@ -1,0 +1,13 @@
+# Changelog
+
+All notable changes to moordiag are listed here, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form.
+
+## [Unreleased]
+
+### Fixed
+- Output names from YAMLs of record (`<name>_<n>_<year>.mooring.yaml`, enriched or not) no longer keep the `.mooring` suffix.
+
+### Changed
+- Page headers and the metadata table show the YAML's `name` field when it has one, else the name from the filename.
+- Dependencies are declared in `pyproject.toml` (extras `test`, `docs`, `dev`); `requirements*.txt` are removed, so install with `pip install -e ".[dev]"`.
+- The docs deploy replaces the `gh-pages` branch with one commit each run.
