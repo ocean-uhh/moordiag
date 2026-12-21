@@ -1,9 +1,11 @@
 # Installation
 
-## From PyPI
+moordiag is not published on PyPI. Install a tagged release from GitHub, or a clone for development.
+
+## A tagged release
 
 ```bash
-pip install moordiag
+pip install "git+https://github.com/ocean-uhh/moordiag@v0.1.0"
 ```
 
 ## From source

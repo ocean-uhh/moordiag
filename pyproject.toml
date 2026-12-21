@@ -100,41 +100,38 @@ ignore = [
 ]
 
 [tool.ruff]
-# …any other top‑level settings you use (extend, cache-dir, line-length, exclude, etc.)…
+line-length = 88
+target-version = "py39"
+# Not linted: archived modules and superseded scripts kept for reference (not packaged,
+# not run), and the Sphinx configuration.
+extend-exclude = ["moordiag/archive", "library", "scripts", "docs"]
 
 [tool.ruff.lint]
 select = [
-  "D",       # pydocstyle
-  "E",       # pycodestyle errors
-  "F",       # pyflakes errors
-  "W",       # pycodestyle warnings
-  "C90",     # mccabe complexity
-  "ANN",     # type annotations
-  "B",       # flake8-bugbear
-  "BLE",     # bleach checks
-  "TRY",     # tryceratops
-  "ARG",     # flake8-arguments
-  "SLF",     # flake8-self
+    "E", "F", "W",          # pycodestyle + pyflakes
+    "B", "BLE",             # bugbear, blind-except
+    "ARG",                  # unused arguments
+    "D", "ANN",             # docstrings (numpy convention) + annotations
+    "I",                    # import sorting
+    "UP",                   # pyupgrade
+    "C4",                   # comprehensions
+    "RET",                  # return-statement hygiene
+    "PIE", "SIM",           # misc lint + simplifications
+    "NPY",                  # numpy-specific
+    "PTH",                  # pathlib over os.path / open()
+    "RUF100",               # unused noqa
 ]
 ignore = [
-  "D107",    # missing docstring in __init__
-  "D203",    # 1 blank line required before class docstring
-  "D205",    # blank line between summary and description
-  "D213",    # multi-line summary docstring style
-  "D401",    # first line should be in imperative mood
-  "D417",    # missing argument descriptions in docstring
-  "E501",    # line‑length
-  "PLR0913", # too many arguments
-  "C901",    # complexity
-  "ANN",     # type annotations — add to public API functions once private/public split is done
-  "TRY003",  # long messages in raise — custom exception classes are overkill here
-  "TRY004",  # TypeError vs ValueError distinction is stylistic
-  "TRY300",  # try/else style preference
+    "E501",   # line too long: the formatter handles this
 ]
+# D417 (undocumented parameter) is switched off by the numpy convention below; it is the
+# check that enforces numpy sections with full type information, so put it back.
+extend-select = ["D417"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["ANN", "D", "ARG"]
-"scripts/*" = ["ANN", "D", "ARG", "BLE", "TRY", "F841", "B", "E", "W"]
-"moordiag/archive/*" = ["ANN", "D", "ARG", "BLE", "TRY", "F401", "F841", "B", "E", "W"]
-"library/*" = ["ANN", "D", "ARG", "BLE", "TRY", "F401", "F841", "B", "E", "W"]
-"docs/*" = ["D", "ANN", "ARG"]
+# Tests are not public API: no docstring rules (D), no annotations (ANN), no unused-argument
+# rule (ARG: pytest fixtures look unused). They keep the code-quality rules.
+"tests/*" = ["ARG", "ANN", "D"]

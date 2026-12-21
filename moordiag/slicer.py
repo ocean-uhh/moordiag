@@ -4,7 +4,7 @@ Splits long mooring diagrams into A4-sized pages, avoiding cuts through text
 and creating overlapping regions for continuity.
 """
 
-import os
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -146,10 +146,7 @@ def find_content_bounds(image):
 
     Returns (left, top, right, bottom) bounds.
     """
-    if image.mode != "L":
-        gray_image = image.convert("L")
-    else:
-        gray_image = image
+    gray_image = image.convert("L") if image.mode != "L" else image
 
     img_array = np.array(gray_image)
 
@@ -181,10 +178,7 @@ def find_mooring_content_bottom(image_path, debug=False):
     Returns the y-coordinate where mooring content ends.
     """
     image = Image.open(image_path)
-    if image.mode != "L":
-        gray_image = image.convert("L")
-    else:
-        gray_image = image
+    gray_image = image.convert("L") if image.mode != "L" else image
 
     img_array = np.array(gray_image)
     height, width = img_array.shape
@@ -288,10 +282,10 @@ def slice_diagram(
         List of paths to the generated chunk images.
 
     """
-    if not os.path.exists(image_path):
+    if not Path(image_path).exists():
         raise ValueError(f"Image not found: {image_path}")
 
-    os.makedirs(output_dir, exist_ok=True)
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     image = Image.open(image_path)
 
@@ -319,7 +313,7 @@ def slice_diagram(
     total_pages = len(slice_points)
     print(f"Creating {total_pages} pages...")
 
-    base_name = os.path.splitext(os.path.basename(image_path))[0]
+    base_name = Path(image_path).stem
     page_paths = []
 
     content_bounds = find_content_bounds(image)
@@ -343,7 +337,7 @@ def slice_diagram(
         else:
             page_filename = f"{base_name}_chunk{chunk_num}.png"
 
-        page_path = os.path.join(output_dir, page_filename)
+        page_path = str(Path(output_dir) / page_filename)
         page_image.save(page_path, "PNG", dpi=(dpi, dpi))
         page_paths.append(page_path)
 

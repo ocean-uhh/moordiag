@@ -4,6 +4,7 @@ Generates engineering/technical mooring diagrams focused on hardware components
 from YAML configuration files with separate inline and clamp sections.
 """
 
+import contextlib
 import os
 from copy import deepcopy
 from pathlib import Path
@@ -11,10 +12,9 @@ from pathlib import Path
 import yaml
 from PIL import Image
 
+from .page_generator import generate_single_page
 from .readers import load_image_metadata, load_mooring_config
 from .tools import expand_repeats_hardware
-from .page_generator import generate_single_page
-
 
 # === USER EDITABLE PARAMETERS ===
 SCALE_FACTOR = 0.008
@@ -109,7 +109,7 @@ def create_enriched_yaml(
 
     enriched_config["clamp"] = enriched_clamp
 
-    with open(enriched_path, "w") as f:
+    with Path(enriched_path).open("w") as f:
         yaml.dump(enriched_config, f, default_flow_style=False, sort_keys=False)
 
     print(f"Enriched YAML saved to: {enriched_path}")
@@ -352,10 +352,7 @@ def split_rope_for_target_height(
         if current_group:
             prev_instrument = current_group[-1]
             hab_diff = abs(instrument.get("hab", 0) - prev_instrument.get("hab", 0))
-            if hab_diff <= 5:
-                spacing_px = 50
-            else:
-                spacing_px = 200
+            spacing_px = 50 if hab_diff <= 5 else 200
             spacing_height = (spacing_px * config["SCALE_FACTOR"]) / config["IMAGE_DPI"]
 
         test_height = current_height + spacing_height + inst_height
@@ -496,10 +493,7 @@ def split_rope_with_instruments(
         if current_group:
             prev_instrument = current_group[-1]
             hab_diff = abs(instrument.get("hab", 0) - prev_instrument.get("hab", 0))
-            if hab_diff <= 5:
-                spacing_px = 50
-            else:
-                spacing_px = 200
+            spacing_px = 50 if hab_diff <= 5 else 200
             spacing_height = (spacing_px * config["SCALE_FACTOR"]) / config["IMAGE_DPI"]
 
         test_height = current_height + spacing_height + inst_height
@@ -620,16 +614,14 @@ def process_hardware_config(config):
     for element in inline_elements:
         element["rope_associations"] = rope_associations
 
-    inline_elements = apply_manual_column_breaks(
+    return apply_manual_column_breaks(
         inline_elements, rope_associations, clamp_elements, config
     )
-
-    return inline_elements
 
 
 def update_yaml_with_calc_hab(config_path, elements):
     """Update the original YAML file with calculated calc_hab values."""
-    with open(config_path, "r") as f:
+    with Path(config_path).open() as f:
         original_lines = f.readlines()
 
     calc_hab_lookup = {}
@@ -649,7 +641,7 @@ def update_yaml_with_calc_hab(config_path, elements):
             in_inline_section = True
             new_lines.append(line)
             continue
-        elif stripped.startswith("clamp:") or (
+        if stripped.startswith("clamp:") or (
             stripped and not line.startswith(" ") and not line.startswith("-")
         ):
             in_inline_section = False
@@ -678,7 +670,7 @@ def update_yaml_with_calc_hab(config_path, elements):
 
         new_lines.append(line)
 
-    with open(config_path, "w") as f:
+    with Path(config_path).open("w") as f:
         f.writelines(new_lines)
 
     print(f"Updated {config_path} with calc_hab values")
@@ -690,8 +682,8 @@ def calculate_hab_based_positions(elements, image_metadata, config):
         return []
 
     from .tools import (
-        get_hardware_plot_height,
         calculate_hardware_move_distance,
+        get_hardware_plot_height,
     )
 
     positions = []
@@ -787,9 +779,8 @@ def crop_png_whitespace(png_path, margin=20):
                 f"Cropped {png_path}: {width}x{height} -> {right - left}x{bottom - top} ({((right - left) * (bottom - top)) // (width * height) * 100:.1f}% of original)"
             )
             return True
-        else:
-            print(f"No content found to crop in {png_path}")
-            return False
+        print(f"No content found to crop in {png_path}")
+        return False
 
     except Exception as e:  # noqa: BLE001 — PIL raises various errors during image processing
         print(f"Error cropping {png_path}: {e}")
@@ -812,12 +803,11 @@ def measure_content_bounds(png_path):
             content_width_inches = (right - left) / dpi
             content_height_inches = (bottom - top) / dpi
 
-            os.remove(png_path)
+            Path(png_path).unlink()
 
             return (content_width_inches, content_height_inches)
-        else:
-            print("No content found in measurement image")
-            return None
+        print("No content found in measurement image")
+        return None
 
     except Exception as e:  # noqa: BLE001 — PIL raises various errors during image processing
         print(f"Error measuring content bounds: {e}")
@@ -891,11 +881,11 @@ def generate_hardware_diagram(
         element["rope_associations"] = rope_associations
 
     if output_path is None:
-        os.makedirs("diagrams", exist_ok=True)
+        Path("diagrams").mkdir(parents=True, exist_ok=True)
         output_dir = "diagrams"
     else:
-        output_dir = os.path.dirname(output_path) or "diagrams"
-        os.makedirs(output_dir, exist_ok=True)
+        output_dir = os.path.dirname(output_path) or "diagrams"  # noqa: PTH120  # "" (no folder given) falls back to diagrams/; Path.parent would give "."
+        Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     current_config = CONFIG.copy()
     current_config.update(enriched_config)
@@ -969,12 +959,10 @@ def generate_hardware_diagram(
     if (
         temp_page_path
         and "_temp_measure" not in temp_page_path
-        and os.path.exists(temp_page_path)
+        and Path(temp_page_path).exists()
     ):
-        try:
-            os.remove(temp_page_path)
-        except OSError:
-            pass
+        with contextlib.suppress(OSError):
+            Path(temp_page_path).unlink()
 
     exact_config = {**config, **current_config}
     exact_config["PAGE_WIDTH"] = content_width + 1.0

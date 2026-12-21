@@ -9,13 +9,13 @@ import os
 from pathlib import Path
 
 from .hardware import (
-    process_hardware_config,
-    create_enriched_yaml,
     CONFIG,
+    create_enriched_yaml,
+    process_hardware_config,
 )
+from .page_generator import generate_single_page
 from .readers import load_image_metadata, load_mooring_config
 from .tools import calculate_layout_positions
-from .page_generator import generate_single_page
 
 
 def _expand_combined(combined):
@@ -134,11 +134,11 @@ def generate_single_diagram(
     }
 
     if output_path is None:
-        os.makedirs("diagrams", exist_ok=True)
+        Path("diagrams").mkdir(parents=True, exist_ok=True)
         output_dir = "diagrams"
     else:
-        output_dir = os.path.dirname(output_path) or "diagrams"
-        os.makedirs(output_dir, exist_ok=True)
+        output_dir = os.path.dirname(output_path) or "diagrams"  # noqa: PTH120  # "" (no folder given) falls back to diagrams/; Path.parent would give "."
+        Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     current_config = {**layout_config}
     current_config.update(enriched_config)

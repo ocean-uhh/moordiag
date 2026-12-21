@@ -3,8 +3,8 @@
 Places narrow mooring diagram chunks side-by-side for efficient use of A4 page space.
 """
 
-import os
 from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 import yaml
@@ -58,8 +58,7 @@ def determine_chunk_alignment(chunk_name):
     """
     if "_chunk1" in chunk_name or chunk_name.endswith("chunk1"):
         return "top"
-    else:
-        return "bottom"
+    return "bottom"
 
 
 def add_metadata_table(
@@ -239,7 +238,7 @@ def assemble_chunks_to_a4(
         print(f"Content area: {content_width}x{content_height}px")
 
     if not mooring_name and chunk_paths:
-        first_chunk_name = os.path.splitext(os.path.basename(chunk_paths[0]))[0]
+        first_chunk_name = Path(chunk_paths[0]).stem
         if "_chunk" in first_chunk_name:
             mooring_name = first_chunk_name.split("_chunk")[0]
         elif "chunk" in first_chunk_name:
@@ -252,13 +251,13 @@ def assemble_chunks_to_a4(
 
     yaml_data = None
     try:
-        if config_path and os.path.exists(config_path):
-            with open(config_path, "r") as f:
+        if config_path and Path(config_path).exists():
+            with Path(config_path).open() as f:
                 yaml_data = yaml.safe_load(f)
         else:
             yaml_path = f"config/{mooring_name}_manual.mooring.yaml"
-            if os.path.exists(yaml_path):
-                with open(yaml_path, "r") as f:
+            if Path(yaml_path).exists():
+                with Path(yaml_path).open() as f:
                     yaml_data = yaml.safe_load(f)
     except (OSError, yaml.YAMLError) as e:
         if debug:
@@ -266,11 +265,11 @@ def assemble_chunks_to_a4(
 
     chunks = []
     for i, chunk_path in enumerate(chunk_paths):
-        if not os.path.exists(chunk_path):
+        if not Path(chunk_path).exists():
             raise ValueError(f"Chunk image not found: {chunk_path}")
 
         chunk_img = Image.open(chunk_path)
-        chunk_name = os.path.splitext(os.path.basename(chunk_path))[0]
+        chunk_name = Path(chunk_path).stem
 
         trimmed_img = trim_chunk_image(chunk_img)
 
@@ -479,7 +478,7 @@ def assemble_chunks_to_a4(
         print(f"  {len(rgb_pages)} pages at {dpi} DPI")
         print(f"  {len(chunks)} chunks assembled")
 
-        file_size = os.path.getsize(output_pdf_path)
+        file_size = Path(output_pdf_path).stat().st_size
         file_size_mb = file_size / (1024 * 1024)
         print(f"  File size: {file_size_mb:.1f} MB")
 

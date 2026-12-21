@@ -2,6 +2,7 @@
 """Array-specific calculation and processing tools for mooring diagram generator."""
 
 import re
+from pathlib import Path
 
 from .tools import calculate_layout_positions
 
@@ -13,7 +14,7 @@ def load_array_config(array_config_path):
     try:
         import yaml
 
-        with open(array_config_path, "r") as f:
+        with Path(array_config_path).open() as f:
             config = yaml.safe_load(f)
         validate_array_config(config)
         return config
@@ -79,9 +80,13 @@ def filter_elements(elements, filter_config=None):
                 break
 
         # Filter by serial number
-        if should_keep and filter_config.get("remove_na_serial", False):
-            if serial and serial.lower() == "n/a":
-                should_keep = False
+        if (
+            should_keep
+            and filter_config.get("remove_na_serial", False)
+            and serial
+            and serial.lower() == "n/a"
+        ):
+            should_keep = False
 
         # Filter by instrument type
         remove_instruments = filter_config.get("remove_instruments", [])

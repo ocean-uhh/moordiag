@@ -1,18 +1,18 @@
 """Array diagram generator: multiple moorings on A3 landscape."""
 
-import os
 from pathlib import Path
+
 import matplotlib.pyplot as plt
 
-from .hardware import process_hardware_config, create_enriched_yaml, CONFIG
-from .readers import load_image_metadata, load_mooring_config
-from .array_tools import (
-    load_array_config,
-    apply_vocabulary_substitution,
-    get_effective_vocabulary,
-    filter_elements,
-)
 from .array_drawing import draw_array_mooring
+from .array_tools import (
+    apply_vocabulary_substitution,
+    filter_elements,
+    get_effective_vocabulary,
+    load_array_config,
+)
+from .hardware import CONFIG, create_enriched_yaml, process_hardware_config
+from .readers import load_image_metadata, load_mooring_config
 
 # Inline types shown in the array (same as single)
 ARRAY_KEEP_INLINE = {"recovery_line", "float", "release", "anchor_weight"}
@@ -121,7 +121,7 @@ def generate_array_diagram(
 
     if output_dir is None:
         output_dir = "diagrams"
-    os.makedirs(output_dir, exist_ok=True)
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     # Load, enrich, and prepare each mooring
     entries = sorted(array_config.get("moorings", []), key=lambda m: int(m["position"]))
@@ -212,8 +212,8 @@ def generate_array_diagram(
             y_bottom=mooring_data.get("y_offset", 0),
         )
 
-    output_pdf = os.path.join(
-        output_dir, f"{array_config_path.with_suffix('').stem}_array.pdf"
+    output_pdf = str(
+        Path(output_dir) / f"{array_config_path.with_suffix('').stem}_array.pdf"
     )
     plt.savefig(output_pdf, facecolor="white", edgecolor="none")
     plt.close()

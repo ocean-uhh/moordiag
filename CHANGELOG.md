@@ -8,6 +8,12 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 - Layout regression tests: for the hardware and single diagrams of the six example moorings, the page, column and alignment of each chunk, and the PDF page count.
 - CI: coverage gate at 57 % (measured 58 %) on one Ubuntu cell; the other cells (Ubuntu 3.10-3.13, macOS and Windows 3.12) run without coverage.
 
+### Changed
+- Ruff uses the family rule set (imports, returns, simplifications, pathlib); the diagrams are unchanged.
+
+### Removed
+- The PyPI publish workflow; moordiag is installed from GitHub (see the installation page).
+
 ## [0.1.0] - 2026-12-21
 
 ### Fixed
