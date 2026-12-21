@@ -4,6 +4,10 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Layout regression tests: chunk and page counts of the hardware and single diagrams for the six example moorings.
+- CI: coverage gate at 57 % (measured 58 %) on one Ubuntu cell; the other cells (Ubuntu 3.10-3.13, macOS and Windows 3.12) run without coverage.
+
 ## [0.1.0] - 2026-12-21
 
 ### Fixed
