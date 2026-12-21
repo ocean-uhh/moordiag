@@ -4,6 +4,8 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
 ### Fixed
 - Output names from YAMLs of record (`<name>_<n>_<year>.mooring.yaml`, enriched or not) no longer keep the `.mooring` suffix.
 
