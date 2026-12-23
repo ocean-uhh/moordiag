@@ -2,11 +2,13 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import pytest
 
 from moordiag.array_drawing import (
     add_array_depth_labels,
     add_array_element_labels,
     count_instruments_by_type,
+    draw_array_mooring,
     parse_and_format_coordinate,
 )
 
@@ -163,3 +165,15 @@ def test_add_array_element_labels_serial_null_shows_label_only():
     texts = [t.get_text() for t in ax.texts]
     plt.close(fig)
     assert any("microcat" in t for t in texts)
+
+
+def test_draw_array_mooring_without_images_raises():
+    """A clamp-only mooring (no inline design) gives a config error, not a KeyError."""
+    mooring = {
+        "elements": [{"serial": 8102, "hab": 23}],
+        "config": {"name": "dune1_1_2026"},
+    }
+    _, ax = plt.subplots()
+    with pytest.raises(ValueError, match="dune1_1_2026"):
+        draw_array_mooring(ax, mooring, 1.0, {}, {})
+    plt.close("all")

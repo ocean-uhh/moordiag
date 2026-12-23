@@ -518,10 +518,26 @@ def draw_array_mooring(
     dict
         Layout with ``elements`` (positioned elements) and ``center_x``.
 
+    Raises
+    ------
+    ValueError
+        If an element has no image, as in a mooring without an inline design.
+
     """
     elements = mooring_data["elements"]
     if not elements:
         return {"elements": [], "center_x": x_center}
+    no_image = [
+        e.get("label") or e.get("serial") or e.get("clamp_id", "?")
+        for e in elements
+        if not e.get("image")
+    ]
+    if no_image:
+        name = mooring_data.get("config", {}).get("name", "?")
+        raise ValueError(
+            f"Mooring '{name}': element(s) without an image: {', '.join(map(str, no_image))}"
+            " (a mooring needs an inline design to be drawn)"
+        )
 
     positions = array_layout_positions(
         elements, image_metadata, config, mooring_data.get("plot_config", [])
