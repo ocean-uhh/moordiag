@@ -252,3 +252,6 @@ def test_validate_clamp_without_hab_or_depth_raises():
     config["clamp"] = [{"clamp_id": "5", "hab": None, "depth": 555}]
     with pytest.raises(ValueError, match="'5'"):
         validate_mooring_config(config)
+    config["clamp"] = [{"clamp_id": "6"}]
+    with pytest.raises(ValueError, match="'6'"):
+        validate_mooring_config(config)

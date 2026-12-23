@@ -518,6 +518,11 @@ def draw_array_mooring(
     dict
         Layout with ``elements`` (positioned elements) and ``center_x``.
 
+    Raises
+    ------
+    ValueError
+        If an element has no image, as in a mooring without an inline design.
+
     """
     elements = mooring_data["elements"]
     if not elements:
