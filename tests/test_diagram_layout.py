@@ -42,6 +42,7 @@ LAYOUTS = [
     ("single", "dsK1", ONE_PAGE_PAIR),
     ("single", "dsK2", ONE_PAGE_SINGLE),
     ("single", "dsK3", ONE_PAGE_PAIR),
+    ("hardware", "test_new_elements", ONE_PAGE_SINGLE),
 ]
 
 

@@ -1,0 +1,49 @@
+name: test_new_elements_2026
+year: 2026
+status: planned
+waterdepth: 500
+cruise: test
+ship: TestShip
+deployment_time: '2026-01-01T00:00:00'
+recovery_time: '2026-01-02T00:00:00'
+planned_latitude: 65.0
+planned_longitude: -30.0
+inline:
+- position: '1'
+  label: HMBE-64 elliptical float
+  hardware_type: float
+  length: 0.9
+  image: elliptical_float.png
+- position: '2'
+  label: dyneema 8mm
+  hardware_type: rope
+  length: 10
+- position: '3'
+  label: Sediment trap
+  hardware_type: sediment_trap
+  length: 1.5
+  image: sediment_trap.png
+- position: '4'
+  label: dyneema 8mm
+  hardware_type: rope
+  length: 20
+- position: '5'
+  label: 2 Releases
+  hardware_type: release
+  length: 1.2
+  image: release_pair.png
+- position: '6'
+  label: dyneema 8mm
+  hardware_type: rope
+  length: 5
+- position: '7'
+  label: Anchor
+  hardware_type: anchor_weight
+  length: 1.0
+  image: anchor_wheel.png
+clamp:
+- serial: 'test1'
+  label: MicroCAT
+  instrument: microcat
+  image: microcat.png
+  hab: 20
