@@ -238,3 +238,14 @@ def test_validate_mooring_config_known_status_no_warning(caplog):
     with caplog.at_level(logging.WARNING, logger="mooring_diagram.tools"):
         validate_mooring_config(config)
     assert not any("status" in m.lower() for m in caplog.messages)
+
+
+def test_validate_clamp_without_hab_or_depth_raises():
+    """A clamp with ``hab: null`` and no depth gives a config error naming it."""
+    config = {
+        "name": "ds2_28_2026",
+        "waterdepth": 577,
+        "clamp": [{"label": "MicroCAT", "hab": None, "repeat": 3}],
+    }
+    with pytest.raises(ValueError, match="MicroCAT"):
+        validate_mooring_config(config)

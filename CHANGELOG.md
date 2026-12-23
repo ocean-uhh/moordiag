@@ -18,6 +18,7 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 ### Fixed
 - `moordiag array --dpi` sets the resolution of the images in the array PDF; it was ignored, so they were drawn at 100 dpi.
 - `moordiag hardware -o .` and `moordiag single -o .` write the diagram PNG to the current folder, not to `diagrams/`.
+- A clamp with neither `hab` nor `depth`, and an array mooring without an inline design, now stop with a `Config error` naming them, instead of a `TypeError` or `KeyError`.
 
 ### Removed
 - The PyPI publish workflow; moordiag is installed from GitHub (see the installation page) (#5).
