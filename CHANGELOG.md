@@ -7,6 +7,8 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 ### Added
 - Layout regression tests: for the hardware and single diagrams of the six example moorings, the page, column and alignment of each chunk, and the PDF page count (#4).
 - CI: coverage gate on one Ubuntu cell, now 70 % (measured 71 %); the other cells (Ubuntu 3.10-3.13, macOS and Windows 3.12) run without coverage (#4).
+- Element image `elliptical_float.png` for the DeepWater Buoyancy HMBE-64 elliptical float (63.8 in x 29.9 in), drawn to scale with the 44 in sphere in `ADCP_float_down.png`.
+- Element image `sediment_trap.png` and inline `hardware_type: sediment_trap`, which the single and array diagrams keep, for moorings with a sediment trap.
 
 ### Changed
 - Ruff uses the family rule set (imports, returns, simplifications, pathlib); the diagrams are unchanged (#5).

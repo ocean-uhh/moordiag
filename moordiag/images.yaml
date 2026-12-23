@@ -7,6 +7,9 @@ anchor_wheel.png:
 aquadopp_beam_up.png:
   height: 165
   width: 114
+elliptical_float.png:
+  height: 211
+  width: 377
 glass_sphere.png:
   height: 82
   width: 82
@@ -25,6 +28,9 @@ rbrsolo.png:
 release_pair.png:
   height: 192
   width: 119
+sediment_trap.png:
+  height: 140
+  width: 60
 top_float.png:
   height: 210
   width: 201

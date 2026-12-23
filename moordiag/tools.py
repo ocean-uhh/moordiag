@@ -404,7 +404,7 @@ def calculate_subplot_layout(
 
 
 # Inline hardware drawn in the single and array diagrams (clamp instruments are always drawn).
-KEEP_INLINE = {"recovery_line", "float", "release", "anchor_weight"}
+KEEP_INLINE = {"recovery_line", "float", "release", "anchor_weight", "sediment_trap"}
 
 
 def diagram_elements(enriched_config: dict[str, Any]) -> list[dict[str, Any]]:
