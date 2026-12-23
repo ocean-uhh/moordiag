@@ -81,10 +81,15 @@ def validate_mooring_config(config: object) -> None:  # noqa: C901  # to be spli
         for elem in elems:
             hab = elem.get("hab")
             if hab is None:
-                if section == "clamp" and elem.get("depth") is None:
-                    label = elem.get("label") or elem.get("serial", "?")
+                if section == "clamp" and ("hab" in elem or elem.get("depth") is None):
+                    label = (
+                        elem.get("label")
+                        or elem.get("serial")
+                        or elem.get("clamp_id", "?")
+                    )
                     raise ValueError(
-                        f"Mooring '{name}': clamp element '{label}' has no hab or depth"
+                        f"Mooring '{name}': clamp element '{label}' needs a numeric hab"
+                        " (or no hab key and a depth)"
                     )
                 continue
             if not isinstance(hab, (int, float)):

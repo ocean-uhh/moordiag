@@ -249,3 +249,6 @@ def test_validate_clamp_without_hab_or_depth_raises():
     }
     with pytest.raises(ValueError, match="MicroCAT"):
         validate_mooring_config(config)
+    config["clamp"] = [{"clamp_id": "5", "hab": None, "depth": 555}]
+    with pytest.raises(ValueError, match="'5'"):
+        validate_mooring_config(config)

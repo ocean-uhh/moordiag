@@ -523,7 +523,9 @@ def draw_array_mooring(
     if not elements:
         return {"elements": [], "center_x": x_center}
     no_image = [
-        e.get("label") or e.get("serial", "?") for e in elements if not e.get("image")
+        e.get("label") or e.get("serial") or e.get("clamp_id", "?")
+        for e in elements
+        if not e.get("image")
     ]
     if no_image:
         name = mooring_data.get("config", {}).get("name", "?")
