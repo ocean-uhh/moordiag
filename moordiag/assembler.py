@@ -15,6 +15,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 from .tools import get_deploy_status
 
+LAYOUT_DPI = 300
+
 
 def get_a4_dimensions_px(dpi: int = 300) -> tuple[int, int]:
     """Get A4 page dimensions in pixels (8.27" x 11.69")."""
@@ -222,9 +224,9 @@ def assemble_chunks_to_a4(  # noqa: C901  # to be split in its own branch (diagr
     dpi : int, default 300
         Resolution of the PDF.
     margin_px : int, default 30
-        Margin around the page content, in pixels.
+        Margin around the page content, in pixels at 300 dpi.
     gap_px : int, default 20
-        Gap between side-by-side chunks, in pixels.
+        Gap between side-by-side chunks, in pixels at 300 dpi.
     debug : bool, default False
         Print debug information.
     mooring_name : str, optional
@@ -241,7 +243,12 @@ def assemble_chunks_to_a4(  # noqa: C901  # to be split in its own branch (diagr
     if not chunk_paths:
         raise ValueError("No chunk paths provided")
 
-    a4_width, a4_height = get_a4_dimensions_px(dpi)
+    # Below LAYOUT_DPI, the resolution the pixel sizes below are set for,
+    # pages are laid out at LAYOUT_DPI and resampled to ``dpi`` when the PDF
+    # is written.
+    layout_dpi = max(dpi, LAYOUT_DPI)
+    a4_width, a4_height = get_a4_dimensions_px(layout_dpi)
+    chunk_scale = layout_dpi / dpi
 
     header_height = 80
     metadata_height = 200
@@ -291,6 +298,14 @@ def assemble_chunks_to_a4(  # noqa: C901  # to be split in its own branch (diagr
         chunk_name = Path(chunk_path).stem
 
         trimmed_img = trim_chunk_image(chunk_img)
+        if chunk_scale != 1:
+            trimmed_img = trimmed_img.resize(
+                (
+                    round(trimmed_img.width * chunk_scale),
+                    round(trimmed_img.height * chunk_scale),
+                ),
+                Image.Resampling.LANCZOS,
+            )
 
         chunks.append(
             {
@@ -323,6 +338,17 @@ def assemble_chunks_to_a4(  # noqa: C901  # to be split in its own branch (diagr
         print(f"Scale factor: {max_scale_factor:.3f}")
         print(
             f'Scaled chunk width: {scaled_chunk_width}px ({scaled_chunk_width / dpi:.2f}")'
+        )
+
+    too_tall = [
+        c["name"]
+        for c in chunks
+        if int(c["height"] * max_scale_factor) > content_height
+    ]
+    if too_tall:
+        raise ValueError(
+            f"Chunk(s) taller than the page content area ({content_height}px at"
+            f" {layout_dpi} dpi): {', '.join(too_tall)}"
         )
 
     pdf_pages = []
@@ -483,6 +509,8 @@ def assemble_chunks_to_a4(  # noqa: C901  # to be split in its own branch (diagr
         for page in pdf_pages:
             if page.mode != "RGB":
                 page = page.convert("RGB")
+            if dpi != layout_dpi:
+                page = page.resize(get_a4_dimensions_px(dpi), Image.Resampling.LANCZOS)
             rgb_pages.append(page)
 
         rgb_pages[0].save(
