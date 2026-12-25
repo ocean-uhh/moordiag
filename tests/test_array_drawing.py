@@ -7,6 +7,7 @@ import pytest
 from moordiag.array_drawing import (
     add_array_depth_labels,
     add_array_element_labels,
+    add_array_metadata_table,
     count_instruments_by_type,
     draw_array_mooring,
     parse_and_format_coordinate,
@@ -188,3 +189,22 @@ def test_place_array_images_is_deprecated(monkeypatch) -> None:
     with pytest.warns(DeprecationWarning, match="removed in 0.4.0"):
         array_drawing.place_array_images("ax", {"elements": []}, {})
     assert calls == [("ax", {"elements": []}, {})]
+
+
+def test_array_metadata_table_falls_back_to_deployment_position() -> None:
+    """An empty seabed position falls back to the deployment position."""
+    config = {
+        "name": "dsG1_1_2026",
+        "waterdepth": 685,
+        "seabed_latitude": "",
+        "deployment_latitude": 65.5,
+        "deployment_longitude": -31.25,
+    }
+    fig, ax = plt.subplots()
+    add_array_metadata_table(ax, config, [], x_center=1.0, y_bottom=2.0)
+    texts = [tt.get_text() for tt in ax.texts]
+    plt.close(fig)
+    assert any(
+        parse_and_format_coordinate(65.5, is_longitude=False) in tt for tt in texts
+    )
+    assert not any("N/A" in tt for tt in texts)

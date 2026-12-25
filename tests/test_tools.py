@@ -3,6 +3,7 @@ import logging
 import pytest
 
 from moordiag.tools import (
+    calculate_element_spacing,
     calculate_layout_positions,
     calculate_missing_depth_or_hab,
     expand_repeats,
@@ -337,20 +338,20 @@ def test_split_rope_manually_without_length_keeps_split_lengths() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_expand_repeats_steps_hab() -> None:
-    """Copies of a repeat with ``hab`` rise by 0.01 m each."""
+def test_expand_repeats_tags_copies() -> None:
+    """Copies of a repeat keep their ``hab`` and share one ``original_element_id``."""
     expanded = expand_repeats([{"hab": 20.0, "repeat": 3}, {"hab": 5.0}])
-    assert [ee["hab"] for ee in expanded] == pytest.approx([20.0, 20.01, 20.02, 5.0])
+    assert [ee["hab"] for ee in expanded] == [20.0, 20.0, 20.0, 5.0]
     assert [ee["original_element_id"] for ee in expanded] == [0, 0, 0, 1]
     assert [ee.get("repeat_index") for ee in expanded] == [0, 1, 2, None]
 
 
 def test_expand_repeats_hardware_is_deprecated() -> None:
-    """The old hardware name warns and matches ``expand_repeats(step_m=0)``."""
+    """The old hardware name warns and matches ``expand_repeats``."""
     elements = [{"hab": 20.0, "repeat": 2}, {"label": "anchor"}]
     with pytest.warns(DeprecationWarning, match="removed in 0.4.0"):
         old = expand_repeats_hardware(elements)
-    assert old == expand_repeats(elements, step_m=0)
+    assert old == expand_repeats(elements)
     assert [ee.get("hab") for ee in old] == [20.0, 20.0, None]
 
 
@@ -380,3 +381,18 @@ def test_expand_repeats_hardware_is_deprecated() -> None:
 def test_resolve_position(config: dict, expected: tuple) -> None:
     """Seabed, deployment, planned, then plain keys; None and "" are skipped."""
     assert resolve_position(config) == expected
+
+
+def test_repeat_copies_get_repeat_spacing() -> None:
+    """Copies of one repeat at the same ``hab`` get repeat spacing; others at one depth get none."""
+    config = {
+        "SPACING_PX": 30,
+        "CLOSE_SPACING_PX": 10,
+        "REPEAT_SPACING_PX": 5,
+        "CLOSE_THRESHOLD_M": 2,
+        "USE_HAB": True,
+    }
+    first, second = expand_repeats([{"hab": 20.0, "repeat": 2}])
+    other = {"hab": 20.0, "original_element_id": 7}
+    assert calculate_element_spacing(second, first, config) == 5
+    assert calculate_element_spacing(other, first, config) == 0

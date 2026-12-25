@@ -294,10 +294,8 @@ def add_array_metadata_table(
     """
     # Extract key metadata
     mooring_name = config.get("name", "Unknown")
-    waterdepth = config.get("waterdepth", "N/A")
-    latitude, longitude = (
-        vv if vv is not None else "N/A" for vv in resolve_position(config)
-    )
+    waterdepth = config.get("waterdepth")
+    latitude, longitude = resolve_position(config)
 
     # Count instruments
     instrument_counts = count_instruments_by_type(elements)
@@ -340,7 +338,7 @@ def add_array_metadata_table(
     ax.text(
         x_center,
         top - 1.5 * row_height,
-        f"{waterdepth}m",
+        f"{waterdepth}m" if waterdepth else "N/A",
         fontsize=8,
         color="black",
         horizontalalignment="center",

@@ -221,17 +221,15 @@ def calculate_element_spacing(
     prev_element_pos = get_element_position_value(prev_element, use_hab)
     depth_diff = abs(element_pos - prev_element_pos)
 
-    # Special case: elements at exactly the same depth have zero spacing
-    if depth_diff == 0:
-        return 0
-
-    # Check if these are from the same original element (same repeat group)
+    # Copies of one repeated element sit at the same depth but get repeat spacing
     current_orig_id = element.get("original_element_id")
     prev_orig_id = prev_element.get("original_element_id")
-    same_repeat_group = current_orig_id is not None and current_orig_id == prev_orig_id
-
-    if same_repeat_group:
+    if current_orig_id is not None and current_orig_id == prev_orig_id:
         return repeat_spacing_px
+
+    # Other elements at exactly the same depth have zero spacing
+    if depth_diff == 0:
+        return 0
     if depth_diff <= close_threshold_m:
         return close_spacing_px
     return spacing_px
@@ -421,22 +419,13 @@ def diagram_elements(enriched_config: dict[str, Any]) -> list[dict[str, Any]]:
     return elements
 
 
-REPEAT_STEP_M = 0.01
-
-
-def expand_repeats(
-    elements: list[dict[str, Any]], step_m: float = REPEAT_STEP_M
-) -> list[dict[str, Any]]:
+def expand_repeats(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Expand ``repeat`` elements into copies, each tagged with its ``original_element_id``.
 
     Parameters
     ----------
     elements : list of dict
         Elements; ``repeat`` (default 1) is the number of copies.
-    step_m : float, default 0.01
-        Height (m) added to ``hab`` (from 0 when absent) for each copy after
-        the first, so the spacing code sees the copies as distinct and uses
-        the repeat spacing. The hardware diagram uses 0.
 
     Returns
     -------
@@ -454,16 +443,14 @@ def expand_repeats(
             if repeat_count > 1:
                 copy["is_repeat"] = True
                 copy["repeat_index"] = ii
-                if step_m:
-                    copy["hab"] = elem.get("hab", 0) + ii * step_m
             expanded.append(copy)
     return expanded
 
 
 def expand_repeats_hardware(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Expand repeats without a height step (deprecated).
+    """Expand repeats (deprecated).
 
-    Use ``expand_repeats(elements, step_m=0)``; this name is removed in 0.4.0.
+    Use ``expand_repeats(elements)``; this name is removed in 0.4.0.
 
     Parameters
     ----------
@@ -473,16 +460,16 @@ def expand_repeats_hardware(elements: list[dict[str, Any]]) -> list[dict[str, An
     Returns
     -------
     list of dict
-        The copies, as from ``expand_repeats(elements, step_m=0)``.
+        The copies, as from ``expand_repeats(elements)``.
 
     """
     warnings.warn(
         "expand_repeats_hardware is deprecated and is removed in 0.4.0; use"
-        " expand_repeats(elements, step_m=0)",
+        " expand_repeats(elements)",
         DeprecationWarning,
         stacklevel=2,
     )
-    return expand_repeats(elements, step_m=0)
+    return expand_repeats(elements)
 
 
 def resolve_position(config: dict[str, Any]) -> tuple[Any, Any]:

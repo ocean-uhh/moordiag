@@ -100,7 +100,7 @@ def add_metadata_table(
             date = ""
         waterdepth = yaml_data.get("waterdepth")
         depth = f"{waterdepth}m" if waterdepth else ""
-        lat, long = (vv if vv is not None else "" for vv in resolve_position(yaml_data))
+        lat, long = resolve_position(yaml_data)
     else:
         ship = ""
         cruise = ""

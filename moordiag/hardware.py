@@ -414,7 +414,7 @@ def calculate_hardware_layout(
     elements: list[dict[str, Any]], image_metadata: dict[str, Any]
 ) -> dict[str, Any]:
     """Calculate layout positions for hardware elements with HAB-based positioning."""
-    expanded_elements = expand_repeats(elements, step_m=0)
+    expanded_elements = expand_repeats(elements)
     sorted_elements = expanded_elements
 
     positions = calculate_hab_based_positions(sorted_elements, image_metadata, CONFIG)
