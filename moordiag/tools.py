@@ -446,11 +446,11 @@ def expand_repeats(
 
     """
     expanded = []
-    for orig_index, elem in enumerate(elements):
+    for element_idx, elem in enumerate(elements):
         repeat_count = elem.get("repeat", 1)
         for ii in range(repeat_count):
             copy = elem.copy()
-            copy["original_element_id"] = orig_index
+            copy["original_element_id"] = element_idx
             if repeat_count > 1:
                 copy["is_repeat"] = True
                 copy["repeat_index"] = ii

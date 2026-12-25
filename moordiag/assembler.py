@@ -155,9 +155,9 @@ def add_metadata_table(
         ("Long:", long),
     ]
 
-    for i, (label, value) in enumerate(metadata_fields):
-        row = i % 3
-        col = i // 3
+    for field_idx, (label, value) in enumerate(metadata_fields):
+        row = field_idx % 3
+        col = field_idx // 3
 
         cell_x = divider_x + col * right_col_width
         cell_y = table_y + row * row_height
