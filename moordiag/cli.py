@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 
@@ -38,106 +39,91 @@ def _mooring_name_from_stem(stem: str) -> str:
     return name.removesuffix("_enriched").removesuffix("_manual")
 
 
-def cmd_hardware(args: argparse.Namespace) -> int:
-    """Run the full hardware diagram pipeline: generate → slice → assemble."""
+def run_column_pipeline(
+    args: argparse.Namespace,
+    kind: str,
+    generate: Callable[..., str | None],
+    **options: bool,
+) -> int:
+    """Generate one tall diagram, slice it, and assemble the slices into an A4 PDF.
+
+    Parameters
+    ----------
+    args : argparse.Namespace
+        Parsed arguments with ``config``, ``output_dir``, ``dpi``, ``use_hab``
+        and ``debug``.
+    kind : str
+        ``"hardware"`` or ``"single"``; names the PDF ``<mooring>_<kind>.pdf``.
+    generate : callable
+        Diagram function, called with the config path and ``output_path``,
+        ``dpi``, ``use_depth``, ``use_hab`` and ``options``.
+    **options
+        Further keyword arguments for ``generate``.
+
+    Returns
+    -------
+    int
+        0 on success, 1 when a step produced nothing.
+
+    """
     from .assembler import assemble_chunks_to_a4
-    from .hardware import generate_hardware_diagram
     from .slicer import slice_diagram
 
     output_dir = args.output_dir
     Path(output_dir).mkdir(parents=True, exist_ok=True)
 
-    # Step 1: Generate tall PNG (unlimited height)
-    png_path = generate_hardware_diagram(
+    png_path = generate(
         args.config,
         output_path=str(Path(output_dir) / "temp.png"),
         dpi=args.dpi,
         use_depth=not args.use_hab,
         use_hab=args.use_hab,
+        **options,
     )
-
     if not png_path:
-        print("Error: hardware diagram generation failed")
+        print(f"Error: {kind} diagram generation failed")
         return 1
 
-    # Step 2: Slice into A4-height chunks
-    chunk_dir = str(Path(output_dir) / "chunks")
     chunk_paths = slice_diagram(
         png_path,
-        chunk_dir,
+        str(Path(output_dir) / "chunks"),
         target_page_height_inches=9.5,
         dpi=args.dpi,
         debug=args.debug,
     )
-
     if not chunk_paths:
         print("Error: slicing produced no chunks")
         return 1
 
-    # Step 3: Assemble chunks into A4 PDF
     mooring_name = _mooring_name_from_stem(Path(args.config).stem)
-    output_pdf = str(Path(output_dir) / f"{mooring_name}_hardware.pdf")
-
     assemble_chunks_to_a4(
         chunk_paths,
-        output_pdf,
+        str(Path(output_dir) / f"{mooring_name}_{kind}.pdf"),
         dpi=args.dpi,
         debug=args.debug,
         mooring_name=mooring_name,
         config_path=args.config,
     )
-
     return 0
+
+
+def cmd_hardware(args: argparse.Namespace) -> int:
+    """Run the hardware diagram pipeline: generate, slice, assemble."""
+    from .hardware import generate_hardware_diagram
+
+    return run_column_pipeline(args, "hardware", generate_hardware_diagram)
 
 
 def cmd_single(args: argparse.Namespace) -> int:
-    """Run the streamlined diagram pipeline: generate (no shackles) → slice → assemble."""
-    from .assembler import assemble_chunks_to_a4
+    """Run the single diagram pipeline (no shackles): generate, slice, assemble."""
     from .single import generate_single_diagram
-    from .slicer import slice_diagram
 
-    output_dir = args.output_dir
-    Path(output_dir).mkdir(parents=True, exist_ok=True)
-
-    png_path = generate_single_diagram(
-        args.config,
-        output_path=str(Path(output_dir) / "temp.png"),
-        dpi=args.dpi,
-        use_depth=not args.use_hab,
-        use_hab=args.use_hab,
+    return run_column_pipeline(
+        args,
+        "single",
+        generate_single_diagram,
         show_sample_interval=args.sample_interval,
     )
-
-    if not png_path:
-        print("Error: single diagram generation failed")
-        return 1
-
-    chunk_dir = str(Path(output_dir) / "chunks")
-    chunk_paths = slice_diagram(
-        png_path,
-        chunk_dir,
-        target_page_height_inches=9.5,
-        dpi=args.dpi,
-        debug=args.debug,
-    )
-
-    if not chunk_paths:
-        print("Error: slicing produced no chunks")
-        return 1
-
-    mooring_name = _mooring_name_from_stem(Path(args.config).stem)
-    output_pdf = str(Path(output_dir) / f"{mooring_name}_single.pdf")
-
-    assemble_chunks_to_a4(
-        chunk_paths,
-        output_pdf,
-        dpi=args.dpi,
-        debug=args.debug,
-        mooring_name=mooring_name,
-        config_path=args.config,
-    )
-
-    return 0
 
 
 def cmd_enrich(args: argparse.Namespace) -> int:

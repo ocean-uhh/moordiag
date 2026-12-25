@@ -1,307 +1,203 @@
 #!/usr/bin/env python3
-"""Page generation and layout functions for mooring diagram generator."""
+"""Draw one column of positioned mooring elements as a PNG and a PDF page."""
 
 from __future__ import annotations
 
-import os
+import warnings
+from pathlib import Path
 from typing import Any
 
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 
 from .drawing import (
-    add_continuation_indicator,
     add_depth_labels,
     add_element_labels,
-    add_metadata_box,
     draw_mooring_line,
     place_images,
 )
-from .tools import calculate_subplot_layout, get_deploy_status
+from .tools import calculate_subplot_layout
+
+CONTENT_WIDTH_INCHES = 5.5
 
 
-def generate_single_page(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
-    page_data: dict[str, Any],
+def generate_single_page(
+    layout: dict[str, Any],
     config: dict[str, Any],
     image_metadata: dict[str, Any],
-    page_num: int,
-    total_pages: int,
     output_dir: str,
     dpi: int = 300,
-    temp_file: bool = False,
-    skip_metadata: bool = False,
-    debug_mode: bool = False,
+    *legacy_args: int | str | bool,
+    **legacy_kwargs: int | str | bool,
 ) -> str:
-    """Generate a single page of the mooring diagram."""
-    mooring_name = config.get("name", "mooring")
-    use_hab = config.get("USE_HAB", False)
+    """Draw a mooring as one centered column, sized to its elements.
 
-    # Get page layout parameters from config
-    PAGE_WIDTH = config.get("PAGE_WIDTH", 8.27)
-    PAGE_HEIGHT = config.get("PAGE_HEIGHT", 11.69)
-    Y_LIMIT_TOP = config.get("Y_LIMIT_TOP", 10.5)
-    Y_LIMIT_BOTTOM = config.get("Y_LIMIT_BOTTOM", -1.5)
+    Parameters
+    ----------
+    layout : dict
+        Layout with ``elements``: positioned elements, each with
+        ``element``, ``y`` and ``height_inches``.
+    config : dict
+        Drawing configuration; ``name``, ``HARDWARE_MODE``, ``USE_HAB`` and
+        ``SHOW_SAMPLE_INTERVAL`` are read here.
+    image_metadata : dict
+        Element image sizes, keyed by file name.
+    output_dir : str
+        Folder for ``<name>.png`` and ``<name>.pdf``.
+    dpi : int, default 300
+        Resolution of the PNG.
+    *legacy_args, **legacy_kwargs : int, str or bool
+        The arguments before 0.2.0, when ``layout`` was ``page_data`` with
+        ``left``, ``right`` and ``has_anchor``. They warn and are removed in
+        0.4.0.
 
-    if temp_file:
-        if debug_mode:
-            output_path = f"{output_dir}/{mooring_name}_temp_measure.png"
-            _title = "temp measurement"
-        else:
-            # In non-debug mode, use a temporary file that will be cleaned up
-            import tempfile
+    Returns
+    -------
+    str
+        Path of the PNG.
 
-            temp_fd, output_path = tempfile.mkstemp(
-                suffix=".png", prefix="temp_measure_"
-            )
-            os.close(
-                temp_fd
-            )  # Close the file descriptor, we'll overwrite with matplotlib
-            _title = "temp measurement"
-    elif total_pages > 1:
-        output_path = f"{output_dir}/{mooring_name}_page{page_num}.png"
-        _title = f"{mooring_name.replace('_', '-')} - page {page_num} of {total_pages}"
+    """
+    if "left" in layout:
+        return legacy_single_page(
+            layout,
+            config,
+            image_metadata,
+            output_dir,
+            dpi,
+            *legacy_args,
+            **legacy_kwargs,
+        )
+    elements = layout["elements"]
+    if elements:
+        max_y = max(pos["y"] + pos["height_inches"] / 2 for pos in elements)
+        min_y = min(pos["y"] - pos["height_inches"] / 2 for pos in elements)
     else:
-        output_path = f"{output_dir}/{mooring_name}.png"
-        deploy_status = get_deploy_status(config)
+        max_y, min_y = 10.0, 0.0
+    content_height = max_y - min_y + 1.0
+    print(f'Content size: {CONTENT_WIDTH_INCHES:.2f}" x {content_height:.2f}"')
 
-    # Create figure
-    fig, ax = plt.subplots(figsize=(PAGE_WIDTH, PAGE_HEIGHT))
+    page_width = CONTENT_WIDTH_INCHES + 1.0
+    page_config = {
+        **config,
+        "PAGE_WIDTH": page_width,
+        "PAGE_HEIGHT": content_height + 1.0,
+        "Y_LIMIT_TOP": content_height,
+        "Y_LIMIT_BOTTOM": min_y - 0.5,
+    }
+    output_path = str(Path(output_dir) / f"{config.get('name', 'mooring')}.png")
+
+    fig, ax = plt.subplots(figsize=(page_width, content_height + 1.0))
     fig.patch.set_facecolor("white")
     ax.set_facecolor("white")
-
-    # Set up axes
-    ax.set_xlim(0, PAGE_WIDTH)
-    ax.set_ylim(Y_LIMIT_BOTTOM, Y_LIMIT_TOP)
+    ax.set_xlim(0, page_width)
+    ax.set_ylim(min_y - 0.5, content_height)
     ax.axis("off")
 
-    # Page title: mooring name (left) and page number (right)
-    if not skip_metadata:
-        deploy_status = get_deploy_status(config)
-        left_title = f"{mooring_name.replace('_', '-')} ({deploy_status})"
-        right_title = f"page {page_num}/{total_pages}"
-        ax.text(
-            0.1,
-            Y_LIMIT_TOP - 0.5,
-            left_title,
-            fontsize=16,
-            fontweight="bold",
-            verticalalignment="top",
-            horizontalalignment="left",
-        )
-        ax.text(
-            PAGE_WIDTH - 0.1,
-            Y_LIMIT_TOP - 0.5,
-            right_title,
-            fontsize=16,
-            fontweight="bold",
-            verticalalignment="top",
-            horizontalalignment="right",
-        )
+    column = calculate_subplot_layout(
+        elements, image_metadata, "top_down", page_width / 2, page_config
+    )
+    has_anchor = any(
+        item["element"].get("hardware_type") == "anchor_weight" for item in elements
+    )
+    if not has_anchor:
+        draw_mooring_line(ax, column, start="below")
+    elif not page_config.get("HARDWARE_MODE", False):
+        draw_mooring_line(ax, column, start="top")
+    place_images(ax, column, image_metadata, page_config)
+    add_depth_labels(ax, column, page_config.get("USE_HAB", False), page_config)
+    add_element_labels(
+        ax,
+        column,
+        show_sample_interval=page_config.get("SHOW_SAMPLE_INTERVAL", False),
+    )
+    draw_mooring_line(ax, column, start="center", alpha=0.7)
 
-    # Check if we have a single column layout (center it)
-    has_left = len(page_data["left"]) > 0
-    has_right = len(page_data["right"]) > 0
-
-    if has_left and has_right:
-        # Two column layout
-        left_layout = calculate_subplot_layout(
-            page_data["left"], image_metadata, "top_down", PAGE_WIDTH / 4 - 0.3, config
-        )
-        right_layout = calculate_subplot_layout(
-            page_data["right"],
-            image_metadata,
-            "bottom_up",
-            3 * PAGE_WIDTH / 4 - 0.3,
-            config,
-        )
-
-        # Determine which column has the topmost element (shallowest depth/highest HAB)
-        is_topmost_page = page_num == 1
-        left_is_topmost = False
-        right_is_topmost = False
-
-        if is_topmost_page:
-            use_hab = config.get("USE_HAB", False)
-
-            # Find the shallowest element in each column based on raw depth/HAB values
-            left_shallowest = None
-            right_shallowest = None
-
-            if page_data["left"]:
-                left_elements = [item["element"] for item in page_data["left"]]
-                if use_hab:
-                    left_shallowest = max(elem.get("hab", 0) for elem in left_elements)
-                else:
-                    left_shallowest = max(
-                        elem.get("depth", -9999) for elem in left_elements
-                    )  # Most negative = deepest
-
-            if page_data["right"]:
-                right_elements = [item["element"] for item in page_data["right"]]
-                if use_hab:
-                    right_shallowest = max(
-                        elem.get("hab", 0) for elem in right_elements
-                    )
-                else:
-                    right_shallowest = max(
-                        elem.get("depth", -9999) for elem in right_elements
-                    )  # Most negative = deepest
-
-            # Determine which column has the topmost (shallowest) element
-            if left_shallowest is not None and right_shallowest is not None:
-                if left_shallowest > right_shallowest:
-                    left_is_topmost = True
-                else:
-                    right_is_topmost = True
-            elif left_shallowest is not None:
-                left_is_topmost = True
-            elif right_shallowest is not None:
-                right_is_topmost = True
-
-        # Draw both columns
-        # Check if anchor is in left column (when right column is empty but page has anchor)
-        left_has_anchor = page_data["has_anchor"] and len(page_data["right"]) == 0
-        draw_mooring_line(
-            ax,
-            left_layout,
-            is_anchor_column=left_has_anchor,
-            is_topmost_column=left_is_topmost,
-            config=config,
-        )
-        place_images(ax, left_layout, image_metadata, config)
-        add_depth_labels(ax, left_layout, use_hab, config)
-        add_element_labels(
-            ax,
-            left_layout,
-            show_sample_interval=config.get("SHOW_SAMPLE_INTERVAL", False),
-        )
-
-        # Add continuation indicator on left column for all pages
-        add_continuation_indicator(ax, left_layout, "left")
-
-        draw_mooring_line(
-            ax,
-            right_layout,
-            is_anchor_column=page_data["has_anchor"],
-            is_topmost_column=right_is_topmost,
-            config=config,
-        )
-        place_images(ax, right_layout, image_metadata, config)
-        add_depth_labels(ax, right_layout, use_hab, config)
-        add_element_labels(
-            ax,
-            right_layout,
-            show_sample_interval=config.get("SHOW_SAMPLE_INTERVAL", False),
-        )
-
-        add_mooring_backbone_line(ax, left_layout)
-        add_mooring_backbone_line(ax, right_layout)
-
-    elif has_right:
-        # Single right column - center it
-        center_layout = calculate_subplot_layout(
-            page_data["right"], image_metadata, "bottom_up", PAGE_WIDTH / 2, config
-        )
-
-        # Check if this is the topmost page for single column
-        is_topmost_page = page_num == 1
-        draw_mooring_line(
-            ax,
-            center_layout,
-            is_anchor_column=page_data["has_anchor"],
-            is_topmost_column=is_topmost_page,
-            config=config,
-        )
-        place_images(ax, center_layout, image_metadata, config)
-        add_depth_labels(ax, center_layout, use_hab, config)
-        add_element_labels(
-            ax,
-            center_layout,
-            show_sample_interval=config.get("SHOW_SAMPLE_INTERVAL", False),
-        )
-
-        # Add continuation indicator if not the last page
-        if page_num < total_pages:
-            add_continuation_indicator(ax, center_layout, "left")
-
-        add_mooring_backbone_line(ax, center_layout)
-
-    elif has_left:
-        # Single left column - center it
-        center_layout = calculate_subplot_layout(
-            page_data["left"], image_metadata, "top_down", PAGE_WIDTH / 2, config
-        )
-
-        # Check if this is the topmost page for single column
-        is_topmost_page = page_num == 1
-        draw_mooring_line(
-            ax,
-            center_layout,
-            is_anchor_column=page_data["has_anchor"],
-            is_topmost_column=is_topmost_page,
-            config=config,
-        )
-        place_images(ax, center_layout, image_metadata, config)
-        add_depth_labels(ax, center_layout, use_hab, config)
-        add_element_labels(
-            ax,
-            center_layout,
-            show_sample_interval=config.get("SHOW_SAMPLE_INTERVAL", False),
-        )
-
-        # Add continuation indicator if not the last page
-        if page_num < total_pages:
-            add_continuation_indicator(ax, center_layout, "left")
-
-        add_mooring_backbone_line(ax, center_layout)
-
-    # Add metadata box to all pages (unless skipped)
-    if not skip_metadata:
-        add_metadata_box(ax, config)
-
-    # Save diagram as PNG
     plt.savefig(
         output_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none"
     )
-
-    # Also save as PDF (full paper size, no cropping)
     pdf_path = output_path.replace(".png", ".pdf")
     plt.savefig(pdf_path, facecolor="white", edgecolor="none")
     plt.close()
 
-    print(f"Page {page_num} saved to: {output_path}")
-    print(f"Page {page_num} PDF saved to: {pdf_path}")
+    print(f"Page 1 saved to: {output_path}")
+    print(f"Page 1 PDF saved to: {pdf_path}")
     return output_path
 
 
-def add_mooring_backbone_line(ax: Axes, layout: dict[str, Any]) -> None:
-    """Add a thin black vertical line representing the mooring backbone from anchor to top."""
-    if not layout or "elements" not in layout or not layout["elements"]:
-        return
+def legacy_single_page(
+    page_data: dict[str, Any],
+    config: dict[str, Any],
+    image_metadata: dict[str, Any],
+    page_num: int = 1,
+    total_pages: int = 1,
+    output_dir: str = ".",
+    dpi: int = 300,
+    temp_file: bool = False,  # noqa: ARG001  # pre-0.2.0 argument, ignored
+    skip_metadata: bool = True,  # noqa: ARG001  # pre-0.2.0 argument, ignored
+    debug_mode: bool = False,  # noqa: ARG001  # pre-0.2.0 argument, ignored
+) -> str:
+    """Draw a page from the pre-0.2.0 ``generate_single_page`` arguments.
 
-    elements = layout["elements"]
-    if not elements:
-        return
+    A one-column first page (``right`` empty, page 1 of 1) is drawn exactly as
+    before; a two-column or later page is drawn as one column.
 
-    sorted_elems = sorted(elements, key=lambda e: e["y"])
-    bottom_elem = sorted_elems[0]
-    top_elem = sorted_elems[-1]
+    Parameters
+    ----------
+    page_data : dict
+        ``left`` and ``right`` lists of positioned elements, and ``has_anchor``.
+    config : dict
+        Drawing configuration.
+    image_metadata : dict
+        Element image sizes, keyed by file name.
+    page_num : int, default 1
+        Page number.
+    total_pages : int, default 1
+        Number of pages.
+    output_dir : str, default "."
+        Folder for the PNG and PDF.
+    dpi : int, default 300
+        Resolution of the PNG.
+    temp_file, skip_metadata, debug_mode : bool
+        Accepted and ignored.
 
-    # Backbone starts at center of anchor
-    min_y = bottom_elem["y"]
+    Returns
+    -------
+    str
+        Path of the PNG.
 
-    # Backbone stops at bottom edge of topmost element (e.g. bottom of recovery_line image)
-    max_y = top_elem["y"] - top_elem.get("height_inches", 0) / 2
-
-    # Draw thin black line at center x position (typically around 3.25" for center column)
-    center_x = layout.get("center_x", 3.25)
-
-    # Draw the backbone line behind all other elements
-    ax.plot(
-        [center_x, center_x],
-        [min_y, max_y],
-        color="black",
-        linewidth=0.5,
-        alpha=0.7,
-        zorder=0,
+    """
+    message = (
+        "generate_single_page(page_data, config, image_metadata, page_num,"
+        " total_pages, output_dir, ...) is deprecated and is removed in 0.4.0;"
+        " use generate_single_page({'elements': ...}, config, image_metadata,"
+        " output_dir, dpi)"
     )
+    if page_data["right"] or page_num != 1 or total_pages != 1:
+        message += "; two-column and later pages are drawn as one column, which differs"
+    warnings.warn(message, DeprecationWarning, stacklevel=3)
+    layout = {"elements": page_data["left"] + page_data["right"]}
+    return generate_single_page(layout, config, image_metadata, output_dir, dpi)
+
+
+def add_mooring_backbone_line(ax: Axes, layout: dict[str, Any]) -> None:
+    """Draw the mooring line from the bottom element's center (deprecated).
+
+    Use ``draw_mooring_line(ax, layout, start="center", alpha=0.7)``; this name
+    is removed in 0.4.0.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes to draw on.
+    layout : dict
+        Layout with ``elements`` and ``center_x``.
+
+    """
+    warnings.warn(
+        "add_mooring_backbone_line is deprecated and is removed in 0.4.0; use"
+        ' draw_mooring_line(ax, layout, start="center", alpha=0.7)',
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    if layout and layout.get("elements"):
+        draw_mooring_line(ax, layout, start="center", alpha=0.7)

@@ -121,45 +121,8 @@ def generate_single_diagram(
     total_elements = len(layout["elements"])
     print(f"Processing {total_elements} elements in streamlined mode")
 
-    page_data = {
-        "left": layout["elements"],
-        "right": [],
-        "has_anchor": any(
-            elem["element"].get("hardware_type") == "anchor_weight"
-            for elem in layout["elements"]
-        ),
-    }
-
-    # Content bounds come directly from image-size layout (no temp pass needed)
-    if layout["elements"]:
-        max_y = max(pos["y"] + pos["height_inches"] / 2 for pos in layout["elements"])
-        min_y = min(pos["y"] - pos["height_inches"] / 2 for pos in layout["elements"])
-    else:
-        max_y, min_y = 10.0, 0.0
-    content_height = max_y - min_y + 1.0
-    content_width = 5.5
-
-    print(f'Content size: {content_width:.2f}" x {content_height:.2f}"')
-
-    exact_config = {**config, **current_config}
-    exact_config["PAGE_WIDTH"] = content_width + 1.0
-    exact_config["PAGE_HEIGHT"] = content_height + 1.0
-    exact_config["Y_LIMIT_TOP"] = content_height
-    exact_config["Y_LIMIT_BOTTOM"] = min_y - 0.5
-
-    _config_base = Path(config_path).stem.replace("_manual.mooring", "")
-
-    print("Generating streamlined diagram...")
-
     page_path = generate_single_page(
-        page_data,
-        exact_config,
-        image_metadata,
-        1,
-        1,
-        output_dir,
-        dpi,
-        skip_metadata=True,
+        layout, {**config, **current_config}, image_metadata, output_dir, dpi
     )
 
     print(f"Streamlined mooring diagram saved to: {page_path}")

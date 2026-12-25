@@ -3,14 +3,12 @@
 
 from __future__ import annotations
 
+import warnings
 from pathlib import Path
 from typing import Any
 
 from matplotlib.axes import Axes
-from matplotlib.patches import Rectangle
 from PIL import Image
-
-from .coordinates import CoordConverter
 
 
 def get_element_image_path(image_filename: str) -> str:
@@ -21,194 +19,219 @@ def get_element_image_path(image_filename: str) -> str:
 def draw_mooring_line(
     ax: Axes,
     layout: dict[str, Any],
+    start: str = "top",
+    alpha: float = 1.0,
+    **legacy: bool | dict[str, Any] | None,
+) -> None:
+    """Draw the mooring line behind the images, up to the bottom of the top element.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes to draw on.
+    layout : dict
+        Layout with ``elements`` (positioned elements, each with ``y`` and
+        ``height_inches``) and ``center_x``.
+    start : {"top", "center", "below"}, default "top"
+        Where the line starts: the top of the bottom element, its center, or
+        0.3 in below it. With ``"below"``, a single element gets no line.
+    alpha : float, default 1.0
+        Line opacity.
+    **legacy : bool or dict
+        ``is_anchor_column``, ``is_topmost_column`` and ``config``, the
+        arguments before 0.2.0. They warn and are removed in 0.4.0.
+
+    """
+    if legacy:
+        start = legacy_line_start(layout, **legacy)
+        if start is None:
+            return
+    elements = layout["elements"]
+    if not elements or (start == "below" and len(elements) < 2):
+        return
+    if start not in ("top", "center", "below"):
+        raise ValueError(f"start must be 'top', 'center' or 'below', not {start!r}")
+
+    bottom_element = min(elements, key=lambda x: x["y"] - x["height_inches"] / 2)
+    top_element = max(elements, key=lambda x: x["y"] + x["height_inches"] / 2)
+    if start == "top":
+        line_start_y = bottom_element["y"] + bottom_element["height_inches"] / 2
+    elif start == "center":
+        line_start_y = min(item["y"] for item in elements)
+    else:
+        line_start_y = bottom_element["y"] - bottom_element["height_inches"] / 2 - 0.3
+    line_end_y = top_element["y"] - top_element["height_inches"] / 2
+
+    center_x = layout["center_x"]
+    ax.plot(
+        [center_x, center_x],
+        [line_start_y, line_end_y],
+        color="black",
+        linewidth=0.5,
+        alpha=alpha,
+        zorder=0,
+    )
+
+
+def legacy_line_start(
+    layout: dict[str, Any],
     is_anchor_column: bool = False,
     is_topmost_column: bool = False,
     config: dict[str, Any] | None = None,
-) -> None:
-    """Draw the continuous mooring line behind all images with appropriate extensions."""
-    if not layout["elements"]:
-        return
+) -> str | None:
+    """Translate the pre-0.2.0 ``draw_mooring_line`` arguments into ``start``.
 
-    # Find the vertical extent of all images
-    top_y = max(item["y"] + item["height_inches"] / 2 for item in layout["elements"])
-    bottom_y = min(item["y"] - item["height_inches"] / 2 for item in layout["elements"])
+    The one-column page used only the anchor column and the topmost column,
+    and those map exactly; a continuation column of the removed two-column
+    page is drawn as ``"below"``.
 
-    center_x = layout["center_x"]
+    Parameters
+    ----------
+    layout : dict
+        Layout with ``elements``.
+    is_anchor_column : bool, default False
+        The column holds the anchor.
+    is_topmost_column : bool, default False
+        The column holds the top of the mooring.
+    config : dict, optional
+        Drawing configuration; ``HARDWARE_MODE`` is read.
 
-    # Extension distance
-    extension = 0.3
-    extended_top = top_y + extension
+    Returns
+    -------
+    str or None
+        The ``start`` value, or None where no line was drawn.
 
+    """
+    has_anchor = any(
+        item["element"].get("hardware_type") == "anchor_weight"
+        for item in layout["elements"]
+    )
+    exact = is_anchor_column or (is_topmost_column and not has_anchor)
+    message = (
+        "draw_mooring_line(is_anchor_column=, is_topmost_column=, config=) is"
+        ' deprecated and is removed in 0.4.0; use start="top" or start="below"'
+    )
+    if not exact:
+        message += "; this column is drawn as start='below', which differs"
+    warnings.warn(message, DeprecationWarning, stacklevel=3)
     if is_anchor_column:
-        # Right column (anchor): For hardware diagrams, don't draw line above anchor
-        # The anchor is the bottom of the mooring, no need for extension line
-        if config and config.get("HARDWARE_MODE", False):
-            pass  # Don't draw any line above anchor in hardware mode
-        else:
-            # Non-hardware diagrams: draw from top of anchor to bottom of top element
-            bottom_element = min(
-                layout["elements"], key=lambda x: x["y"] - x["height_inches"] / 2
-            )
-            bottom_element_top = (
-                bottom_element["y"] + bottom_element["height_inches"] / 2
-            )
-            top_element = max(
-                layout["elements"], key=lambda x: x["y"] + x["height_inches"] / 2
-            )
-            top_element_bottom = top_element["y"] - top_element["height_inches"] / 2
-            ax.plot(
-                [center_x, center_x],
-                [bottom_element_top, top_element_bottom],
-                "k-",
-                linewidth=0.5,
-                zorder=0,
-            )
+        return None if (config or {}).get("HARDWARE_MODE", False) else "top"
+    return "below"
+
+
+def group_repeats(layout: dict[str, Any]) -> list[list[dict[str, Any]]]:
+    """Group positioned elements by ``original_element_id``, so a repeat is one group.
+
+    Parameters
+    ----------
+    layout : dict
+        Layout with ``elements`` (positioned elements, each with ``element``).
+
+    Returns
+    -------
+    list of list of dict
+        Groups in the order their first element appears; elements without an
+        ``original_element_id`` share one group.
+
+    """
+    groups: dict[Any, list[dict[str, Any]]] = {}
+    for item in layout["elements"]:
+        orig_id = item["element"].get("original_element_id", "single")
+        groups.setdefault(orig_id, []).append(item)
+    return list(groups.values())
+
+
+def label_and_serial(
+    element: dict[str, Any],
+    show_sample_interval: bool = False,
+    rope_length: bool = True,
+) -> tuple[str, str]:
+    """Return an element's label and the serial number to print beside it.
+
+    Parameters
+    ----------
+    element : dict
+        Mooring element.
+    show_sample_interval : bool, default False
+        Append the sample interval in seconds to the serial number.
+    rope_length : bool, default True
+        Append ``(<length>m)`` to a rope's label.
+
+    Returns
+    -------
+    tuple of str
+        The label, with the rope length if asked for; and the serial
+        number, ``"_______"`` for a blank ``0000``, or ``""`` for ``n/a``.
+
+    """
+    label = element.get("label") or ""
+    if rope_length and element.get("hardware_type", "") == "rope" and label:
+        label += f" ({element.get('length', 0)}m)"
+
+    serial = str(element.get("serial", "n/a") or "n/a")
+    if serial.lower() == "n/a":
+        return label, ""
+    if serial == "0000":
+        return label, "_______"
+    rate = element.get("sample_interval_seconds")
+    if show_sample_interval and rate is not None:
+        serial = f"{serial} ({rate})"
+    return label, serial
+
+
+def group_label_position(
+    group_items: list[dict[str, Any]], offset: float, rope_top: bool = True
+) -> tuple[float, float]:
+    """Return the x and y of a group's label, ``offset`` inches right of the images.
+
+    Parameters
+    ----------
+    group_items : list of dict
+        Positioned elements of one group, from :func:`group_repeats`.
+    offset : float
+        Distance in inches from the image center to the label.
+    rope_top : bool, default True
+        Put a rope's label 0.2 in below its top instead of at its middle.
+
+    Returns
+    -------
+    tuple of float
+        Label x and y.
+
+    """
+    top_y = max(item["y"] + item["height_inches"] / 2 for item in group_items)
+    if len(group_items) == 1:
+        middle_y = group_items[0]["y"]
     else:
-        # Left column behavior depends on whether it's the topmost column
-        extended_bottom = bottom_y - extension
-
-        # Check if there's an anchor in this layout - if so, don't extend below it
-        has_anchor_in_layout = any(
-            element.get("hardware_type") == "anchor_weight"
-            for element in layout["elements"]
-        )
-        if has_anchor_in_layout:
-            # Find the anchor and use its bottom as the limit
-            anchor_elements = [
-                element
-                for element in layout["elements"]
-                if element.get("hardware_type") == "anchor_weight"
-            ]
-            if anchor_elements:
-                anchor = anchor_elements[0]  # Take the first anchor if multiple
-                anchor_bottom = anchor["y"] - anchor["height_inches"] / 2
-                extended_bottom = max(
-                    extended_bottom, anchor_bottom
-                )  # Don't go below anchor
-
-        if is_topmost_column:
-            # Topmost column: don't draw any line above the topmost element
-            # Only draw from bottom extension to the bottom of the topmost element
-            top_element = max(
-                layout["elements"], key=lambda x: x["y"] + x["height_inches"] / 2
-            )
-            top_element_bottom = top_element["y"] - top_element["height_inches"] / 2
-
-            # Only draw if there are multiple elements - if only one element, draw no line above it
-            if len(layout["elements"]) > 1:
-                ax.plot(
-                    [center_x, center_x],
-                    [extended_bottom, top_element_bottom],
-                    "k-",
-                    linewidth=0.5,
-                    zorder=0,
-                )
-            # If only one element on the topmost page, draw no mooring line at all
-        else:
-            # Continuation column: extend both above and below
-            ax.plot(
-                [center_x, center_x],
-                [extended_bottom, extended_top],
-                "k-",
-                linewidth=0.5,
-                zorder=0,
-            )
+        bottom_y = min(item["y"] - item["height_inches"] / 2 for item in group_items)
+        middle_y = (bottom_y + top_y) / 2
+    is_rope = group_items[0]["element"].get("hardware_type", "") == "rope"
+    label_y = top_y - 0.2 if rope_top and is_rope else middle_y
+    return group_items[0]["x"] + offset, label_y
 
 
-def add_element_labels(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
+def add_element_labels(
     ax: Axes, layout: dict[str, Any], show_sample_interval: bool = False
 ) -> None:
-    """Add element labels to the right of each image or repeat group."""
-    # Group elements by their original element ID to handle repeats
-    element_groups = {}
-    for item in layout["elements"]:
-        element = item["element"]
-        orig_id = element.get("original_element_id", "single")
-        if orig_id not in element_groups:
-            element_groups[orig_id] = []
-        element_groups[orig_id].append(item)
+    """Add element labels to the right of each image or repeat group.
 
-    # Add element labels for each group
-    for group_items in element_groups.values():
-        if len(group_items) == 1:
-            # Single element - label at its center
-            item = group_items[0]
-            element = item["element"]
-            label_text = element.get("label") or ""
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes to draw on.
+    layout : dict
+        Layout with ``elements`` (positioned elements).
+    show_sample_interval : bool, default False
+        Append the sample interval in seconds to serial numbers.
 
-            # For rope elements, add length in parentheses
-            hardware_type = element.get("hardware_type", "")
-            if hardware_type == "rope" and label_text:
-                length = element.get("length", 0)
-                label_text += f" ({length}m)"
-
-            # Add serial number if it's not 'n/a' or '0000'
-            serial = str(element.get("serial", "n/a") or "n/a")
-            if (
-                show_sample_interval
-                and serial
-                and serial.lower() not in ("n/a", "0000")
-            ):
-                rate = element.get("sample_interval_seconds")
-                if rate is not None:
-                    serial = f"{serial} ({rate})"
-            if serial and serial.lower() != "n/a" and serial != "0000":
-                label_text += f"  {serial}"
-            elif serial and serial.lower() != "n/a":
-                label_text += "  _______"
-
-            right_shift = 0.5
-            label_x = item["x"] + right_shift  # 0.5 inches to the right
-
-            # For rope elements, position label near top of rope but slightly lower
-            if hardware_type == "rope":
-                label_y = (
-                    item["y"] + item["height_inches"] / 2 - 0.2
-                )  # Near top but 0.2" lower
-            else:
-                label_y = item["y"]  # Center for other elements
-        else:
-            # Repeat group - label at middle of the group
-            min_y = min(item["y"] - item["height_inches"] / 2 for item in group_items)
-            max_y = max(item["y"] + item["height_inches"] / 2 for item in group_items)
-            middle_y = (min_y + max_y) / 2
-
-            element = group_items[0]["element"]
-            label_text = element.get("label") or ""
-
-            # For rope elements, add length in parentheses
-            hardware_type = element.get("hardware_type", "")
-            if hardware_type == "rope" and label_text:
-                length = element.get("length", 0)
-                label_text += f" ({length}m)"
-
-            # Add serial number if it's not 'n/a' or '0000'
-            serial = str(element.get("serial", "n/a") or "n/a")
-            if (
-                show_sample_interval
-                and serial
-                and serial.lower() not in ("n/a", "0000")
-            ):
-                rate = element.get("sample_interval_seconds")
-                if rate is not None:
-                    serial = f"{serial} ({rate})"
-            if serial and serial.lower() != "n/a" and serial != "0000":
-                label_text += f"  {serial}"
-            elif serial and serial.lower() != "n/a":
-                label_text += "  _______"
-
-            label_x = group_items[0]["x"] + 0.5  # 0.5 inches to the right
-
-            # Rope labels sit 0.2" below the top of the rope; others at the middle.
-            label_y = max_y - 0.2 if hardware_type == "rope" else middle_y
-
-        if not (label_text or "").strip():
+    """
+    for group_items in group_repeats(layout):
+        element = group_items[0]["element"]
+        label, serial = label_and_serial(element, show_sample_interval)
+        label_text = f"{label}  {serial}" if serial else label
+        if not label_text.strip():
             continue
-
-        # Add text label (blue for ropes, black for others)
-        element = group_items[0]["element"] if len(group_items) > 1 else item["element"]
-        text_color = "blue" if element.get("hardware_type") == "rope" else "black"
-
+        label_x, label_y = group_label_position(group_items, 0.5)
         ax.text(
             label_x,
             label_y,
@@ -216,7 +239,7 @@ def add_element_labels(  # noqa: C901  # to be split in its own branch (diagram 
             horizontalalignment="left",
             verticalalignment="center",
             fontsize=8,
-            color=text_color,
+            color="blue" if element.get("hardware_type") == "rope" else "black",
         )
 
 
@@ -421,39 +444,6 @@ def add_depth_labels(
             fontsize=10,
             color="black",
         )
-
-
-def add_continuation_indicator(
-    ax: Axes, layout: dict[str, Any], subplot_type: str
-) -> None:
-    """Add dashed line and 'continued...' label to indicate mooring continues."""
-    center_x = layout["center_x"]
-
-    if subplot_type == "left" and layout["elements"]:
-        # Add indicator just below the lowest element in left column
-        lowest_element = min(
-            layout["elements"], key=lambda x: x["y"] - x["height_inches"] / 2
-        )
-        lowest_bottom = lowest_element["y"] - lowest_element["height_inches"] / 2
-        y_pos = lowest_bottom - 0.3  # Just below the lowest element
-
-        ax.plot(
-            [center_x - 0.3, center_x + 0.3],
-            [y_pos, y_pos],
-            "k--",
-            linewidth=1,
-            zorder=5,
-        )
-        ax.text(
-            center_x + 0.4,
-            y_pos,
-            "continued...",
-            fontsize=10,
-            style="italic",
-            verticalalignment="center",
-            zorder=20,
-        )
-    # No continuation indicator for right subplot
 
 
 def place_images(
@@ -953,190 +943,3 @@ def add_rope_distance_markers(  # noqa: C901  # to be split in its own branch (d
                 weight="normal",
                 rotation=90,
             )
-
-
-def add_metadata_box(ax: Axes, config: dict[str, Any]) -> None:  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
-    """Add metadata box across bottom of page with title section and table."""
-    # Extract metadata from config
-    mooring_name = config.get("name", "Unknown")
-    ship = config.get("ship", "Unknown")
-    cruise = config.get("cruise", "Unknown")
-    # Handle blank/missing values for latitude, longitude, and water depth
-    # Check for deployed status and use seabed coordinates if available
-    status = config.get("status", "")
-    if (
-        (status.lower() == "deployed")
-        and config.get("seabed_latitude") is not None
-        and config.get("seabed_longitude") is not None
-    ):
-        latitude = config.get("seabed_latitude", "")
-        longitude = config.get("seabed_longitude", "")
-    else:
-        latitude = config.get("latitude", "")
-        longitude = config.get("longitude", "")
-
-    water_depth = config.get("waterdepth", "")
-
-    # Convert None or "none" values to empty strings
-    if not latitude or str(latitude).lower() == "none":
-        latitude = ""
-    if not longitude or str(longitude).lower() == "none":
-        longitude = ""
-    if not water_depth or str(water_depth).lower() == "none":
-        water_depth = ""
-    deployment_time = config.get("deployment_time", "N/A")
-
-    # Extract date from deployment_time (YYYY-MM-DD format)
-    date_str = "N/A"
-    if deployment_time != "N/A":
-        try:
-            date_str = deployment_time.split("T")[0]  # Get date part before 'T'
-        except AttributeError:
-            date_str = deployment_time
-
-    # Get axis limits
-    xlims = ax.get_xlim()
-
-    # Box spans most of page width in negative space below mooring
-    box_left = xlims[0] + 0.3
-    box_right = xlims[1] - 0.3
-    box_width = box_right - box_left
-    box_bottom = -1.3  # In negative space
-    box_top = -0.5  # Just below y=0
-
-    # Add background box
-    rect = Rectangle(
-        (box_left, box_bottom),
-        box_width,
-        box_top - box_bottom,
-        facecolor="white",
-        edgecolor="black",
-        linewidth=2,
-        zorder=10,
-    )
-    ax.add_patch(rect)
-
-    # Left 2/5 - Title section
-    title_section_width = box_width * 0.4
-    title_x = box_left + 0.2
-    title_y = box_top - 0.2
-
-    # Add bold title
-    ax.text(
-        title_x,
-        title_y,
-        mooring_name.replace("_", "-"),
-        fontsize=12,
-        fontweight="bold",
-        color="black",
-        verticalalignment="top",
-        zorder=20,
-    )
-
-    # Add subtitle
-    ax.text(
-        title_x,
-        title_y - 0.2,
-        "University of Hamburg",
-        fontsize=9,
-        color="black",
-        verticalalignment="top",
-        zorder=20,
-    )
-
-    # Right 3/5 - Table (2 columns, 3 rows)
-    table_left = box_left + title_section_width + 0.2
-    table_top = box_top - 0.1
-    col_width = (box_width * 0.6 - 0.4) / 2  # Divide right section into 2 columns
-    row_height = 0.25  # Smaller spacing between rows
-
-    # Table data: 3 rows, 2 columns (switched lat and depth positions)
-    # Format coordinates using decimal minutes if they are numeric
-    if latitude:
-        try:
-            lat_decimal = float(latitude)
-            lat_formatted = CoordConverter.format_latitude_decmin(lat_decimal)
-            lat_text = f"Lat: {lat_formatted}"
-        except (ValueError, TypeError):
-            # Already formatted or invalid - use as is
-            lat_text = f"Lat: {latitude}"
-    else:
-        lat_text = "Lat:"
-
-    if longitude:
-        try:
-            lon_decimal = float(longitude)
-            lon_formatted = CoordConverter.format_longitude_decmin(lon_decimal)
-            long_text = f"Long: {lon_formatted}"
-        except (ValueError, TypeError):
-            # Already formatted or invalid - use as is
-            long_text = f"Long: {longitude}"
-    else:
-        long_text = "Long:"
-
-    # Format depth with 'm' suffix only if value exists
-    depth_text = f"Depth: {water_depth}m" if water_depth else "Depth:"
-
-    table_data = [
-        [f"Ship: FS {ship}", f"Cruise: {cruise.upper()}"],
-        [f"Date: {date_str}", depth_text],
-        [lat_text, long_text],
-    ]
-
-    # Draw table
-    for i, row in enumerate(table_data):
-        y_pos = table_top - i * row_height
-        # Left column
-        ax.text(
-            table_left,
-            y_pos,
-            row[0],
-            fontsize=10,
-            color="black",
-            verticalalignment="top",
-            zorder=20,
-        )
-        # Right column
-        ax.text(
-            table_left + col_width,
-            y_pos,
-            row[1],
-            fontsize=10,
-            color="black",
-            verticalalignment="top",
-            zorder=20,
-        )
-
-    # Add table grid lines
-
-    # Vertical lines (full box height)
-    xoff = -0.1
-    box_right = box_left + box_width
-    # Line to separate columns
-    ax.plot(
-        [table_left + col_width + xoff, table_left + col_width + xoff],
-        [box_top, box_bottom],
-        "k-",
-        linewidth=0.5,
-        zorder=15,
-    )
-    # Line at left edge of table
-    ax.plot(
-        [table_left + xoff, table_left + xoff],
-        [box_top, box_bottom],
-        "k-",
-        linewidth=0.5,
-        zorder=15,
-    )
-
-    # Horizontal lines to separate rows (extend to box edge)
-    yoff = 0.05
-    for i in range(1, len(table_data)):
-        y_line = table_top - i * row_height
-        ax.plot(
-            [table_left + xoff, box_right],
-            [y_line + yoff, y_line + yoff],
-            "k-",
-            linewidth=0.5,
-            zorder=15,
-        )

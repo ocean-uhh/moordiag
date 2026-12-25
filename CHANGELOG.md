@@ -6,7 +6,7 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 
 ### Added
 - Layout regression tests: for the hardware and single diagrams of the six example moorings, the page, column and alignment of each chunk, and the PDF page count (#4).
-- CI: coverage gate on one Ubuntu cell, now 72 % (measured 73 %); the other cells (Ubuntu 3.10-3.13, macOS and Windows 3.12) run without coverage (#4).
+- CI: coverage gate on one Ubuntu cell, now 80 % (measured 81 %); the other cells (Ubuntu 3.10-3.13, macOS and Windows 3.12) run without coverage (#4).
 - Element image `elliptical_float.png` for the DeepWater Buoyancy HMBE-64 elliptical float (63.8 in x 29.9 in), drawn to scale with the 44 in sphere in `ADCP_float_down.png`.
 - Element image `sediment_trap.png` and inline `hardware_type: sediment_trap`, which the single and array diagrams keep, for moorings with a sediment trap.
 
@@ -16,6 +16,12 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 - Ruff checks complexity (C901); ten drawing and layout functions over the limit carry a per-line exception until each is split.
 - The single and array diagrams share `tools.diagram_elements`, `tools.expand_repeats` and `tools.KEEP_INLINE` (was `ARRAY_KEEP_INLINE`, `SINGLE_KEEP_INLINE`).
 - `array_tools.calculate_array_layout_positions` is renamed `array_layout_positions` and the array diagram now uses it.
+- The hardware and single diagrams share one page function, `page_generator.generate_single_page(layout, config, image_metadata, output_dir, dpi)`, and one CLI pipeline, `cli.run_column_pipeline`; the diagrams are unchanged.
+- One `drawing.draw_mooring_line(ax, layout, start, alpha)` draws the mooring line in the three diagrams; its `is_anchor_column`, `is_topmost_column` and `config` arguments are removed.
+- Element labels in the single, hardware and array diagrams use `drawing.label_and_serial`, `group_repeats` and `group_label_position`.
+
+### Deprecated
+- `array_drawing.place_array_images` (use `drawing.place_images`), `array_drawing.draw_array_mooring_line` and `page_generator.add_mooring_backbone_line` (use `drawing.draw_mooring_line`) warn, and are removed in 0.4.0; so do the pre-0.2.0 arguments of `generate_single_page` and `draw_mooring_line`.
 
 ### Fixed
 - `moordiag array --dpi` sets the resolution of the images in the array PDF; it was ignored, so they were drawn at 100 dpi.
@@ -29,6 +35,7 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 - The PyPI publish workflow; moordiag is installed from GitHub (see the installation page) (#5).
 - 15 unused functions left from the page-by-page layout that slicing replaced: rope splitting, page and column splitting, PNG crop and measure, `update_yaml_with_calc_hab`, `add_timestamp`.
 - `scripts/`: the July 2026 scripts the CLI verbs replaced; both runnable ones already failed to import.
+- `add_metadata_box`, `add_continuation_indicator`, and the two-column and multi-page paths of `generate_single_page`, which no command reached.
 - Unused arguments `vocab` (`add_array_element_labels`), `current_plot_y` (`draw_instruments_on_rope`) and `direction` (`calculate_layout_positions`).
 
 ## [0.1.0] - 2026-12-21

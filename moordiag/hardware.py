@@ -526,42 +526,8 @@ def generate_hardware_diagram(
     total_elements = len(layout["elements"])
     print(f"Processing {total_elements} hardware elements in unlimited height mode")
 
-    page_data = {
-        "left": layout["elements"],
-        "right": [],
-        "has_anchor": any(
-            elem["element"].get("hardware_type") == "anchor_weight"
-            for elem in layout["elements"]
-        ),
-    }
-
-    _config_base = Path(config_path).stem.replace("_manual.mooring", "")
-
-    max_y = max(pos["y"] + pos["height_inches"] / 2 for pos in layout["elements"])
-    min_y = min(pos["y"] - pos["height_inches"] / 2 for pos in layout["elements"])
-    content_height = max_y - min_y + 1.0
-    content_width = 5.5
-
-    print(
-        f'Calculated content from element positions: {content_width:.2f}" x {content_height:.2f}"'
-    )
-    print(f'Element y-range: {min_y:.2f}" to {max_y:.2f}"')
-
-    exact_config = {**config, **current_config}
-    exact_config["PAGE_WIDTH"] = content_width + 1.0
-    exact_config["PAGE_HEIGHT"] = content_height + 1.0
-    exact_config["Y_LIMIT_TOP"] = content_height
-    exact_config["Y_LIMIT_BOTTOM"] = min_y - 0.5
-
     page_path = generate_single_page(
-        page_data,
-        exact_config,
-        image_metadata,
-        1,
-        1,
-        output_dir,
-        dpi,
-        skip_metadata=True,
+        layout, {**config, **current_config}, image_metadata, output_dir, dpi
     )
 
     print(f"Hardware mooring diagram saved to: {page_path}")
