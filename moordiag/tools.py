@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import logging
+import warnings
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -420,39 +421,94 @@ def diagram_elements(enriched_config: dict[str, Any]) -> list[dict[str, Any]]:
     return elements
 
 
-def expand_repeats(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Expand ``repeat`` elements into copies, each tagged with its ``original_element_id``."""
+REPEAT_STEP_M = 0.01
+
+
+def expand_repeats(
+    elements: list[dict[str, Any]], step_m: float = REPEAT_STEP_M
+) -> list[dict[str, Any]]:
+    """Expand ``repeat`` elements into copies, each tagged with its ``original_element_id``.
+
+    Parameters
+    ----------
+    elements : list of dict
+        Elements; ``repeat`` (default 1) is the number of copies.
+    step_m : float, default 0.01
+        Height (m) added to ``hab`` (from 0 when absent) for each copy after
+        the first, so the spacing code sees the copies as distinct and uses
+        the repeat spacing. The hardware diagram uses 0.
+
+    Returns
+    -------
+    list of dict
+        The copies, in order, each with ``original_element_id``; copies of a
+        repeat also carry ``is_repeat`` and ``repeat_index``.
+
+    """
     expanded = []
     for orig_index, elem in enumerate(elements):
         repeat_count = elem.get("repeat", 1)
-        hab_base = elem.get("hab", 0)
         for ii in range(repeat_count):
             copy = elem.copy()
             copy["original_element_id"] = orig_index
             if repeat_count > 1:
                 copy["is_repeat"] = True
                 copy["repeat_index"] = ii
-                # Slight offset so depth_diff > 0, enabling repeat spacing logic
-                copy["hab"] = hab_base + ii * 0.01
+                if step_m:
+                    copy["hab"] = elem.get("hab", 0) + ii * step_m
             expanded.append(copy)
     return expanded
 
 
 def expand_repeats_hardware(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Expand hardware elements that have 'repeat' field into multiple elements."""
-    expanded = []
-    for orig_index, element in enumerate(elements):
-        repeat_count = element.get("repeat", 1)
-        for i in range(repeat_count):
-            expanded_element = element.copy()
-            if repeat_count > 1:
-                expanded_element["is_repeat"] = True
-                expanded_element["repeat_index"] = i
-                expanded_element["original_element_id"] = orig_index
-            else:
-                expanded_element["original_element_id"] = orig_index
-            expanded.append(expanded_element)
-    return expanded
+    """Expand repeats without a height step (deprecated).
+
+    Use ``expand_repeats(elements, step_m=0)``; this name is removed in 0.4.0.
+
+    Parameters
+    ----------
+    elements : list of dict
+        Elements; ``repeat`` (default 1) is the number of copies.
+
+    Returns
+    -------
+    list of dict
+        The copies, as from ``expand_repeats(elements, step_m=0)``.
+
+    """
+    warnings.warn(
+        "expand_repeats_hardware is deprecated and is removed in 0.4.0; use"
+        " expand_repeats(elements, step_m=0)",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return expand_repeats(elements, step_m=0)
+
+
+def resolve_position(config: dict[str, Any]) -> tuple[Any, Any]:
+    """Return the latitude and longitude to show for a mooring.
+
+    The first present value is used, in the order seabed, deployment,
+    planned, then plain ``latitude`` and ``longitude``; empty strings and
+    None count as absent.
+
+    Parameters
+    ----------
+    config : dict
+        Mooring configuration.
+
+    Returns
+    -------
+    tuple
+        Latitude and longitude, each None when no key has a value.
+
+    """
+    prefixes = ("seabed_", "deployment_", "planned_", "")
+    position = []
+    for axis in ("latitude", "longitude"):
+        values = [config.get(prefix + axis) for prefix in prefixes]
+        position.append(next((vv for vv in values if vv not in (None, "")), None))
+    return position[0], position[1]
 
 
 def calculate_hardware_spacing(

@@ -13,7 +13,7 @@ import numpy as np
 import yaml
 from PIL import Image, ImageDraw, ImageFont
 
-from .tools import get_deploy_status
+from .tools import get_deploy_status, resolve_position
 
 LAYOUT_DPI = 300
 
@@ -100,18 +100,7 @@ def add_metadata_table(
             date = ""
         waterdepth = yaml_data.get("waterdepth")
         depth = f"{waterdepth}m" if waterdepth else ""
-        lat = (
-            yaml_data.get("seabed_latitude")
-            or yaml_data.get("deployment_latitude")
-            or yaml_data.get("planned_latitude")
-            or ""
-        )
-        long = (
-            yaml_data.get("seabed_longitude")
-            or yaml_data.get("deployment_longitude")
-            or yaml_data.get("planned_longitude")
-            or ""
-        )
+        lat, long = (vv if vv is not None else "" for vv in resolve_position(yaml_data))
     else:
         ship = ""
         cruise = ""
@@ -199,7 +188,7 @@ def add_metadata_table(
         text_x = cell_x + right_padding
         text_y = cell_y + (row_height - 40) // 2
 
-        full_text = f"{label} {value}" if value else label
+        full_text = f"{label} {value}" if value not in (None, "") else label
         draw.text((text_x, text_y), full_text, fill="black", font=table_font)
 
 

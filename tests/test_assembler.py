@@ -4,9 +4,13 @@ import re
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
-from moordiag.assembler import assemble_chunks_to_a4, get_a4_dimensions_px
+from moordiag.assembler import (
+    add_metadata_table,
+    assemble_chunks_to_a4,
+    get_a4_dimensions_px,
+)
 
 
 def _write_chunk(path: Path, height_inches: float, dpi: int) -> str:
@@ -36,3 +40,20 @@ def test_assemble_raises_for_chunk_taller_than_page(tmp_path: Path) -> None:
     chunk = _write_chunk(tmp_path / "m_chunk_0.png", 12.0, 150)
     with pytest.raises(ValueError, match="taller than the page"):
         assemble_chunks_to_a4([chunk], str(tmp_path / "m.pdf"), dpi=150)
+
+
+def test_metadata_table_shows_zero_latitude(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A latitude of 0 is written in the table, and a missing one is left blank."""
+    texts = []
+    image = Image.new("RGB", (2480, 3508), "white")
+    draw = ImageDraw.Draw(image)
+    original_text = draw.text
+
+    def record(xy: tuple, text: str, **kwargs: object) -> None:
+        texts.append(text)
+        original_text(xy, text, **kwargs)
+
+    monkeypatch.setattr(draw, "text", record)
+    add_metadata_table(draw, 2480, 3508, 100, "test", {"latitude": 0.0})
+    assert "Lat: 0.0" in texts
+    assert "Long:" in texts
