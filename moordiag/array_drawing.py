@@ -3,16 +3,21 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+import warnings
 from typing import Any
 
 from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
-from PIL import Image
 
 from .array_tools import array_layout_positions
 from .coordinates import CoordConverter
-from .drawing import get_element_image_path
+from .drawing import (
+    draw_mooring_line,
+    group_label_position,
+    group_repeats,
+    label_and_serial,
+    place_images,
+)
 
 
 def parse_and_format_coordinate(
@@ -48,7 +53,9 @@ def parse_and_format_coordinate(
 
 
 def draw_array_mooring_line(ax: Axes, layout: dict[str, Any]) -> None:
-    """Draw mooring line for array display (from top of bottom element to bottom of top element).
+    """Draw the mooring line for the array diagram (deprecated).
+
+    Use :func:`moordiag.drawing.draw_mooring_line`; this name is removed in 0.4.0.
 
     Parameters
     ----------
@@ -58,68 +65,39 @@ def draw_array_mooring_line(ax: Axes, layout: dict[str, Any]) -> None:
         Layout with ``elements`` (positioned elements) and ``center_x``.
 
     """
-    if not layout["elements"]:
-        return
-
-    center_x = layout["center_x"]
-
-    # Find top and bottom elements
-    bottom_element = min(
-        layout["elements"], key=lambda x: x["y"] - x["height_inches"] / 2
+    warnings.warn(
+        "draw_array_mooring_line is deprecated and is removed in 0.4.0; use"
+        " moordiag.drawing.draw_mooring_line",
+        DeprecationWarning,
+        stacklevel=2,
     )
-    top_element = max(layout["elements"], key=lambda x: x["y"] + x["height_inches"] / 2)
-
-    # Line goes from top of bottom element to bottom of top element
-    line_start_y = bottom_element["y"] + bottom_element["height_inches"] / 2
-    line_end_y = top_element["y"] - top_element["height_inches"] / 2
-
-    ax.plot(
-        [center_x, center_x], [line_start_y, line_end_y], "k-", linewidth=0.5, zorder=0
-    )
+    draw_mooring_line(ax, layout)
 
 
 def place_array_images(
     ax: Axes, layout: dict[str, Any], image_metadata: dict[str, Any]
 ) -> None:
-    """Place images for array display with appropriate scaling.
+    """Place element images for the array diagram (deprecated).
 
-    Reuses core image placement logic but with array-specific scaling
+    Use :func:`moordiag.drawing.place_images`; this name is removed in 0.4.0.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes to draw on.
+    layout : dict
+        Layout with ``elements`` (positioned elements).
+    image_metadata : dict
+        Element image sizes, keyed by file name.
+
     """
-    for item in layout["elements"]:
-        element = item["element"]
-        img_path = get_element_image_path(element["image"])
-
-        if Path(img_path).exists():
-            # Load and display image
-            img = Image.open(img_path)
-
-            # Get original dimensions from metadata to maintain aspect ratio
-            img_file = element["image"]
-            if img_file in image_metadata:
-                original_width = image_metadata[img_file]["width"]
-                original_height = image_metadata[img_file]["height"]
-                aspect_ratio = original_width / original_height
-
-                # Calculate image bounds based on center position and desired height
-                center_x = item["x"]
-                center_y = item["y"]
-                height_inches = item["height_inches"]
-                width_inches = height_inches * aspect_ratio
-
-                # Calculate exact bounds: [left, right, bottom, top]
-                left = center_x - width_inches / 2
-                right = center_x + width_inches / 2
-                bottom = center_y - height_inches / 2
-                top = center_y + height_inches / 2
-
-                # Use imshow with exact extent for precise positioning
-                ax.imshow(
-                    img, extent=[left, right, bottom, top], aspect="equal", zorder=1
-                )
-            else:
-                print(f"Warning: No metadata found for {img_file}")
-        else:
-            print(f"Warning: Image {img_path} not found")
+    warnings.warn(
+        "place_array_images is deprecated and is removed in 0.4.0; use"
+        " moordiag.drawing.place_images",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    place_images(ax, layout, image_metadata)
 
 
 def add_array_element_labels(
@@ -142,41 +120,14 @@ def add_array_element_labels(
         Append the sample interval in seconds to serial numbers.
 
     """
-    # Group elements by their original element ID to handle repeats
-    element_groups = {}
-    for item in layout["elements"]:
-        element = item["element"]
-        orig_id = element.get("original_element_id", "single")
-        if orig_id not in element_groups:
-            element_groups[orig_id] = []
-        element_groups[orig_id].append(item)
-
-    # Add element labels for each group (more compact than full diagrams)
-    for group_items in element_groups.values():
-        if len(group_items) == 1:
-            item = group_items[0]
-            element = item["element"]
-            label_x = item["x"] + label_offset
-            label_y = item["y"]
-        else:
-            min_y = min(item["y"] - item["height_inches"] / 2 for item in group_items)
-            max_y = max(item["y"] + item["height_inches"] / 2 for item in group_items)
-            element = group_items[0]["element"]
-            label_x = group_items[0]["x"] + label_offset
-            label_y = (min_y + max_y) / 2
-
-        label_only = element.get("label") or ""
-        raw_serial = str(element.get("serial", "n/a") or "n/a")
-        if raw_serial.lower() != "n/a" and raw_serial != "0000":
-            serial_str = raw_serial
-            if show_sample_interval:
-                rate = element.get("sample_interval_seconds")
-                if rate is not None:
-                    serial_str = f"{serial_str} ({rate})"
-        elif raw_serial.lower() != "n/a":
-            serial_str = "_______"
-        else:
-            serial_str = ""
+    for group_items in group_repeats(layout):
+        element = group_items[0]["element"]
+        label_only, serial_str = label_and_serial(
+            element, show_sample_interval, rope_length=False
+        )
+        label_x, label_y = group_label_position(
+            group_items, label_offset, rope_top=False
+        )
 
         combined = f"{label_only}  {serial_str}" if serial_str else label_only
 
@@ -565,8 +516,8 @@ def draw_array_mooring(
         )
 
     # Draw mooring components
-    draw_array_mooring_line(ax, layout)
-    place_array_images(ax, layout, image_metadata)
+    draw_mooring_line(ax, layout)
+    place_images(ax, layout, image_metadata)
     add_array_element_labels(
         ax,
         layout,

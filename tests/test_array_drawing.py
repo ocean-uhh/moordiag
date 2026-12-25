@@ -177,3 +177,14 @@ def test_draw_array_mooring_without_images_raises():
     with pytest.raises(ValueError, match="dune1_1_2026"):
         draw_array_mooring(ax, mooring, 1.0, {}, {})
     plt.close("all")
+
+
+def test_place_array_images_is_deprecated(monkeypatch) -> None:
+    """``place_array_images`` warns and hands its arguments to ``place_images``."""
+    import moordiag.array_drawing as array_drawing
+
+    calls = []
+    monkeypatch.setattr(array_drawing, "place_images", lambda *args: calls.append(args))
+    with pytest.warns(DeprecationWarning, match="removed in 0.4.0"):
+        array_drawing.place_array_images("ax", {"elements": []}, {})
+    assert calls == [("ax", {"elements": []}, {})]
