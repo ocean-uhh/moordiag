@@ -52,7 +52,7 @@ def cmd_hardware(args: argparse.Namespace) -> int:
         args.config,
         output_path=str(Path(output_dir) / "temp.png"),
         dpi=args.dpi,
-        use_depth=not args.use_hab,  # depth labels not yet fully implemented
+        use_depth=not args.use_hab,
         use_hab=args.use_hab,
     )
 
@@ -103,7 +103,7 @@ def cmd_single(args: argparse.Namespace) -> int:
         args.config,
         output_path=str(Path(output_dir) / "temp.png"),
         dpi=args.dpi,
-        use_depth=False,
+        use_depth=not args.use_hab,
         use_hab=args.use_hab,
         show_sample_interval=args.sample_interval,
     )

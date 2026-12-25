@@ -6,7 +6,6 @@ from YAML configuration files with separate inline and clamp sections.
 
 from __future__ import annotations
 
-import contextlib
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -206,11 +205,27 @@ def split_rope_manually(
         f"Manually splitting rope {rope_element.get('position')} into segments: {split_lengths}"
     )
 
+    original_length = float(rope_element.get("length", 0))
+    total_split_length = sum(split_lengths)
+
+    if (
+        total_split_length > 0
+        and original_length > 0
+        and total_split_length != original_length
+    ):
+        scale_factor = original_length / total_split_length
+        scaled_lengths = [length * scale_factor for length in split_lengths]
+        print(
+            f"  Scaled segment lengths to match original {original_length}m: {[f'{seg:.1f}m' for seg in scaled_lengths]}"
+        )
+    else:
+        scaled_lengths = split_lengths
+
     if not instruments:
         rope_segments = []
         current_hab = rope_element.get("calc_hab", 0)
 
-        for i, length in enumerate(split_lengths):
+        for i, length in enumerate(scaled_lengths):
             new_rope = rope_element.copy()
             new_rope["position"] = str(start_position + i)
             new_rope["length"] = length
@@ -220,18 +235,6 @@ def split_rope_manually(
             current_hab += length
 
         return rope_segments
-
-    original_length = float(rope_element.get("length", 0))
-    total_split_length = sum(split_lengths)
-
-    if total_split_length != original_length:
-        scale_factor = original_length / total_split_length
-        scaled_lengths = [length * scale_factor for length in split_lengths]
-        print(
-            f"  Scaled segment lengths to match original {original_length}m: {[f'{seg:.1f}m' for seg in scaled_lengths]}"
-        )
-    else:
-        scaled_lengths = split_lengths
 
     rope_segments = []
     current_hab = rope_element.get("calc_hab", 0)
@@ -534,21 +537,6 @@ def generate_hardware_diagram(
 
     _config_base = Path(config_path).stem.replace("_manual.mooring", "")
 
-    print("First pass: measuring content bounds...")
-
-    temp_page_path = generate_single_page(
-        page_data,
-        {**config, **current_config},
-        image_metadata,
-        1,
-        1,
-        output_dir,
-        dpi,
-        temp_file=True,
-        skip_metadata=True,
-        debug_mode=False,
-    )
-
     max_y = max(pos["y"] + pos["height_inches"] / 2 for pos in layout["elements"])
     min_y = min(pos["y"] - pos["height_inches"] / 2 for pos in layout["elements"])
     content_height = max_y - min_y + 1.0
@@ -559,21 +547,11 @@ def generate_hardware_diagram(
     )
     print(f'Element y-range: {min_y:.2f}" to {max_y:.2f}"')
 
-    if (
-        temp_page_path
-        and "_temp_measure" not in temp_page_path
-        and Path(temp_page_path).exists()
-    ):
-        with contextlib.suppress(OSError):
-            Path(temp_page_path).unlink()
-
     exact_config = {**config, **current_config}
     exact_config["PAGE_WIDTH"] = content_width + 1.0
     exact_config["PAGE_HEIGHT"] = content_height + 1.0
     exact_config["Y_LIMIT_TOP"] = content_height
     exact_config["Y_LIMIT_BOTTOM"] = min_y - 0.5
-
-    print("Second pass: plotting with exact dimensions...")
 
     page_path = generate_single_page(
         page_data,

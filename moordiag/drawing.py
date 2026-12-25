@@ -220,7 +220,155 @@ def add_element_labels(  # noqa: C901  # to be split in its own branch (diagram 
         )
 
 
-def add_depth_labels(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
+def element_height_above_bottom(element: dict[str, Any]) -> float | None:
+    """Return an element's height above the bottom, in metres.
+
+    Parameters
+    ----------
+    element : dict
+        Mooring element; inline elements carry ``hab_bottom``, clamped
+        instruments ``hab``.
+
+    Returns
+    -------
+    float or None
+        ``hab_bottom``, else ``hab``, else ``cumulative_height``; None when
+        the element has none of them.
+
+    """
+    for key in ("hab_bottom", "hab", "cumulative_height"):
+        if element.get(key) is not None:
+            return float(element[key])
+    return None
+
+
+def depth_label(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
+    element: dict[str, Any], use_hab: bool, config: dict[str, Any] | None
+) -> tuple[str, str] | None:
+    """Return the text of an element's depth or HAB label and the key that groups it.
+
+    Parameters
+    ----------
+    element : dict
+        Mooring element.
+    use_hab : bool
+        Show heights above bottom in the hardware diagram.
+    config : dict or None
+        Drawing configuration; ``HARDWARE_MODE``, ``USE_DEPTH`` and
+        ``WATERDEPTH`` are read.
+
+    Returns
+    -------
+    tuple of str or None
+        Label text and group key; None for ropes, and for hardware elements
+        with neither depth nor height above bottom.
+
+    """
+    hardware_type = element.get("hardware_type", "")
+    element_type = element.get("element_type", "")
+
+    # Debug removed
+
+    # Calculate the depth/HAB text and group key for grouping
+    if hardware_type == "rope":
+        # Skip rope elements - no left-side labels for ropes
+        return None
+
+    # Process both clamp instruments and hardware elements for HAB labeling
+    if (
+        element.get("category") == "clamp"
+        or hardware_type
+        in [
+            "flotation",
+            "chain",
+            "shackle",
+            "link",
+            "release",
+            "anchor_weight",
+            "unknown",
+        ]
+        or element_type == "inline"
+    ):
+        # Hardware elements grouped by cumulative height/depth
+        cumulative_height = element.get("cumulative_height", 0)
+
+        # Glass elements processed here
+
+        # Check if we want HAB display for hardware diagrams
+        if use_hab and config and config.get("HARDWARE_MODE", False):
+            # Check element properties
+            # For hardware diagrams with --use-hab flag: use enriched HAB values
+            if "hab_bottom" in element and element["hab_bottom"] is not None:
+                # Use hab_bottom for inline elements from enriched data
+                rounded_hab = round(element["hab_bottom"])
+                depth_text = f"{rounded_hab}m"
+                group_key = f"hab_{rounded_hab}"
+            elif "hab" in element and element["hab"] is not None:
+                # Use the original HAB value directly from the element (for clamp instruments)
+                rounded_hab = round(element["hab"])
+                depth_text = f"{rounded_hab}m"
+                group_key = f"hab_{rounded_hab}"
+            else:
+                # Fallback to calculation if no HAB value in element
+                waterdepth = config.get("WATERDEPTH", 0)
+                depth_value = -(
+                    waterdepth - cumulative_height
+                )  # Calculate depth (negative value)
+                hab_value = waterdepth + depth_value  # Convert to height above bottom
+                rounded_hab = round(hab_value)
+                depth_text = f"{rounded_hab}m"
+                group_key = f"hab_{rounded_hab}"
+        elif config and config.get("USE_DEPTH", False):
+            height = element_height_above_bottom(element)
+            if element.get("depth") is not None:
+                depth_value = -abs(element["depth"])
+            elif height is not None:
+                depth_value = -(config.get("WATERDEPTH", 0) - height)
+            else:
+                return None
+            rounded_depth = round(depth_value)
+            depth_text = f"{rounded_depth}m"
+            group_key = f"depth_{rounded_depth}"
+        else:
+            # Show HAB: prefer explicit hab field, fall back to cumulative_height
+            if "hab" in element and element["hab"] is not None:
+                rounded_height = round(element["hab"])
+            else:
+                rounded_height = round(cumulative_height)
+            depth_text = f"{rounded_height}m"
+            group_key = f"hab_{rounded_height}"
+
+    else:
+        # Regular mooring elements - show depth
+        height = element_height_above_bottom(element)
+        if (
+            config
+            and config.get("USE_DEPTH", False)
+            and "depth" not in element
+            and height is not None
+        ):
+            value = config.get("WATERDEPTH", 0) - height
+            depth_text = f"-{round(abs(value))} m"
+            group_key = f"mooring_depth_{round(abs(value))}"
+        elif "depth" in element:
+            value = element["depth"]
+            depth_text = f"-{round(abs(value))} m"
+            group_key = f"mooring_depth_{round(abs(value))}"
+        elif "hab" in element:
+            rounded_hab = round(element["hab"])
+            depth_text = f"{rounded_hab}m"
+            group_key = f"hab_{rounded_hab}"
+        else:
+            # For hardware mode, skip elements without depth/HAB rather than showing N/A
+            if config and config.get("HARDWARE_MODE", False):
+                return None
+            depth_text = "N/A"
+            group_key = "unknown"
+
+    return depth_text, group_key
+
+
+def add_depth_labels(
     ax: Axes,
     layout: dict[str, Any],
     use_hab: bool = False,
@@ -231,104 +379,15 @@ def add_depth_labels(  # noqa: C901  # to be split in its own branch (diagram la
     depth_groups = {}
 
     for item in layout["elements"]:
-        element = item["element"]
-        hardware_type = element.get("hardware_type", "")
-        element_type = element.get("element_type", "")
-
-        # Debug removed
-
-        # Calculate the depth/HAB text and group key for grouping
-        if hardware_type == "rope":
-            # Skip rope elements - no left-side labels for ropes
+        label = depth_label(item["element"], use_hab, config)
+        if label is None:
             continue
-
-        # Process both clamp instruments and hardware elements for HAB labeling
-        if (
-            element.get("category") == "clamp"
-            or hardware_type
-            in [
-                "flotation",
-                "chain",
-                "shackle",
-                "link",
-                "release",
-                "anchor_weight",
-                "unknown",
-            ]
-            or element_type == "inline"
-        ):
-            # Hardware elements grouped by cumulative height/depth
-            cumulative_height = element.get("cumulative_height", 0)
-
-            # Glass elements processed here
-
-            # Check if we want HAB display for hardware diagrams
-            if use_hab and config and config.get("HARDWARE_MODE", False):
-                # Check element properties
-                # For hardware diagrams with --use-hab flag: use enriched HAB values
-                if "hab_bottom" in element and element["hab_bottom"] is not None:
-                    # Use hab_bottom for inline elements from enriched data
-                    rounded_hab = round(element["hab_bottom"])
-                    depth_text = f"{rounded_hab}m"
-                    group_key = f"hab_{rounded_hab}"
-                elif "hab" in element and element["hab"] is not None:
-                    # Use the original HAB value directly from the element (for clamp instruments)
-                    rounded_hab = round(element["hab"])
-                    depth_text = f"{rounded_hab}m"
-                    group_key = f"hab_{rounded_hab}"
-                else:
-                    # Fallback to calculation if no HAB value in element
-                    waterdepth = config.get("WATERDEPTH", 0)
-                    depth_value = -(
-                        waterdepth - cumulative_height
-                    )  # Calculate depth (negative value)
-                    hab_value = (
-                        waterdepth + depth_value
-                    )  # Convert to height above bottom
-                    rounded_hab = round(hab_value)
-                    depth_text = f"{rounded_hab}m"
-                    group_key = f"hab_{rounded_hab}"
-            elif config and config.get("USE_DEPTH", False):
-                # Convert to depth if requested
-                waterdepth = config.get("WATERDEPTH", 0)
-                depth_value = -(waterdepth - cumulative_height)
-                rounded_depth = round(depth_value)
-                depth_text = f"{rounded_depth}m"
-                group_key = f"depth_{rounded_depth}"
-            else:
-                # Show HAB: prefer explicit hab field, fall back to cumulative_height
-                if "hab" in element and element["hab"] is not None:
-                    rounded_height = round(element["hab"])
-                else:
-                    rounded_height = round(cumulative_height)
-                depth_text = f"{rounded_height}m"
-                group_key = f"hab_{rounded_height}"
-
-            label_color = "black"
-        else:
-            # Regular mooring elements - show depth
-            if "depth" in element:
-                value = element["depth"]
-                depth_text = f"-{round(abs(value))} m"
-                group_key = f"mooring_depth_{round(abs(value))}"
-            elif "hab" in element:
-                rounded_hab = round(element["hab"])
-                depth_text = f"{rounded_hab}m"
-                group_key = f"hab_{rounded_hab}"
-            else:
-                # For hardware mode, skip elements without depth/HAB rather than showing N/A
-                if config and config.get("HARDWARE_MODE", False):
-                    continue  # Skip this element entirely
-                depth_text = "N/A"
-                group_key = "unknown"
-            label_color = "black"
-
+        depth_text, group_key = label
         # Add item to the appropriate group
         if group_key not in depth_groups:
             depth_groups[group_key] = {
                 "items": [],
                 "depth_text": depth_text,
-                "label_color": label_color,
             }
         depth_groups[group_key]["items"].append(item)
 
@@ -336,7 +395,6 @@ def add_depth_labels(  # noqa: C901  # to be split in its own branch (diagram la
     for _group_key, group_data in depth_groups.items():
         group_items = group_data["items"]
         depth_text = group_data["depth_text"]
-        label_color = group_data["label_color"]
 
         if len(group_items) == 1:
             # Single element - label at its center
@@ -361,10 +419,8 @@ def add_depth_labels(  # noqa: C901  # to be split in its own branch (diagram la
             horizontalalignment="right",
             verticalalignment="center",
             fontsize=10,
-            color=label_color,
+            color="black",
         )
-
-        # Debug output removed
 
 
 def add_continuation_indicator(

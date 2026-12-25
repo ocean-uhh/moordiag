@@ -255,3 +255,75 @@ def test_validate_clamp_without_hab_or_depth_raises():
     config["clamp"] = [{"clamp_id": "6"}]
     with pytest.raises(ValueError, match="'6'"):
         validate_mooring_config(config)
+
+
+def test_element_height_above_bottom_prefers_hab_bottom() -> None:
+    """Inline elements use ``hab_bottom``, clamped instruments ``hab``."""
+    from moordiag.drawing import element_height_above_bottom
+
+    assert element_height_above_bottom({"hab_bottom": 12.5, "hab": 3}) == 12.5
+    assert element_height_above_bottom({"hab": 3}) == 3.0
+    assert element_height_above_bottom({"label": "x"}) is None
+
+
+def test_depth_labels_from_heights_above_bottom() -> None:
+    """With ``USE_DEPTH``, labels are the water depth less the height above bottom."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    from moordiag.drawing import add_depth_labels
+
+    layout = {
+        "elements": [
+            {
+                "element": {"hardware_type": "release", "hab_bottom": 6.0},
+                "x": 1.0,
+                "y": 1.0,
+                "height_inches": 0.2,
+            },
+            {
+                "element": {"category": "clamp", "hab": 100.0},
+                "x": 1.0,
+                "y": 2.0,
+                "height_inches": 0.2,
+            },
+            {
+                "element": {"category": "clamp", "depth": -42.0},
+                "x": 1.0,
+                "y": 4.0,
+                "height_inches": 0.2,
+            },
+            {
+                "element": {"hardware_type": "float", "hab_bottom": 500.0},
+                "x": 1.0,
+                "y": 3.0,
+                "height_inches": 0.2,
+            },
+        ]
+    }
+    config = {"USE_DEPTH": True, "WATERDEPTH": 685, "HARDWARE_MODE": True}
+    fig, ax = plt.subplots()
+    add_depth_labels(ax, layout, use_hab=False, config=config)
+    labels = {t.get_text().replace(" ", "") for t in ax.texts}
+    plt.close(fig)
+    assert labels == {"-679m", "-585m", "-42m", "-185m"}
+
+
+def test_split_rope_manually_scales_without_instruments() -> None:
+    """Segments keep the rope's length whether or not instruments are clamped on it."""
+    from moordiag.hardware import split_rope_manually
+
+    rope = {"position": "3", "length": 100, "hardware_type": "rope", "calc_hab": 0}
+    segments = split_rope_manually(rope, [], [30, 30], start_position=3)
+    assert sum(seg["length"] for seg in segments) == pytest.approx(100)
+
+
+def test_split_rope_manually_without_length_keeps_split_lengths() -> None:
+    """A rope with no length keeps the split lengths as given."""
+    from moordiag.hardware import split_rope_manually
+
+    rope = {"position": "3", "hardware_type": "rope", "calc_hab": 0}
+    segments = split_rope_manually(rope, [], [200, 300], start_position=3)
+    assert [seg["length"] for seg in segments] == [200, 300]

@@ -6,7 +6,7 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 
 ### Added
 - Layout regression tests: for the hardware and single diagrams of the six example moorings, the page, column and alignment of each chunk, and the PDF page count (#4).
-- CI: coverage gate on one Ubuntu cell, now 70 % (measured 71 %); the other cells (Ubuntu 3.10-3.13, macOS and Windows 3.12) run without coverage (#4).
+- CI: coverage gate on one Ubuntu cell, now 72 % (measured 73 %); the other cells (Ubuntu 3.10-3.13, macOS and Windows 3.12) run without coverage (#4).
 - Element image `elliptical_float.png` for the DeepWater Buoyancy HMBE-64 elliptical float (63.8 in x 29.9 in), drawn to scale with the 44 in sphere in `ADCP_float_down.png`.
 - Element image `sediment_trap.png` and inline `hardware_type: sediment_trap`, which the single and array diagrams keep, for moorings with a sediment trap.
 
@@ -21,6 +21,9 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 - `moordiag array --dpi` sets the resolution of the images in the array PDF; it was ignored, so they were drawn at 100 dpi.
 - `moordiag hardware -o .` and `moordiag single -o .` write the diagram PNG to the current folder, not to `diagrams/`.
 - A clamp with `hab: null` (or neither `hab` nor `depth`), and an array mooring without an inline design, now stop with a `Config error` naming them, instead of a `TypeError` or `KeyError`.
+- `moordiag hardware` and `moordiag single` finish at `--dpi` values below 300; the page layout no longer stops on a chunk that does not fit, which used memory until the process was killed.
+- `--no-hab` labels each element with its depth (water depth less height above bottom) in the hardware and single diagrams; it gave minus the water depth, or heights.
+- `split_lengths` keeps a rope's total length when no instrument is clamped on it.
 
 ### Removed
 - The PyPI publish workflow; moordiag is installed from GitHub (see the installation page) (#5).
