@@ -1,0 +1,324 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>moordiag.page_generator &mdash; moordiag v0.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=ac824072" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=fa47ad08"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            moordiag
+              <img src="../../_static/moordiag_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../moordiag.html">moordiag</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Links</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/ocean-uhh/moordiag">GitHub Repo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">moordiag</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">moordiag.page_generator</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for moordiag.page_generator</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">"""Draw one column of positioned mooring elements as a PNG and a PDF page."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.axes</span><span class="w"> </span><span class="kn">import</span> <span class="n">Axes</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.drawing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">add_depth_labels</span><span class="p">,</span>
+    <span class="n">add_element_labels</span><span class="p">,</span>
+    <span class="n">draw_mooring_line</span><span class="p">,</span>
+    <span class="n">place_images</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">calculate_subplot_layout</span>
+
+<span class="n">CONTENT_WIDTH_INCHES</span> <span class="o">=</span> <span class="mf">5.5</span>
+
+
+<div class="viewcode-block" id="generate_single_page">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.page_generator.generate_single_page">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">generate_single_page</span><span class="p">(</span>
+    <span class="n">layout</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">image_metadata</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">output_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">dpi</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">300</span><span class="p">,</span>
+    <span class="o">*</span><span class="n">legacy_args</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">legacy_kwargs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">bool</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Draw a mooring as one centered column, sized to its elements.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    layout : dict</span>
+<span class="sd">        Layout with ``elements``: positioned elements, each with</span>
+<span class="sd">        ``element``, ``y`` and ``height_inches``.</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Drawing configuration; ``name``, ``HARDWARE_MODE``, ``USE_HAB`` and</span>
+<span class="sd">        ``SHOW_SAMPLE_INTERVAL`` are read here.</span>
+<span class="sd">    image_metadata : dict</span>
+<span class="sd">        Element image sizes, keyed by file name.</span>
+<span class="sd">    output_dir : str</span>
+<span class="sd">        Folder for ``&lt;name&gt;.png`` and ``&lt;name&gt;.pdf``.</span>
+<span class="sd">    dpi : int, default 300</span>
+<span class="sd">        Resolution of the PNG.</span>
+<span class="sd">    *legacy_args, **legacy_kwargs : int, str or bool</span>
+<span class="sd">        The arguments before 0.2.0, when ``layout`` was ``page_data`` with</span>
+<span class="sd">        ``left``, ``right`` and ``has_anchor``. They warn and are removed in</span>
+<span class="sd">        0.4.0.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    str</span>
+<span class="sd">        Path of the PNG.</span>
+
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="s2">"left"</span> <span class="ow">in</span> <span class="n">layout</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">legacy_single_page</span><span class="p">(</span>
+            <span class="n">layout</span><span class="p">,</span>
+            <span class="n">config</span><span class="p">,</span>
+            <span class="n">image_metadata</span><span class="p">,</span>
+            <span class="n">output_dir</span><span class="p">,</span>
+            <span class="n">dpi</span><span class="p">,</span>
+            <span class="o">*</span><span class="n">legacy_args</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">legacy_kwargs</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="n">elements</span> <span class="o">=</span> <span class="n">layout</span><span class="p">[</span><span class="s2">"elements"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">elements</span><span class="p">:</span>
+        <span class="n">max_y</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">pos</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span> <span class="o">+</span> <span class="n">pos</span><span class="p">[</span><span class="s2">"height_inches"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">elements</span><span class="p">)</span>
+        <span class="n">min_y</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">pos</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span> <span class="o">-</span> <span class="n">pos</span><span class="p">[</span><span class="s2">"height_inches"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="n">elements</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">max_y</span><span class="p">,</span> <span class="n">min_y</span> <span class="o">=</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">0.0</span>
+    <span class="n">content_height</span> <span class="o">=</span> <span class="n">max_y</span> <span class="o">-</span> <span class="n">min_y</span> <span class="o">+</span> <span class="mf">1.0</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Content size: </span><span class="si">{</span><span class="n">CONTENT_WIDTH_INCHES</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">" x </span><span class="si">{</span><span class="n">content_height</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">"'</span><span class="p">)</span>
+
+    <span class="n">page_width</span> <span class="o">=</span> <span class="n">CONTENT_WIDTH_INCHES</span> <span class="o">+</span> <span class="mf">1.0</span>
+    <span class="n">page_config</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="o">**</span><span class="n">config</span><span class="p">,</span>
+        <span class="s2">"PAGE_WIDTH"</span><span class="p">:</span> <span class="n">page_width</span><span class="p">,</span>
+        <span class="s2">"PAGE_HEIGHT"</span><span class="p">:</span> <span class="n">content_height</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="s2">"Y_LIMIT_TOP"</span><span class="p">:</span> <span class="n">content_height</span><span class="p">,</span>
+        <span class="s2">"Y_LIMIT_BOTTOM"</span><span class="p">:</span> <span class="n">min_y</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">output_path</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">output_dir</span><span class="p">)</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'name'</span><span class="p">,</span><span class="w"> </span><span class="s1">'mooring'</span><span class="p">)</span><span class="si">}</span><span class="s2">.png"</span><span class="p">)</span>
+
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="n">page_width</span><span class="p">,</span> <span class="n">content_height</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">))</span>
+    <span class="n">fig</span><span class="o">.</span><span class="n">patch</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="s2">"white"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="s2">"white"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">page_width</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">min_y</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">content_height</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+
+    <span class="n">column</span> <span class="o">=</span> <span class="n">calculate_subplot_layout</span><span class="p">(</span>
+        <span class="n">elements</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="s2">"top_down"</span><span class="p">,</span> <span class="n">page_width</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">page_config</span>
+    <span class="p">)</span>
+    <span class="n">has_anchor</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="n">item</span><span class="p">[</span><span class="s2">"element"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"hardware_type"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"anchor_weight"</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">elements</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">has_anchor</span><span class="p">:</span>
+        <span class="n">draw_mooring_line</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"below"</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="ow">not</span> <span class="n">page_config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"HARDWARE_MODE"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="n">draw_mooring_line</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"top"</span><span class="p">)</span>
+    <span class="n">place_images</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">page_config</span><span class="p">)</span>
+    <span class="n">add_depth_labels</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">page_config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"USE_HAB"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="n">page_config</span><span class="p">)</span>
+    <span class="n">add_element_labels</span><span class="p">(</span>
+        <span class="n">ax</span><span class="p">,</span>
+        <span class="n">column</span><span class="p">,</span>
+        <span class="n">show_sample_interval</span><span class="o">=</span><span class="n">page_config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"SHOW_SAMPLE_INTERVAL"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">draw_mooring_line</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+
+    <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span>
+        <span class="n">output_path</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="n">dpi</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"none"</span>
+    <span class="p">)</span>
+    <span class="n">pdf_path</span> <span class="o">=</span> <span class="n">output_path</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">".png"</span><span class="p">,</span> <span class="s2">".pdf"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">pdf_path</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"none"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Page 1 saved to: </span><span class="si">{</span><span class="n">output_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Page 1 PDF saved to: </span><span class="si">{</span><span class="n">pdf_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">output_path</span></div>
+
+
+
+<div class="viewcode-block" id="legacy_single_page">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.page_generator.legacy_single_page">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">legacy_single_page</span><span class="p">(</span>
+    <span class="n">page_data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">image_metadata</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">page_num</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">total_pages</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">output_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"."</span><span class="p">,</span>
+    <span class="n">dpi</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">300</span><span class="p">,</span>
+    <span class="n">temp_file</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># noqa: ARG001  # pre-0.2.0 argument, ignored</span>
+    <span class="n">skip_metadata</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>  <span class="c1"># noqa: ARG001  # pre-0.2.0 argument, ignored</span>
+    <span class="n">debug_mode</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># noqa: ARG001  # pre-0.2.0 argument, ignored</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Draw a page from the pre-0.2.0 ``generate_single_page`` arguments.</span>
+
+<span class="sd">    A one-column first page (``right`` empty, page 1 of 1) is drawn exactly as</span>
+<span class="sd">    before; a two-column or later page is drawn as one column.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    page_data : dict</span>
+<span class="sd">        ``left`` and ``right`` lists of positioned elements, and ``has_anchor``.</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Drawing configuration.</span>
+<span class="sd">    image_metadata : dict</span>
+<span class="sd">        Element image sizes, keyed by file name.</span>
+<span class="sd">    page_num : int, default 1</span>
+<span class="sd">        Page number.</span>
+<span class="sd">    total_pages : int, default 1</span>
+<span class="sd">        Number of pages.</span>
+<span class="sd">    output_dir : str, default "."</span>
+<span class="sd">        Folder for the PNG and PDF.</span>
+<span class="sd">    dpi : int, default 300</span>
+<span class="sd">        Resolution of the PNG.</span>
+<span class="sd">    temp_file, skip_metadata, debug_mode : bool</span>
+<span class="sd">        Accepted and ignored.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    str</span>
+<span class="sd">        Path of the PNG.</span>
+
+<span class="sd">    """</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"generate_single_page(page_data, config, image_metadata, page_num,"</span>
+        <span class="s2">" total_pages, output_dir, ...) is deprecated and is removed in 0.4.0;"</span>
+        <span class="s2">" use generate_single_page({'elements': ...}, config, image_metadata,"</span>
+        <span class="s2">" output_dir, dpi)"</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">page_data</span><span class="p">[</span><span class="s2">"right"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">page_num</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">total_pages</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">message</span> <span class="o">+=</span> <span class="s2">"; two-column and later pages are drawn as one column, which differs"</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">layout</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"elements"</span><span class="p">:</span> <span class="n">page_data</span><span class="p">[</span><span class="s2">"left"</span><span class="p">]</span> <span class="o">+</span> <span class="n">page_data</span><span class="p">[</span><span class="s2">"right"</span><span class="p">]}</span>
+    <span class="k">return</span> <span class="n">generate_single_page</span><span class="p">(</span><span class="n">layout</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">image_metadata</span><span class="p">,</span> <span class="n">output_dir</span><span class="p">,</span> <span class="n">dpi</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="add_mooring_backbone_line">
+<a class="viewcode-back" href="../../moordiag.html#moordiag.page_generator.add_mooring_backbone_line">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_mooring_backbone_line</span><span class="p">(</span><span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span> <span class="n">layout</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Draw the mooring line from the bottom element's center (deprecated).</span>
+
+<span class="sd">    Use ``draw_mooring_line(ax, layout, start="center", alpha=0.7)``; this name</span>
+<span class="sd">    is removed in 0.4.0.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ax : matplotlib.axes.Axes</span>
+<span class="sd">        Axes to draw on.</span>
+<span class="sd">    layout : dict</span>
+<span class="sd">        Layout with ``elements`` and ``center_x``.</span>
+
+<span class="sd">    """</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">"add_mooring_backbone_line is deprecated and is removed in 0.4.0; use"</span>
+        <span class="s1">' draw_mooring_line(ax, layout, start="center", alpha=0.7)'</span><span class="p">,</span>
+        <span class="ne">DeprecationWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">layout</span> <span class="ow">and</span> <span class="n">layout</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"elements"</span><span class="p">):</span>
+        <span class="n">draw_mooring_line</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">layout</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Eleanor Frajka-Williams.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
