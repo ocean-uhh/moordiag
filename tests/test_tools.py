@@ -3,9 +3,13 @@ import logging
 import pytest
 
 from moordiag.tools import (
+    calculate_element_spacing,
     calculate_layout_positions,
     calculate_missing_depth_or_hab,
+    expand_repeats,
+    expand_repeats_hardware,
     get_deploy_status,
+    resolve_position,
     sort_elements_by_depth,
     validate_array_config,
     validate_mooring_config,
@@ -327,3 +331,68 @@ def test_split_rope_manually_without_length_keeps_split_lengths() -> None:
     rope = {"position": "3", "hardware_type": "rope", "calc_hab": 0}
     segments = split_rope_manually(rope, [], [200, 300], start_position=3)
     assert [seg["length"] for seg in segments] == [200, 300]
+
+
+# ---------------------------------------------------------------------------
+# expand_repeats and resolve_position
+# ---------------------------------------------------------------------------
+
+
+def test_expand_repeats_tags_copies() -> None:
+    """Copies of a repeat keep their ``hab`` and share one ``original_element_id``."""
+    expanded = expand_repeats([{"hab": 20.0, "repeat": 3}, {"hab": 5.0}])
+    assert [ee["hab"] for ee in expanded] == [20.0, 20.0, 20.0, 5.0]
+    assert [ee["original_element_id"] for ee in expanded] == [0, 0, 0, 1]
+    assert [ee.get("repeat_index") for ee in expanded] == [0, 1, 2, None]
+
+
+def test_expand_repeats_hardware_is_deprecated() -> None:
+    """The old hardware name warns and matches ``expand_repeats``."""
+    elements = [{"hab": 20.0, "repeat": 2}, {"label": "anchor"}]
+    with pytest.warns(DeprecationWarning, match="removed in 0.4.0"):
+        old = expand_repeats_hardware(elements)
+    assert old == expand_repeats(elements)
+    assert [ee.get("hab") for ee in old] == [20.0, 20.0, None]
+
+
+@pytest.mark.parametrize(
+    ("config", "expected"),
+    [
+        (
+            {
+                "seabed_latitude": 65.1,
+                "deployment_latitude": 65.2,
+                "seabed_longitude": -31.3,
+            },
+            (65.1, -31.3),
+        ),
+        (
+            {
+                "seabed_latitude": None,
+                "deployment_latitude": "",
+                "planned_latitude": 65.3,
+            },
+            (65.3, None),
+        ),
+        ({"latitude": 0.0, "longitude": -31.0}, (0.0, -31.0)),
+        ({}, (None, None)),
+    ],
+)
+def test_resolve_position(config: dict, expected: tuple) -> None:
+    """Seabed, deployment, planned, then plain keys; None and "" are skipped."""
+    assert resolve_position(config) == expected
+
+
+def test_repeat_copies_get_repeat_spacing() -> None:
+    """Copies of one repeat at the same ``hab`` get repeat spacing; others at one depth get none."""
+    config = {
+        "SPACING_PX": 30,
+        "CLOSE_SPACING_PX": 10,
+        "REPEAT_SPACING_PX": 5,
+        "CLOSE_THRESHOLD_M": 2,
+        "USE_HAB": True,
+    }
+    first, second = expand_repeats([{"hab": 20.0, "repeat": 2}])
+    other = {"hab": 20.0, "original_element_id": 7}
+    assert calculate_element_spacing(second, first, config) == 5
+    assert calculate_element_spacing(other, first, config) == 0

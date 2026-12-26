@@ -81,4 +81,4 @@ jobs:
       - name: All tests with coverage gate
         # The floor only rises: raise it when coverage rises, never lower it.
         run: |
-          pytest --cov-fail-under=80
+          pytest --cov-fail-under=82

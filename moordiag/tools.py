@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import logging
+import warnings
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -220,17 +221,15 @@ def calculate_element_spacing(
     prev_element_pos = get_element_position_value(prev_element, use_hab)
     depth_diff = abs(element_pos - prev_element_pos)
 
-    # Special case: elements at exactly the same depth have zero spacing
-    if depth_diff == 0:
-        return 0
-
-    # Check if these are from the same original element (same repeat group)
+    # Copies of one repeated element sit at the same depth but get repeat spacing
     current_orig_id = element.get("original_element_id")
     prev_orig_id = prev_element.get("original_element_id")
-    same_repeat_group = current_orig_id is not None and current_orig_id == prev_orig_id
-
-    if same_repeat_group:
+    if current_orig_id is not None and current_orig_id == prev_orig_id:
         return repeat_spacing_px
+
+    # Other elements at exactly the same depth have zero spacing
+    if depth_diff == 0:
+        return 0
     if depth_diff <= close_threshold_m:
         return close_spacing_px
     return spacing_px
@@ -421,38 +420,82 @@ def diagram_elements(enriched_config: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def expand_repeats(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Expand ``repeat`` elements into copies, each tagged with its ``original_element_id``."""
+    """Expand ``repeat`` elements into copies, each tagged with its ``original_element_id``.
+
+    Parameters
+    ----------
+    elements : list of dict
+        Elements; ``repeat`` (default 1) is the number of copies.
+
+    Returns
+    -------
+    list of dict
+        The copies, in order, each with ``original_element_id``; copies of a
+        repeat also carry ``is_repeat`` and ``repeat_index``.
+
+    """
     expanded = []
-    for orig_index, elem in enumerate(elements):
+    for element_idx, elem in enumerate(elements):
         repeat_count = elem.get("repeat", 1)
-        hab_base = elem.get("hab", 0)
         for ii in range(repeat_count):
             copy = elem.copy()
-            copy["original_element_id"] = orig_index
+            copy["original_element_id"] = element_idx
             if repeat_count > 1:
                 copy["is_repeat"] = True
                 copy["repeat_index"] = ii
-                # Slight offset so depth_diff > 0, enabling repeat spacing logic
-                copy["hab"] = hab_base + ii * 0.01
             expanded.append(copy)
     return expanded
 
 
 def expand_repeats_hardware(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Expand hardware elements that have 'repeat' field into multiple elements."""
-    expanded = []
-    for orig_index, element in enumerate(elements):
-        repeat_count = element.get("repeat", 1)
-        for i in range(repeat_count):
-            expanded_element = element.copy()
-            if repeat_count > 1:
-                expanded_element["is_repeat"] = True
-                expanded_element["repeat_index"] = i
-                expanded_element["original_element_id"] = orig_index
-            else:
-                expanded_element["original_element_id"] = orig_index
-            expanded.append(expanded_element)
-    return expanded
+    """Expand repeats (deprecated).
+
+    Use ``expand_repeats(elements)``; this name is removed in 0.4.0.
+
+    Parameters
+    ----------
+    elements : list of dict
+        Elements; ``repeat`` (default 1) is the number of copies.
+
+    Returns
+    -------
+    list of dict
+        The copies, as from ``expand_repeats(elements)``.
+
+    """
+    warnings.warn(
+        "expand_repeats_hardware is deprecated and is removed in 0.4.0; use"
+        " expand_repeats(elements)",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return expand_repeats(elements)
+
+
+def resolve_position(config: dict[str, Any]) -> tuple[Any, Any]:
+    """Return the latitude and longitude to show for a mooring.
+
+    The first present value is used, in the order seabed, deployment,
+    planned, then plain ``latitude`` and ``longitude``; empty strings and
+    None count as absent.
+
+    Parameters
+    ----------
+    config : dict
+        Mooring configuration.
+
+    Returns
+    -------
+    tuple
+        Latitude and longitude, each None when no key has a value.
+
+    """
+    prefixes = ("seabed_", "deployment_", "planned_", "")
+    position = []
+    for axis in ("latitude", "longitude"):
+        values = [config.get(prefix + axis) for prefix in prefixes]
+        position.append(next((vv for vv in values if vv not in (None, "")), None))
+    return position[0], position[1]
 
 
 def calculate_hardware_spacing(
