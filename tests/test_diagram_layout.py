@@ -110,9 +110,10 @@ def test_diagram_layout(tmp_path, monkeypatch, record_layout, command, stem, exp
     assert cli.main() == 0
     assert record_layout == expected
     pdf = out / f"{stem}_{command}.pdf"
-    assert len(PdfReader(str(pdf)).pages) == len(expected)
+    reader = PdfReader(str(pdf))
+    assert len(reader.pages) == len(expected)
     # Each file records the moordiag version that drew it.
-    assert PdfReader(str(pdf)).metadata["/Creator"] == CREATOR
+    assert reader.metadata["/Creator"] == CREATOR
     for png in out.rglob("*.png"):
         assert Image.open(png).text["Software"] == CREATOR
 
