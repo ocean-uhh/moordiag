@@ -42,8 +42,12 @@ docs/build/
 docs/source/__pycache__/
 
 # Version file written by setuptools-scm at install
-moordiag/_version.py
+src/moordiag/_version.py
 
 # macOS
 .DS_Store
 ._*
+
+# Package build output
+build/
+dist/

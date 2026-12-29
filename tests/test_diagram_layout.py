@@ -16,7 +16,7 @@ import pytest
 from PIL import Image
 from pypdf import PdfReader
 
-from moordiag import assembler, cli
+from moordiag import CREATOR, assembler, cli
 
 CONFIG_DIR = Path(__file__).parent.parent / "config"
 
@@ -111,3 +111,25 @@ def test_diagram_layout(tmp_path, monkeypatch, record_layout, command, stem, exp
     assert record_layout == expected
     pdf = out / f"{stem}_{command}.pdf"
     assert len(PdfReader(str(pdf)).pages) == len(expected)
+    # Each file records the moordiag version that drew it.
+    assert PdfReader(str(pdf)).metadata["/Creator"] == CREATOR
+    for png in out.rglob("*.png"):
+        assert Image.open(png).text["Software"] == CREATOR
+
+
+def test_array_diagram(tmp_path, monkeypatch):
+    """The array command writes a one-page PDF that records the moordiag version."""
+    for name in (
+        "test_depth_order.array.yaml",
+        "test_depth_order.mooring.yaml",
+        "test_mooring_b.mooring.yaml",
+    ):
+        shutil.copy(CONFIG_DIR / name, tmp_path / name)
+    out = tmp_path / "out"
+    config = tmp_path / "test_depth_order.array.yaml"
+    monkeypatch.setattr(sys, "argv", ["moordiag", "array", str(config), "-o", str(out)])
+
+    assert cli.main() == 0
+    reader = PdfReader(str(out / "test_depth_order_array.pdf"))
+    assert len(reader.pages) == 1
+    assert reader.metadata["/Creator"] == CREATOR

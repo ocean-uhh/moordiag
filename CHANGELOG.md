@@ -6,9 +6,12 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 
 ### Added
 - Layout regression tests: for the hardware and single diagrams of the six example moorings, the page, column and alignment of each chunk, and the PDF page count (#4).
-- CI: coverage gate on one Ubuntu cell, now 82 % (measured 83 %); the other cells (Ubuntu 3.10-3.13, macOS and Windows 3.12) run without coverage (#4).
+- CI: coverage gate on one Ubuntu cell, now 86 % (measured 87 %); the other cells (Ubuntu 3.10-3.13, macOS and Windows 3.12) run without coverage (#4).
 - Element image `elliptical_float.png` for the DeepWater Buoyancy HMBE-64 elliptical float (63.8 in x 29.9 in), drawn to scale with the 44 in sphere in `ADCP_float_down.png`.
 - Element image `sediment_trap.png` and inline `hardware_type: sediment_trap`, which the single and array diagrams keep, for moorings with a sediment trap.
+- Each PNG and PDF records the moordiag version that drew it (PNG `Software`, PDF `Creator`); the images are unchanged (#NNN).
+- CI builds the wheel, installs it in a new environment and draws dsG1 (#NNN).
+- `scripts/check_names.py` checks names against the shared conventions; CI fails when a count rises above its limit in `pyproject.toml` (#NNN).
 
 ### Changed
 - Ruff uses the family rule set (imports, returns, simplifications, pathlib); the diagrams are unchanged (#5).
@@ -21,6 +24,8 @@ All notable changes to moordiag are listed here, in [Keep a Changelog](https://k
 - The hardware diagram uses `tools.expand_repeats`; copies of a repeated element keep their `hab` (#12).
 - The A4 and array metadata tables take latitude and longitude from `tools.resolve_position`: seabed, deployment, planned, then plain keys (#12).
 - Element labels in the single, hardware and array diagrams use `drawing.label_and_serial`, `group_repeats` and `group_label_position`.
+- The package moved to `src/moordiag`, so tests run against the installed package (#NNN).
+- The old July 2026 modules moved from `moordiag/archive/` to `archive/` and are no longer in the wheel (#NNN).
 
 ### Deprecated
 - `array_drawing.place_array_images` warns and is removed in 0.4.0; use `drawing.place_images`.

@@ -10,6 +10,7 @@ from typing import Any
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 
+from . import CREATOR
 from .drawing import (
     add_depth_labels,
     add_element_labels,
@@ -113,10 +114,17 @@ def generate_single_page(
     draw_mooring_line(ax, column, start="center", alpha=0.7)
 
     plt.savefig(
-        output_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none"
+        output_path,
+        dpi=dpi,
+        bbox_inches="tight",
+        facecolor="white",
+        edgecolor="none",
+        metadata={"Software": CREATOR},
     )
     pdf_path = output_path.replace(".png", ".pdf")
-    plt.savefig(pdf_path, facecolor="white", edgecolor="none")
+    plt.savefig(
+        pdf_path, facecolor="white", edgecolor="none", metadata={"Creator": CREATOR}
+    )
     plt.close()
 
     print(f"Page 1 saved to: {output_path}")

@@ -147,16 +147,19 @@ See `config/test_simple.mooring.yaml` for a minimal example.
 ## File structure
 
 ```
-moordiag/    # Python package
+src/moordiag/       # Python package
   cli.py            # moordiag entry point
-  hardware.py       # hardware diagram generator
-  single.py         # streamlined diagram generator
-  drawing.py        # matplotlib drawing primitives
-  page_generator.py # per-page layout and rendering
-  tools.py          # layout calculation utilities
-  slicer.py         # tall-diagram → page-height chunks
-  assembler.py      # chunks → A4 PDF
-config/             # mooring YAML configs (MSM142 cruise data)
-elements/           # PNG images for mooring hardware/instruments
+  hardware.py       # hardware diagram
+  single.py         # single-mooring diagram
+  array.py          # array diagram (array_drawing.py, array_tools.py)
+  drawing.py        # matplotlib drawing functions
+  page_generator.py # tall single-column page
+  tools.py          # layout calculations
+  slicer.py         # tall page -> page-height slices
+  assembler.py      # slices -> A4 PDF
+  readers.py        # YAML loading
+  elements/         # PNG images of hardware and instruments (sizes in images.yaml)
+config/             # example mooring YAMLs
+tests/
 diagrams/           # generated output (gitignored)
 ```

@@ -7,6 +7,7 @@ from typing import Any
 
 import matplotlib.pyplot as plt
 
+from . import CREATOR
 from .array_drawing import draw_array_mooring
 from .array_tools import (
     apply_vocabulary_substitution,
@@ -192,7 +193,13 @@ def generate_array_diagram(
     output_pdf = str(
         Path(output_dir) / f"{array_config_path.with_suffix('').stem}_array.pdf"
     )
-    plt.savefig(output_pdf, dpi=dpi, facecolor="white", edgecolor="none")
+    plt.savefig(
+        output_pdf,
+        dpi=dpi,
+        facecolor="white",
+        edgecolor="none",
+        metadata={"Creator": CREATOR},
+    )
     plt.close()
 
     print(f"Array diagram saved to: {output_pdf}")

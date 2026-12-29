@@ -52,8 +52,8 @@ dev = [
 moordiag = "moordiag.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["moordiag"]
+where = ["src"]
+include = ["moordiag*"]
 
 [tool.setuptools.package-data]
 moordiag = ["elements/*.png", "images.yaml"]
@@ -62,7 +62,7 @@ moordiag = ["elements/*.png", "images.yaml"]
 readme = { file = "README.md", content-type = "text/markdown" }
 
 [tool.setuptools_scm]
-write_to = "moordiag/_version.py"
+write_to = "src/moordiag/_version.py"
 write_to_template = "__version__ = '{version}'"
 tag_regex = "^(?P<prefix>v)?(?P<version>[^\\+]+)(?P<suffix>.*)?$"
 version_scheme = "no-guess-dev"
@@ -80,7 +80,6 @@ filterwarnings = [
 
 [tool.coverage.run]
 source = ["moordiag"]
-omit = ["moordiag/archive/*"]
 
 [tool.coverage.report]
 show_missing = true
@@ -104,7 +103,7 @@ line-length = 88
 target-version = "py39"
 # Not linted: archived modules kept for reference (not packaged, not run), and the
 # Sphinx configuration.
-extend-exclude = ["moordiag/archive", "library", "docs"]
+extend-exclude = ["archive", "library", "docs"]
 
 [tool.ruff.lint]
 select = [
@@ -137,3 +136,10 @@ convention = "numpy"
 # Tests are not public API: no docstring rules (D), no annotations (ANN), no unused-argument
 # rule (ARG: pytest fixtures look unused). They keep the code-quality rules.
 "tests/*" = ["ARG", "ANN", "D"]
+# Copied unchanged from dev-notes; ruff's py39 target does not count tomllib (3.11) as standard library.
+"scripts/check_names.py" = ["I001"]
+
+[tool.check-names]
+package = "src/moordiag"
+# Counts on 2026-12-26; lower a limit when a branch removes findings.
+limits = { module-name = 2, loop-letter = 15, comprehension-letter = 4, retired-name = 24, exception-name = 1, index-name = 6 }
