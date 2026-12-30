@@ -9,7 +9,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, PngImagePlugin
+
+from . import CREATOR
 
 
 def find_text_regions(  # noqa: C901  # to be split in its own branch (diagram layout depends on it)
@@ -376,7 +378,9 @@ def slice_diagram(
             page_filename = f"{base_name}_chunk{chunk_num}.png"
 
         page_path = str(Path(output_dir) / page_filename)
-        page_image.save(page_path, "PNG", dpi=(dpi, dpi))
+        png_info = PngImagePlugin.PngInfo()
+        png_info.add_text("Software", CREATOR)
+        page_image.save(page_path, "PNG", dpi=(dpi, dpi), pnginfo=png_info)
         page_paths.append(page_path)
 
         height_inches = (end_y - start_y) / dpi

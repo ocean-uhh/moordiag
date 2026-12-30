@@ -13,6 +13,7 @@ import numpy as np
 import yaml
 from PIL import Image, ImageDraw, ImageFont
 
+from . import CREATOR
 from .tools import get_deploy_status, resolve_position
 
 LAYOUT_DPI = 300
@@ -506,6 +507,7 @@ def assemble_chunks_to_a4(  # noqa: C901  # to be split in its own branch (diagr
             output_pdf_path,
             "PDF",
             resolution=dpi,
+            creator=CREATOR,
             save_all=True,
             append_images=rgb_pages[1:] if len(rgb_pages) > 1 else [],
         )
